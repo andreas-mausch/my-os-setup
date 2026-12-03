@@ -167,10 +167,10 @@ let
         name = "Active in the initramfs";
         "name[de]" = "Aktiv im Initramfs";
         description =
-          "Permit remote LUKS unlocking with the image's public keys on TCP port 2222. Requires root encryption. No arbitrary commands or forwarding. Active WPA2/WPA3-Personal Wi-Fi is copied for early boot. Its credentials and a dedicated SSH host key are stored in the unencrypted UKI. Does not enable SSH in the OS."
+          "Permit remote LUKS unlocking with the image's public keys on TCP port 2222. Requires root encryption. No arbitrary commands or forwarding. For Wi-Fi, connect to the desired WPA2/WPA3-Personal network in the live system before installation; the active connection is copied for early boot. Its credentials and a dedicated SSH host key are stored in the unencrypted UKI. Does not enable SSH in the OS."
           + keyList "Unnamed" "No public keys supplied: remote unlock cannot be configured.";
         "description[de]" =
-          "LUKS mit den öffentlichen Schlüsseln des Images auf TCP-Port 2222 entsperren. Erfordert Root-Verschlüsselung. Keine beliebigen Befehle oder Weiterleitungen. Aktives WPA2/WPA3-Personal-WLAN wird für den frühen Boot übernommen. Seine Zugangsdaten und ein separater SSH-Hostschlüssel liegen im unverschlüsselten UKI. Aktiviert SSH nicht im OS."
+          "LUKS mit den öffentlichen Schlüsseln des Images auf TCP-Port 2222 entsperren. Erfordert Root-Verschlüsselung. Keine beliebigen Befehle oder Weiterleitungen. Für WLAN: Vor der Installation im Live-System mit dem gewünschten WPA2-/WPA3-Personal-Netz verbinden; die aktive Verbindung wird für den frühen Boot übernommen. Seine Zugangsdaten und ein separater SSH-Hostschlüssel liegen im unverschlüsselten UKI. Aktiviert SSH nicht im OS."
           + keyList "Ohne Namen" "Keine öffentlichen Schlüssel angegeben: Remote-Unlock kann nicht eingerichtet werden.";
         screenshot = "";
       }
