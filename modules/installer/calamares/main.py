@@ -68,7 +68,15 @@ def write_file(path, contents, mode="0644"):
     host("tee", path, input=contents, capture=True)
 
 
+def ssh_choices(gs):
+    selected = {item.strip() for item in (gs.value("packagechooser_ssh") or "").split(",") if item.strip()}
+    if not selected <= {"ssh", "initramfs"}:
+        raise ValueError(_("Invalid SSH access selection."))
+    return selected
+
+
 def validate_selection(gs, with_models=True):
+    ssh_choices(gs)
     if with_models and gs.value("packagechooser_models") not in {"qwen", "without-models"}:
         raise ValueError(_("Choose whether to copy model weights."))
     if gs.value("firmwareType") != "efi":
@@ -94,6 +102,8 @@ def validate_mounts(gs):
     boots = [p for p in partitions if p.get("mountPoint") == "/boot"]
     if len(roots) != 1:
         raise ValueError(_("Exactly one root partition is required."))
+    if "initramfs" in ssh_choices(gs) and roots[0].get("fsName") not in {"luks", "luks2"}:
+        raise ValueError(_("Initramfs SSH requires an encrypted root partition."))
     if len(boots) != 1 or boots[0].get("fs") != "fat32" or boots[0].get("fsName") in {"luks", "luks2"}:
         raise ValueError(_("/boot must be an unencrypted EFI/FAT32 partition."))
     if any(p.get("fs") == "linuxswap" for p in partitions):
@@ -193,18 +203,18 @@ def deploy(gs, config, context=None):
     spice = gs.value("packagechooser_spice") == "spice"
     if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():
         raise ValueError(_("The SPICE guest channel is missing."))
-    ssh = gs.value("packagechooser_ssh") == "ssh"
-    encrypted = any(p.get("mountPoint") == "/" and p.get("fsName") in {"luks", "luks2"}
-                    for p in (gs.value("partitions") or []))
+    selected_ssh = ssh_choices(gs)
+    ssh = "ssh" in selected_ssh
+    remote_unlock = "initramfs" in selected_ssh
     unlock_wifi = False
-    if ssh and encrypted:
+    if remote_unlock:
         context["phase"] = _("Preparing early-boot SSH access")
         host("python3", destination / "modules/ssh/hardware.py", "--output",
              destination / "remote-unlock-hardware.nix")
         unlock_wifi = host("python3", destination / "modules/ssh/provision.py", "--root", root,
                            capture=True).stdout.strip() == "wifi"
     write_file(destination / "configuration.nix", local_configuration(
-        installation, spice=spice, ssh=ssh, remote_unlock=ssh and encrypted, unlock_wifi=unlock_wifi))
+        installation, spice=spice, ssh=ssh, remote_unlock=remote_unlock, unlock_wifi=unlock_wifi))
     context["phase"] = _("Preparing user access")
     secrets = root / "var/lib/nixos-secrets"
     host("install", "-d", "-m", "0700", secrets)

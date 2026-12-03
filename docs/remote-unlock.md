@@ -1,8 +1,11 @@
 # Remote LUKS unlock
 
-When SSH is selected for an encrypted installation, the installer provisions
-key-only SSH in the initramfs on port 2222. The regular user SSH service remains
-separate. Only the installation's public SSH keys can authenticate; the early
+The installer's SSH page offers two independent, initially unchecked choices:
+**Active in the OS** (port 22) and **Active in the initramfs** (port 2222).
+Only explicitly selecting initramfs access provisions remote LUKS unlocking;
+an encrypted root partition is required. Selecting OS access alone never enables
+remote unlock. Initramfs access does not require OS SSH to be enabled.
+Only the installation's public SSH keys can authenticate; the early
 session cannot execute arbitrary commands or forward ports.
 
 ```sh
@@ -51,7 +54,8 @@ controller. USB adapters must appear as network interfaces during discovery.
 1. Connect the intended adapter before installation or hardware discovery. For USB Wi-Fi,
    first ensure it appears as a network interface in the running system.
 2. Verify the connection works in the live installer or installed system. Select
-   SSH together with root encryption in the installer; active supported Wi-Fi is
+   **Active in the initramfs** together with root encryption in the installer;
+   active supported Wi-Fi is
    provisioned automatically. For an existing installation, follow the explicit
    opt-in and provisioning instructions below.
 3. After changing adapters, regenerate the dedicated hardware file on the target

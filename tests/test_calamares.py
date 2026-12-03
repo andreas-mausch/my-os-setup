@@ -84,21 +84,36 @@ class AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder)
             (source / "flake.lock").write_text("{}")
-            for choice in [None, "", "ssh"]:
+            for choice in [None, "", "ssh", "initramfs", "ssh,initramfs", "initramfs,ssh"]:
                 with self.subTest(choice=choice), \
                         patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host, \
                         patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")):
                     adapter.deploy(self.storage(packagechooser_ssh=choice), {"source": folder, "repositoryRemote": "https://example.invalid/setup.git"})
                     configuration = next(call.kwargs["input"] for call in host.call_args_list
                                          if call.args[0] == "tee" and str(call.args[1]).endswith("/configuration.nix"))
-                    self.assertEqual("services.openssh.enable = true;" in configuration, choice == "ssh")
+                    selected = adapter.ssh_choices(self.storage(packagechooser_ssh=choice))
+                    self.assertEqual("services.openssh.enable = true;" in configuration, "ssh" in selected)
+                    self.assertEqual("my-os-setup.remoteUnlock" in configuration, "initramfs" in selected)
                     discovery = [call for call in host.call_args_list
                                  if call.args[0] == "python3" and str(call.args[1]).endswith("/ssh/hardware.py")]
-                    self.assertEqual(bool(discovery), choice == "ssh")
-                    self.assertEqual("./remote-unlock-hardware.nix" in configuration, choice == "ssh")
+                    self.assertEqual(bool(discovery), "initramfs" in selected)
+                    self.assertEqual("./remote-unlock-hardware.nix" in configuration, "initramfs" in selected)
                     if discovery:
                         self.assertEqual(discovery[0].args[2], "--output")
                         self.assertTrue(str(discovery[0].args[3]).endswith("/remote-unlock-hardware.nix"))
+
+    def test_initramfs_ssh_requires_encryption(self):
+        partitions = [{"mountPoint": "/", "fsName": "ext4", "fs": "ext4"},
+                      {"mountPoint": "/boot", "fsName": "fat32", "fs": "fat32"}]
+        with patch.object(adapter, "host") as host:
+            with self.assertRaisesRegex(ValueError, "encrypted root"):
+                adapter.validate_mounts(self.storage(partitions=partitions, packagechooser_ssh="initramfs"))
+            host.assert_not_called()
+            adapter.validate_mounts(self.storage(partitions=partitions, packagechooser_ssh="ssh"))
+
+    def test_unknown_ssh_choice_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Invalid SSH"):
+            adapter.ssh_choices(self.storage(packagechooser_ssh="other"))
 
     def test_non_ai_preflight_needs_no_model_selection(self):
         calamares.globalstorage = self.storage(packagechooser_models=None)

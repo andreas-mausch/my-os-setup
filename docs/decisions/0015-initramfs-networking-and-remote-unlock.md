@@ -1,9 +1,9 @@
 ---
-status: accepted
+status: partially-superseded
 date: 2026-12-03
 deciders: [neonew]
 supersedes: []
-superseded-by: []
+superseded-by: [ADR-0017]
 ---
 
 # 0015: Initramfs networking and remote unlock
@@ -97,6 +97,9 @@ establish correctness of the project's local UKI assembly path.
 
 ## References
 
+- [ADR-0017: Installer SSH opt-in](0017-installer-ssh-opt-in.md) replaces the
+  automatic coupling of OS SSH and encrypted-root remote unlock. Other decisions
+  in this record remain in effect.
 - [ADR-0016: Initramfs network driver inclusion](0016-initramfs-network-driver-inclusion.md)
   defines declarative hardware discovery and generation-specific driver support.
 - User approval to implement the proposal on 2026-12-03.
