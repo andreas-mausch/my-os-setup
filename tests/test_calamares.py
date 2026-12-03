@@ -20,6 +20,26 @@ adapter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(adapter)
 
 
+class BlockDiagnosticsTests(unittest.TestCase):
+    def test_raw_probes_and_generator_are_saved_without_partition_secrets(self):
+        partition = {"mountPoint": "/", "device": "/dev/vdb1", "fsName": "luks2",
+                     "luksPassphrase": "never-save-this"}
+        with patch.object(adapter, "host", return_value=SimpleNamespace(stdout="raw\n")) as host, \
+                patch.object(adapter, "write_file") as write:
+            adapter.capture_block_diagnostics(Path("/mnt"), [partition], "before-refresh", hardware="hardware")
+        host.assert_any_call("cryptsetup", "luksUUID", "/dev/vdb1", capture=True)
+        host.assert_any_call("udevadm", "info", "--query=property", "--name", "/dev/vdb1", capture=True)
+        self.assertEqual(write.call_count, 6)
+        self.assertNotIn("never-save-this", str(write.call_args_list))
+        self.assertTrue(all(call.args[2] == "0600" for call in write.call_args_list))
+
+    def test_diagnostics_failure_does_not_abort_installation(self):
+        with patch.object(adapter, "host", side_effect=RuntimeError("sensitive output")), \
+                patch.object(adapter, "write_file") as write:
+            adapter.capture_block_diagnostics(Path("/mnt"), [], "before-refresh")
+        write.assert_not_called()
+
+
 class AdapterTests(unittest.TestCase):
     def setUp(self):
         # Repository transport is tested separately from disk deployment.
