@@ -97,6 +97,8 @@ establish correctness of the project's local UKI assembly path.
 
 ## References
 
+- [ADR-0016: Initramfs network driver inclusion](0016-initramfs-network-driver-inclusion.md)
+  defines declarative hardware discovery and generation-specific driver support.
 - User approval to implement the proposal on 2026-12-03.
 - [Remote unlock implementation and validation notes](../remote-unlock.md).
 - [ADR-0011: Wi-Fi backend](0011-wifi-backend.md).

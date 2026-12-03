@@ -56,6 +56,8 @@ class AdapterTests(unittest.TestCase):
         self.assertIn("my-os-setup.remoteUnlock", configuration)
         self.assertIn("authorizedKeyFiles = [ ./ssh-authorized-keys ];", configuration)
         self.assertIn('/var/lib/nixos-secrets/initramfs/iwd', configuration)
+        self.assertIn('./remote-unlock-hardware.nix', configuration)
+        self.assertNotIn('./remote-unlock-hardware.nix', adapter.local_configuration(installation))
 
     def test_spice_guest_integration_is_optional_local_configuration(self):
         installation = adapter.identity(self.storage())
@@ -90,6 +92,13 @@ class AdapterTests(unittest.TestCase):
                     configuration = next(call.kwargs["input"] for call in host.call_args_list
                                          if call.args[0] == "tee" and str(call.args[1]).endswith("/configuration.nix"))
                     self.assertEqual("services.openssh.enable = true;" in configuration, choice == "ssh")
+                    discovery = [call for call in host.call_args_list
+                                 if call.args[0] == "python3" and str(call.args[1]).endswith("/ssh/hardware.py")]
+                    self.assertEqual(bool(discovery), choice == "ssh")
+                    self.assertEqual("./remote-unlock-hardware.nix" in configuration, choice == "ssh")
+                    if discovery:
+                        self.assertEqual(discovery[0].args[2], "--output")
+                        self.assertTrue(str(discovery[0].args[3]).endswith("/remote-unlock-hardware.nix"))
 
     def test_non_ai_preflight_needs_no_model_selection(self):
         calamares.globalstorage = self.storage(packagechooser_models=None)

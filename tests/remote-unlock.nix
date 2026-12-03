@@ -38,8 +38,6 @@ pkgs.runCommand "remote-unlock-tests"
   {
     nativeBuildInputs = [
       pkgs.python3
-      pkgs.cpio
-      pkgs.zstd
     ];
   }
   ''
@@ -47,6 +45,6 @@ pkgs.runCommand "remote-unlock-tests"
     grep -Fx 'EnableNetworkConfiguration=false' ${
       target.boot.initrd.systemd.contents."/etc/iwd/main.conf".source
     }
-    python3 ${./test_remote_unlock.py} ${../modules/ssh/provision.py} ${../modules/ssh/network-layer.py}
+    python3 ${./test_remote_unlock.py} ${../modules/ssh/provision.py} ${../modules/ssh/hardware.py}
     touch "$out"
   ''

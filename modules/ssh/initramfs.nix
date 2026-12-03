@@ -19,18 +19,6 @@ let
     fi
     exec ${config.systemd.package}/bin/systemd-tty-ask-password-agent --watch
   '';
-  networkAppender = pkgs.writeShellApplication {
-    name = "append-initramfs-network";
-    runtimeInputs = [
-      pkgs.python3
-      pkgs.kmod
-      pkgs.cpio
-      pkgs.zstd
-    ];
-    text = ''
-      exec python3 ${./network-layer.py} "$@"
-    '';
-  };
 in
 {
   options.my-os-setup.remoteUnlock = {
@@ -177,9 +165,5 @@ in
         RestartSec = 5;
       };
     };
-    system.systemBuilderCommands = ''
-      ln -s ${lib.getExe networkAppender} $out/append-initramfs-network
-      ln -s ${config.system.build.modulesClosure} $out/initramfs-modules
-    '';
   };
 }

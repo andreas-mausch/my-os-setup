@@ -148,7 +148,7 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch
 {{ ... }}:
 {{
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix{ " ./remote-unlock-hardware.nix" if remote_unlock else ""} ];
 
   networking.hostName = {quoted["hostname"]};
   time.timeZone = {timezone};
@@ -199,6 +199,8 @@ def deploy(gs, config, context=None):
     unlock_wifi = False
     if ssh and encrypted:
         context["phase"] = _("Preparing early-boot SSH access")
+        host("python3", destination / "modules/ssh/hardware.py", "--output",
+             destination / "remote-unlock-hardware.nix")
         unlock_wifi = host("python3", destination / "modules/ssh/provision.py", "--root", root,
                            capture=True).stdout.strip() == "wifi"
     write_file(destination / "configuration.nix", local_configuration(

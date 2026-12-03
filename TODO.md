@@ -11,6 +11,8 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 - [ ] Validate encrypted root boot through the locally assembled UKI.
 - [ ] Test WPA2/WPA3 association, missing network and local unlock in parallel.
 - [ ] Test UKI secret rotation, network adapter changes and recovery generations.
+- [ ] Verify installer-generated network module settings and adapter updates.
+  Recovery generations retain their original drivers; no per-UKI retrofit.
 - [ ] Verify offline installation with the additional early-networking packages.
 - [ ] Remove this temporary section after integration validation is complete.
 

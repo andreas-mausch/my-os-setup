@@ -28,6 +28,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0013 | [Time synchronization](0013-time-synchronization.md)                           | timesyncd, DHCP-only IPv4/IPv6, no network listeners    | ✅ `accepted` | 2026-11-27 | none       |
 | 0014 | [UKI boot](0014-uki-boot.md)                                                   | Direct UEFI UKIs, no systemd-boot or Lanzaboote         | ✅ `accepted` | 2026-11-28 | none       |
 | 0015 | [Initramfs networking and remote unlock](0015-initramfs-networking-and-remote-unlock.md) | iwd + networkd, separate early-boot SSH                | ✅ `accepted` | 2026-12-03 | none       |
+| 0016 | [Initramfs network driver inclusion](0016-initramfs-network-driver-inclusion.md) | Generated local settings, native NixOS module closure | ✅ `accepted` | 2026-12-03 | none       |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence
@@ -38,6 +39,7 @@ of every implementation path. Earlier implementations without ADRs do not
 receive fabricated supersession references.
 
 ## Status values
+
 
 | Status                   | Icon        | Meaning                                                          |
 | ------------------------ | ----------- | ---------------------------------------------------------------- |

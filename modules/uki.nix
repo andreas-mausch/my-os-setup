@@ -46,9 +46,6 @@ let
         privateInitramfs=$(mktemp /run/my-os-setup-initramfs.XXXXXX)
         trap 'rm -f "$temporary" "$privateInitramfs"' EXIT
         cp "$initramfs" "$privateInitramfs"
-        if [ -x "$system/append-initramfs-network" ]; then
-          "$system/append-initramfs-network" "$system" "$privateInitramfs"
-        fi
         if [ -x "$system/append-initrd-secrets" ]; then
           "$system/append-initrd-secrets" "$privateInitramfs"
         fi

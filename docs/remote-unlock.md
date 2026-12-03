@@ -26,13 +26,11 @@ the installer, its SSID and credentials are provisioned for early boot as well.
 Enterprise and open Wi-Fi are not supported; unsupported active Wi-Fi causes
 provisioning to fail rather than silently claiming remote unlock will work.
 
-Each UKI assembly discovers the target's network controllers through sysfs,
-resolves their drivers against the **generation's kernel**, and includes their
-dependencies and declared firmware. This also applies to previous/installation
-UKIs. Discovery does not inspect the remote builder's hardware. Unbound PCI
-network controllers are included; USB adapters must be attached and visible as
-network interfaces during assembly. Firmware that a driver does not declare may
-require explicit `boot.initrd.extraFirmwarePaths` configuration.
+During installation, hardware discovery writes the target's network module names
+to `remote-unlock-hardware.nix`. NixOS then includes their dependencies and declared
+firmware through its standard initramfs build, against each generation's kernel.
+UKI assembly does not inspect hardware or patch module archives. Firmware that a
+driver does not declare may require `boot.initrd.extraFirmwarePaths` configuration.
 
 DHCP does not guarantee that HOST resolves in DNS. Use the assigned IP or a DHCP
 reservation and router DNS. Initramfs SSH is reachable wherever this network
@@ -42,20 +40,25 @@ permits; do not expose port 2222 to the Internet.
 
 ### Normal case: automatic driver inclusion
 
-No shared list of Wi-Fi models needs updating. UKI assembly on the target PC
-discovers its network adapters and adds the drivers, dependencies and declared
-firmware for the kernel of each generation. This requires the adapter to be
-supported by that kernel and its firmware to be available in the target system.
+No shared list of Wi-Fi models needs updating. The installer discovers the target
+PC's network modules once, saves them as local NixOS settings and imports that
+file. This requires the adapter to be supported by the target kernel and its
+firmware to be available in the target system. Bound drivers are taken from
+sysfs; unbound PCI controllers are resolved using the running system's module
+aliases. A resolution failure stops discovery rather than silently omitting a
+controller. USB adapters must appear as network interfaces during discovery.
 
-1. Connect the intended adapter before installing or rebuilding. For USB Wi-Fi,
+1. Connect the intended adapter before installation or hardware discovery. For USB Wi-Fi,
    first ensure it appears as a network interface in the running system.
 2. Verify the connection works in the live installer or installed system. Select
    SSH together with root encryption in the installer; active supported Wi-Fi is
    provisioned automatically. For an existing installation, follow the explicit
    opt-in and provisioning instructions below.
-3. After changing adapters, assemble new boot images on the target PC:
+3. After changing adapters, regenerate the dedicated hardware file on the target
+   PC and build a new generation:
 
    ```sh
+   sudo python3 /etc/nixos/modules/ssh/hardware.py --output /etc/nixos/remote-unlock-hardware.nix
    sudo nixos-rebuild boot
    ```
 
@@ -65,14 +68,23 @@ supported by that kernel and its firmware to be available in the target system.
    ssh -t -p 2222 root@HOST_IP
    ```
 
-Keep a working recovery generation and local access until this succeeds. Build
-remotely if desired, but run the boot-image installation on the target: hardware
-discovery must not run on the build server. Updating the adapter does not update
-Wi-Fi credentials; rerun provisioning if the network also changes.
+For an existing installation, first generate this file and add
+`./remote-unlock-hardware.nix` to the `imports` list in `configuration.nix`.
+The helper prints the configuration without modifying files when `--output` is
+omitted. It replaces only the dedicated generated file; put manual additions
+in `configuration.nix` so regeneration does not overwrite them.
+
+Keep a working recovery generation and local access until this succeeds.
+Hardware discovery must run on the target PC, not a build server. Subsequent
+builds can run remotely because the module list is declarative. Updating the
+adapter does not update Wi-Fi credentials; rerun provisioning if the network
+also changes. Retained previous/installation generations keep their original
+module lists: a new adapter is not retrofitted into their UKIs. Keep the old
+adapter or local unlocking available when relying on those recovery images.
 
 ### Exception: pin an additional driver
 
-If an adapter will not be attached during UKI assembly, or automatic inclusion
+If an adapter will not be attached during hardware discovery, or automatic inclusion
 does not work, explicitly include its driver in the PC's local NixOS settings,
 not in the shared desktop profile.
 
@@ -167,8 +179,9 @@ other profiles in this dedicated directory so only the selected network remains.
 Keep the configured
 secret files while retained generations need them. Missing secrets fail UKI
 assembly before replacing the existing image. Generations with secrets are
-reassembled even when the system generation is unchanged, so credential and
-hardware changes are not hidden by the UKI cache.
+reassembled even when the system generation is unchanged, so credential changes
+are not hidden by the UKI cache. Driver changes require new declarative settings
+and a new system generation.
 
 ## Validation status
 
@@ -180,7 +193,7 @@ after boot. The test has no Wi-Fi access point and boots the initramfs directly;
 it does not validate wireless association or local UKI assembly.
 
 Automated checks cover configuration, WLAN input validation, hardware discovery,
-network-layer paths and the installer configuration. The two-node VM test passed
+generated module settings and the installer configuration. The two-node VM test passed
 on 2026-11-28: SSH unlocked an actual LUKS2 container in the initramfs, an
 unauthorized key and arbitrary command were rejected, remote port forwarding was
 rejected, and port 2222 was unavailable after boot completed. The VM boots its

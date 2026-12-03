@@ -1,7 +1,6 @@
-"""Tests for public configuration and target-local initramfs assembly."""
+"""Tests for credentials and declarative early-networking hardware settings."""
 import importlib.util
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -86,51 +85,47 @@ class RemoteUnlockTests(unittest.TestCase):
             device.mkdir(parents=True)
             (device / "class").write_text("0x028000\n")
             (device / "modalias").write_text("pci:test\n")
-            self.assertEqual(network.network_aliases(root), ["pci:test"])
+            with patch.object(network.subprocess, "run", return_value=SimpleNamespace(stdout="iwlwifi\n")):
+                self.assertEqual(network.network_modules(root), ["iwlwifi"])
 
-    def test_layer_extends_generation_closure_not_lib_symlink(self):
+    def test_bound_usb_and_pci_modules_are_deduplicated(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            system = root / "system"
-            system.mkdir()
-            module_root = system / "kernel-modules/lib/modules/6.12-test"
-            module = module_root / "kernel/drivers/net/test.ko"
-            module.parent.mkdir(parents=True)
-            module.write_bytes(b"test-driver")
-            (module_root / "modules.dep").write_text("kernel/drivers/net/test.ko:\n")
-            closure = root / "shrunk"
-            closure.mkdir()
-            (system / "initramfs-modules").symlink_to(closure)
-            firmware = system / "firmware/test/fw.bin.zst"
-            firmware.parent.mkdir(parents=True)
-            firmware.write_bytes(b"test-firmware")
-            image = root / "image"
-            image.touch()
+            module = root / "module/virtio_net"
+            module.mkdir(parents=True)
+            for name in ("pci", "usb"):
+                device = root / "devices" / name
+                (device / "driver").mkdir(parents=True)
+                (device / "modalias").write_text(name)
+                (device / "driver/module").symlink_to(module)
+                interface = root / "class/net" / name
+                interface.mkdir(parents=True)
+                (interface / "device").symlink_to(device)
+            with patch.object(network.subprocess, "run") as resolve:
+                self.assertEqual(network.network_modules(root), ["virtio_net"])
+                resolve.assert_not_called()
 
-            def query(*args):
-                if args[0] == "modprobe":
-                    self.assertIn("6.12-test", args)
-                    return f"insmod {module}\n"
-                return "test/fw.bin\n"
+    def test_unresolved_and_invalid_modules_fail(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            device = root / "bus/pci/devices/test"
+            device.mkdir(parents=True)
+            (device / "class").write_text("0x020000")
+            (device / "modalias").write_text("pci:test")
+            for result in ("", 'bad\"module\n'):
+                with patch.object(network.subprocess, "run", return_value=SimpleNamespace(stdout=result)):
+                    with self.assertRaises(ValueError):
+                        network.network_modules(root)
 
-            # /run is root-only on build workers; retain normal mkdtemp semantics.
-            temporary_directory = tempfile.TemporaryDirectory
-
-            def scratch(**kwargs):
-                kwargs["dir"] = temporary
-                return temporary_directory(**kwargs)
-
-            with patch.object(network, "network_aliases", return_value=["pci:test"]), \
-                    patch.object(network, "run", side_effect=query), \
-                    patch.object(network.tempfile, "TemporaryDirectory", side_effect=scratch):
-                network.append_network(system, image)
-            archive = subprocess.run(["zstd", "-q", "-d", "-c", str(image)],
-                                     check=True, stdout=subprocess.PIPE).stdout
-            listing = subprocess.run(["cpio", "--quiet", "-it"], input=archive,
-                                     check=True, stdout=subprocess.PIPE).stdout.decode()
-            self.assertIn(f"{str(closure).lstrip('/')}/lib/modules/6.12-test/kernel/drivers/net/test.ko", listing)
-            self.assertIn("lib/firmware/test/fw.bin.zst", listing)
-            self.assertNotIn("\nlib\n", listing)
+    def test_generated_configuration_is_public_and_atomically_replaceable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "remote-unlock-hardware.nix"
+            output.write_text("old configuration")
+            content = network.configuration(["iwlwifi", "r8169"])
+            network.write_configuration(output, content)
+            self.assertEqual(output.read_text(), content)
+            self.assertEqual(output.stat().st_mode & 0o777, 0o644)
+            self.assertIn('boot.initrd.availableKernelModules = [ "iwlwifi" "r8169" ];', content)
 
 
 if __name__ == "__main__":
