@@ -31,21 +31,46 @@ class RemoteUnlockTests(unittest.TestCase):
                     patch.object(provision, "nm_property", side_effect=["802-11-wireless", "home", "wpa-psk", "password"]):
                 self.assertTrue(provision.provision(root))
             self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
-            self.assertEqual((directory / "wpa_supplicant.conf").stat().st_mode & 0o777, 0o600)
+            self.assertEqual((directory / "iwd").stat().st_mode & 0o777, 0o700)
+            self.assertEqual((directory / "iwd/=686f6d65.psk").stat().st_mode & 0o777, 0o600)
             self.assertEqual((directory / "ssh_host_ed25519_key").stat().st_mode & 0o777, 0o600)
             self.assertFalse((root / "etc/nixos").exists())
 
     def test_wifi_configuration_does_not_interpolate_ssid(self):
         ssid = 'home"\nnetwork'
         config = provision.wifi_configuration(ssid, "wpa-psk", 'secret"\\password')
-        self.assertIn(f"ssid={ssid.encode().hex()}", config)
-        self.assertIn('psk="secret"\\password"', config)
-        self.assertIn("key_mgmt=WPA-PSK", config)
+        self.assertNotIn(ssid, config)
+        self.assertIn('Passphrase=secret"\\\\password', config)
+        self.assertIn("AutoConnect=true", config)
 
     def test_wpa3_requires_management_frame_protection(self):
         config = provision.wifi_configuration("home", "sae", "password")
-        self.assertIn("key_mgmt=SAE", config)
-        self.assertIn("ieee80211w=2", config)
+        self.assertIn("DisabledTransitionModes=personal", config)
+        self.assertIn("Passphrase=password", config)
+
+    def test_iwd_passphrase_preserves_spaces_and_backslashes(self):
+        config = provision.wifi_configuration("home", "wpa-psk", "  pass\\word ")
+        self.assertIn(r"Passphrase=\s\spass\\word\s", config)
+
+    def test_provisioning_encodes_ssid_and_replaces_only_dedicated_profiles(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / "var/lib/nixos-secrets/initramfs"
+            profiles = directory / "iwd"
+            profiles.mkdir(parents=True)
+            (directory / "ssh_host_ed25519_key").write_text("throwaway-test-key")
+            (profiles / "old.psk").write_text("old credentials")
+            ssid = '../home "\\\n'
+            with patch.object(provision.subprocess, "run", return_value=SimpleNamespace(stdout="uuid\n")), \
+                    patch.object(provision, "nm_property", side_effect=["802-11-wireless", ssid, "sae", "password"]):
+                self.assertTrue(provision.provision(root))
+            self.assertEqual([p.name for p in profiles.iterdir()], [f"={ssid.encode().hex()}.psk"])
+            self.assertIn("DisabledTransitionModes=personal", next(profiles.iterdir()).read_text())
+
+    def test_raw_wpa2_psk_does_not_become_a_passphrase(self):
+        config = provision.wifi_configuration("home", "wpa-psk", "a" * 64)
+        self.assertIn("PreSharedKey=" + "a" * 64, config)
+        self.assertNotIn("Passphrase=", config)
 
     def test_rejects_enterprise_missing_and_injected_passwords(self):
         for management, password in [("wpa-eap", "password"), ("wpa-psk", ""),

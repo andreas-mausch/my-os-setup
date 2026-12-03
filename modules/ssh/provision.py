@@ -26,18 +26,12 @@ def wifi_configuration(ssid, key_management, password):
         raise ValueError("WPA3 requires a passphrase, not a raw WPA2 PSK")
     if not raw_psk and not 8 <= len(password.encode()) <= 63:
         raise ValueError("Wi-Fi passphrase must contain 8 to 63 bytes")
-    # wpa_supplicant's quoted PSK parser preserves bytes between the first and
-    # last quote; JSON/shell backslash escaping would change the password.
-    psk = password if raw_psk else f'"{password}"'
-    management = "SAE" if key_management == "sae" else "WPA-PSK"
-    protection = "2" if key_management == "sae" else "1"
-    return ("network={\n"
-            f"    ssid={ssid.encode().hex()}\n"
-            "    scan_ssid=1\n"
-            f"    key_mgmt={management}\n"
-            f"    ieee80211w={protection}\n"
-            f"    psk={psk}\n"
-            "}\n")
+    # iwd uses ELL keyfile escaping, not shell or JSON quoting.
+    escaped = password.replace("\\", "\\\\").replace(" ", "\\s")
+    credential = f"PreSharedKey={password}" if raw_psk else f"Passphrase={escaped}"
+    restriction = "DisabledTransitionModes=personal\n" if key_management == "sae" else ""
+    return ("[Settings]\nAutoConnect=true\nHidden=true\n"
+            + restriction + "\n[Security]\n" + credential + "\n")
 
 
 def provision(root):
@@ -57,20 +51,29 @@ def provision(root):
     if not wireless:
         return False
     uuid = wireless[0]
+    ssid = nm_property(uuid, "802-11-wireless.ssid")
     content = wifi_configuration(
-        nm_property(uuid, "802-11-wireless.ssid"),
+        ssid,
         nm_property(uuid, "802-11-wireless-security.key-mgmt"),
         nm_property(uuid, "802-11-wireless-security.psk"))
-    destination = directory / "wpa_supplicant.conf"
+    profiles = directory / "iwd"
+    profiles.mkdir(exist_ok=True, mode=0o700)
+    os.chmod(profiles, 0o700)
+    # Hex names also avoid whitespace in NixOS's initrd secret-copy loop.
+    destination = profiles / f"={ssid.encode().hex()}.psk"
     # Restrictive permissions from creation and atomic credential replacement.
     temporary = None
     try:
-        with tempfile.NamedTemporaryFile(mode="w", dir=directory, delete=False) as output:
+        with tempfile.NamedTemporaryFile(mode="w", dir=profiles, delete=False) as output:
             temporary = Path(output.name)
             output.write(content)
             output.flush()
             os.fsync(output.fileno())
         os.replace(temporary, destination)
+        # Only the explicitly selected connection should auto-connect at boot.
+        for old_profile in profiles.glob("*.psk"):
+            if old_profile != destination:
+                old_profile.unlink()
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

@@ -6,6 +6,8 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 ### Active: initramfs remote unlock
 
+- [ ] Validate iwd WPA2/WPA3 profiles against the daemon and measure the actual
+  initramfs dependency closure, including D-Bus.
 - [ ] Validate encrypted root boot through the locally assembled UKI.
 - [ ] Test WPA2/WPA3 association, missing network and local unlock in parallel.
 - [ ] Test UKI secret rotation, network adapter changes and recovery generations.
@@ -14,6 +16,10 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 #### Completed remote-unlock checks
 
+- [x] 2026-12-03: Automated two-node QEMU test passed with iwd and native
+  initramfs D-Bus. Verified daemon startup, copied profile, SSH LUKS2 unlock,
+  rejected keys/commands/forwarding and closed port 2222 after boot.
+  This does not validate Wi-Fi association or locally assembled UKIs.
 - [x] 2026-11-28: Two-node VM unlocked an actual LUKS2 container using initramfs
   SSH, rejected an unauthorized key and arbitrary command, rejected remote port
   forwarding, and confirmed port 2222 was unavailable after boot completed.

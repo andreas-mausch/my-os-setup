@@ -61,7 +61,7 @@ migration risk, not a blanket assertion that enterprise Wi-Fi requires supplican
 ## References
 
 - [ADR-0015: Initramfs networking and remote unlock](0015-initramfs-networking-and-remote-unlock.md)
-  proposes the separate early-boot policy; this record governs live and installed
+  defines the separate early-boot policy; this record governs live and installed
   system networking.
 - User decision on 2026-11-26.
 - Pinned Nixpkgs `nixos/modules/services/networking/networkmanager.nix`.

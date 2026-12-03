@@ -55,7 +55,7 @@ class AdapterTests(unittest.TestCase):
         configuration = adapter.local_configuration(installation, ssh=True, remote_unlock=True, unlock_wifi=True)
         self.assertIn("my-os-setup.remoteUnlock", configuration)
         self.assertIn("authorizedKeyFiles = [ ./ssh-authorized-keys ];", configuration)
-        self.assertIn('/var/lib/nixos-secrets/initramfs/wpa_supplicant.conf', configuration)
+        self.assertIn('/var/lib/nixos-secrets/initramfs/iwd', configuration)
 
     def test_spice_guest_integration_is_optional_local_configuration(self):
         installation = adapter.identity(self.storage())

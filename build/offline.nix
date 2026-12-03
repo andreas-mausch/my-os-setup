@@ -15,7 +15,7 @@ let
         my-os-setup.remoteUnlock = {
           enable = true;
           authorizedKeyFiles = [ sshKeysFile ];
-          wifiConfig = "/var/lib/nixos-secrets/initramfs/wpa_supplicant.conf";
+          wifiConfig = "/var/lib/nixos-secrets/initramfs/iwd";
         };
         users.users.desktopuser.openssh.authorizedKeys.keyFiles = [
           sshKeysFile

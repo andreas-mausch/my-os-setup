@@ -5,6 +5,8 @@ let
     ssh-keygen -q -t ed25519 -N "" -f "$out/client"
     ssh-keygen -q -t ed25519 -N "" -f "$out/rejected"
     ssh-keygen -q -t ed25519 -N "" -f "$out/host"
+    mkdir "$out/iwd"
+    printf '[Settings]\nAutoConnect=true\n\n[Security]\nPassphrase=test-password\n' > "$out/iwd/=74657374.psk"
   '';
   disk = pkgs.runCommand "remote-unlock-test-luks" { nativeBuildInputs = [ pkgs.cryptsetup ]; } ''
     truncate -s 32M "$out"
@@ -14,7 +16,7 @@ in
 pkgs.testers.runNixOSTest {
   name = "initramfs-remote-unlock";
   nodes = {
-    server = { lib, ... }: {
+    server = { config, lib, ... }: {
       imports = [ ../modules/ssh ];
       boot.loader.external = {
         enable = true;
@@ -27,8 +29,27 @@ pkgs.testers.runNixOSTest {
         enable = true;
         authorizedKeyFiles = [ (keys + "/client.pub") ];
         hostKey = "/test-host-key";
+        wifiConfig = "/test-iwd";
       };
-      boot.initrd.secrets = lib.mkForce { "/test-host-key" = keys + "/host"; };
+      boot.initrd.secrets = lib.mkForce {
+        "/test-host-key" = keys + "/host";
+        # Direct-boot test contents use symlinks; a directory source would be
+        # a symlink to a directory, unlike the real local secret appender's
+        # copied directory tree. Supply the same profile as a file here.
+        "/var/lib/iwd/=74657374.psk" = keys + "/iwd/=74657374.psk";
+      };
+      boot.initrd.systemd.services.check-iwd = {
+        wantedBy = [ "initrd.target" ];
+        after = [ "iwd.service" ];
+        requires = [ "iwd.service" ];
+        unitConfig.DefaultDependencies = false;
+        serviceConfig.Type = "oneshot";
+        script = ''
+          ${config.boot.initrd.systemd.package}/bin/systemctl is-active iwd.service dbus.service
+          test -f /var/lib/iwd/=74657374.psk
+          touch /run/iwd-initrd-checked
+        '';
+      };
       boot.initrd.availableKernelModules = [
         "virtio_net"
         "dm_crypt"
@@ -63,6 +84,7 @@ pkgs.testers.runNixOSTest {
     client.execute("printf 'test-passphrase\\n' | " + ssh + " -tt -i /tmp/client-key root@192.168.1.2")
     server.wait_for_unit("multi-user.target")
     server.succeed("test ! -e /run/arbitrary-command")
+    server.succeed("test -f /run/iwd-initrd-checked")
     server.succeed("cryptsetup status test")
     client.fail("nc -z -w 3 192.168.1.2 2222")
   '';

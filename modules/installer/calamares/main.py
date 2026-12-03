@@ -142,7 +142,7 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
             '  my-os-setup.remoteUnlock = {\n'
             '    enable = true;\n'
             '    authorizedKeyFiles = [ ./ssh-authorized-keys ];\n'
-            + ('    wifiConfig = "/var/lib/nixos-secrets/initramfs/wpa_supplicant.conf";\n' if unlock_wifi else '')
+            + ('    wifiConfig = "/var/lib/nixos-secrets/initramfs/iwd";\n' if unlock_wifi else '')
             + '  };\n\n'
         )
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch

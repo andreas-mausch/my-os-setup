@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-03
-deciders: []
+deciders: [neonew]
 supersedes: []
 superseded-by: []
 ---
@@ -16,7 +16,7 @@ unlock depend on a working network.
 
 [ADR-0011](0011-wifi-backend.md) selects NetworkManager with iwd for live and
 installed systems. It does not define early-boot networking. The existing remote
-unlock implementation uses systemd-networkd and wpa_supplicant in the initramfs,
+unlock implementation initially used systemd-networkd and wpa_supplicant in the initramfs,
 introducing an undocumented second Wi-Fi backend.
 
 The user prefers reusing existing components over adding packages exclusively
@@ -25,15 +25,17 @@ NixOS version, not just identical program names across boot stages.
 
 ## Decision
 
-Propose iwd for Wi-Fi association and systemd-networkd for IP configuration of
+Use iwd for Wi-Fi association and systemd-networkd for IP configuration of
 both Ethernet and Wi-Fi in the initramfs. Disable iwd's independent IP
 configuration to avoid competing DHCP clients. Keep NetworkManager with iwd in
 the live and installed systems unchanged.
 
-Prefer native NixOS integration over custom service and dependency wiring. Check
-the pinned Nixpkgs support for both this approach and NetworkManager with iwd
-before accepting the proposal. Do not treat NetworkManager as inherently
-unsuitable for the initramfs.
+Prefer native NixOS integration over custom service and dependency wiring.
+The pinned Nixpkgs provides systemd-networkd initramfs integration but no iwd or
+NetworkManager initramfs module. Add iwd through native initramfs systemd service
+options and use the native `boot.initrd.systemd.dbus` integration for its system
+bus. Do not treat NetworkManager
+as inherently unsuitable for the initramfs.
 
 systemd-networkd is part of the already used systemd package, but its executable,
 configuration and required dependencies still need inclusion in the initramfs.
@@ -64,8 +66,8 @@ Retain these remote-unlock boundaries:
 - **Negative:** Different IP managers across boot stages. Provisioning must
   translate NetworkManager connection data into an iwd profile and maintain its
   escaping, credential and authentication semantics.
-- **Risks / neutral:** Native initramfs support and dependency size have not yet
-  been checked. Wireless association, offline package availability, driver and
+- **Risks / neutral:** The actual dependency size has not yet been measured.
+  Wireless association, offline package availability, driver and
   firmware inclusion, secret rotation and recovery require integration tests.
 - **Security:** Anyone able to read the UKI can obtain its embedded secrets.
   Remote unlock must not be presented as preserving Wi-Fi credential secrecy
@@ -75,16 +77,15 @@ Retain these remote-unlock boundaries:
 
 | Option                         | Verdict      | Reason                                                         |
 | ------------------------------ | ------------ | -------------------------------------------------------------- |
-| iwd + systemd-networkd          | ✅ Proposed  | Reuse iwd and systemd; one IP manager for Ethernet and Wi-Fi     |
-| NetworkManager + iwd            | To evaluate  | Same stack as desktop; prefer if native integration is simpler  |
+| iwd + systemd-networkd          | ✅           | Reuse iwd and systemd; one IP manager for Ethernet and Wi-Fi     |
+| NetworkManager + iwd            | Not selected | Same stack as desktop, but no native initramfs module either    |
 | iwd with built-in DHCP          | Not selected | Does not cover ordinary Ethernet DHCP on its own                |
-| wpa_supplicant + networkd       | Existing     | Current code, but introduces a second Wi-Fi backend             |
+| wpa_supplicant + networkd       | Replaced     | Initial code introduced a second Wi-Fi backend                  |
 
 ## Open questions
 
-- [ ] Compare native initramfs integration in the pinned Nixpkgs and inspect the
-  actual dependencies before selecting the final stack.
-- [ ] Adapt provisioning and tests if iwd is selected; validate WPA2/WPA3 profiles
+- [ ] Inspect actual initramfs dependencies and size.
+- [ ] Validate WPA2/WPA3 profiles
   against the actual daemon, not only generated text.
 - [ ] Validate encrypted root boot through the locally assembled UKI, local
   unlock without networking, secret rotation and recovery generations.
@@ -96,6 +97,7 @@ establish correctness of the project's local UKI assembly path.
 
 ## References
 
+- User approval to implement the proposal on 2026-12-03.
 - [Remote unlock implementation and validation notes](../remote-unlock.md).
 - [ADR-0011: Wi-Fi backend](0011-wifi-backend.md).
 - [ADR-0014: UKI boot](0014-uki-boot.md).
