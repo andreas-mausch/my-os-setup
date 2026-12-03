@@ -100,6 +100,11 @@ class AdapterTests(unittest.TestCase):
                         patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host, \
                         patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")):
                     adapter.deploy(self.storage(packagechooser_ssh=choice), {"source": folder, "repositoryRemote": "https://example.invalid/setup.git"})
+                    commands = [call.args[0] for call in host.call_args_list]
+                    udev = [call.args for call in host.call_args_list if call.args[0] == "udevadm"]
+                    self.assertEqual(udev, [("udevadm", "trigger", "--action=change", "--subsystem-match=block"),
+                                            ("udevadm", "settle")])
+                    self.assertLess(commands.index("udevadm"), commands.index("nixos-generate-config"))
                     configuration = next(call.kwargs["input"] for call in host.call_args_list
                                          if call.args[0] == "tee" and str(call.args[1]).endswith("/configuration.nix"))
                     selected = adapter.ssh_choices(self.storage(packagechooser_ssh=choice))

@@ -200,6 +200,10 @@ def deploy(gs, config, context=None):
     installation = identity(gs) | {"variant": config.get("target", "desktop")}
     write_file(destination / "installation.json", json.dumps(installation, indent=2) + "\n")
     context["phase"] = _("Generating hardware configuration")
+    # Refresh aliases after partitioning/formatting; settle alone only waits
+    # for queued events and does not refresh stale UUID properties (#62444).
+    host("udevadm", "trigger", "--action=change", "--subsystem-match=block")
+    host("udevadm", "settle")
     hardware = host("nixos-generate-config", "--root", root, "--show-hardware-config", capture=True).stdout
     write_file(destination / "hardware-configuration.nix", hardware)
     spice = gs.value("packagechooser_spice") == "spice"
