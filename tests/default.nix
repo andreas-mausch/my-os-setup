@@ -6,6 +6,8 @@
   profiles,
 }:
 {
+  remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };
+  remote-unlock-vm = import ./remote-unlock-vm.nix { inherit pkgs; };
   installer-tests =
     pkgs.runCommand "desktop-installer-tests"
       {

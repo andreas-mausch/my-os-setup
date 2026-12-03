@@ -4,6 +4,20 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 ## Further preparation
 
+### Active: initramfs remote unlock
+
+- [ ] Validate encrypted root boot through the locally assembled UKI.
+- [ ] Test WPA2/WPA3 association, missing network and local unlock in parallel.
+- [ ] Test UKI secret rotation, network adapter changes and recovery generations.
+- [ ] Verify offline installation with the additional early-networking packages.
+- [ ] Remove this temporary section after integration validation is complete.
+
+#### Completed remote-unlock checks
+
+- [x] 2026-11-28: Two-node VM unlocked an actual LUKS2 container using initramfs
+  SSH, rejected an unauthorized key and arbitrary command, rejected remote port
+  forwarding, and confirmed port 2222 was unavailable after boot completed.
+
 Contents:
 
 1. [Full ISO verification on real hardware](#1-full-iso-verification)

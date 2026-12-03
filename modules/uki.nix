@@ -29,7 +29,7 @@ let
         (.kernelParams | type == "array")
       ' "$spec" >/dev/null
       kernel=$(jq -r '.["org.nixos.bootspec.v1"].kernel' "$spec")
-      initrd=$(jq -r '.["org.nixos.bootspec.v1"].initrd' "$spec")
+      initramfs=$(jq -r '.["org.nixos.bootspec.v1"].initrd' "$spec")
       cmdline=$(jq -r '.["org.nixos.bootspec.v1"] | (["init=" + .init] + .kernelParams) | join(" ")' "$spec")
       case "$filename" in
         nixos-previous.efi) cmdline="$cmdline my-os-setup.boot-selection=previous" ;;
@@ -41,11 +41,19 @@ let
       exec 9>"$directory/.prepare.lock"
       flock 9
       output="$directory/$filename"
-      if [ ! -f "$output" ] || [ "$(cat "$output.generation" 2>/dev/null || true)" != "$system" ]; then
+      if [ ! -f "$output" ] || [ "$(cat "$output.generation" 2>/dev/null || true)" != "$system" ] || [ -x "$system/append-initrd-secrets" ]; then
         temporary=$(mktemp "$directory/.uki-XXXXXX")
-        trap 'rm -f "$temporary"' EXIT
+        privateInitramfs=$(mktemp /run/my-os-setup-initramfs.XXXXXX)
+        trap 'rm -f "$temporary" "$privateInitramfs"' EXIT
+        cp "$initramfs" "$privateInitramfs"
+        if [ -x "$system/append-initramfs-network" ]; then
+          "$system/append-initramfs-network" "$system" "$privateInitramfs"
+        fi
+        if [ -x "$system/append-initrd-secrets" ]; then
+          "$system/append-initrd-secrets" "$privateInitramfs"
+        fi
         ${pkgs.systemdUkify}/lib/systemd/ukify build \
-          --linux="$kernel" --initrd="$initrd" --cmdline="$cmdline" \
+          --linux="$kernel" --initrd="$privateInitramfs" --cmdline="$cmdline" \
           --os-release="@$system/etc/os-release" \
           --stub=${config.systemd.package}/lib/systemd/boot/efi/linux${pkgs.stdenv.hostPlatform.efiArch}.efi.stub \
           --output="$temporary"
@@ -60,6 +68,7 @@ let
         sync -f "$temporary"
         mv "$temporary" "$output.generation"
         sync -f "$directory"
+        rm -f "$privateInitramfs"
         trap - EXIT
       fi
       echo "Prepared direct-boot UKI: $output"
@@ -80,6 +89,9 @@ let
 in
 {
   config = {
+    system.build.ukiEntryManager = entryManager;
+    system.build.ukiPreparer = builder;
+    boot.loader.supportsInitrdSecrets = true;
     boot.initrd.systemd.services.plymouth-boot-selection = lib.mkIf config.boot.plymouth.enable {
       wantedBy = [ "initrd.target" ];
       after = [ "plymouth-start.service" ];

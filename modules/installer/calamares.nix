@@ -138,9 +138,11 @@ let
         "name[de]" = "SSH-Server aktivieren";
         description =
           "Allow login as the installed user with the image's provisioned public keys. Password and root login are disabled. Opens TCP port 22."
+          + " With LUKS, these keys also permit disk unlocking on port 2222. Active WPA2/WPA3-Personal Wi-Fi is copied for early boot. Its credentials and a separate SSH host key are stored in the unencrypted UKI."
           + keyList "Unnamed" "No public keys supplied: no initial key login is configured.";
         "description[de]" =
           "Anmeldung als angelegter Benutzer mit den öffentlichen Schlüsseln des Images. Kein Passwort- oder Root-Login. Öffnet TCP-Port 22."
+          + " Bei LUKS erlauben diese Schlüssel auch die Entsperrung auf Port 2222. Aktives WPA2/WPA3-Personal-WLAN wird für den frühen Boot übernommen. Seine Zugangsdaten und ein separater SSH-Hostschlüssel liegen im unverschlüsselten UKI."
           + keyList "Ohne Namen" "Keine öffentlichen Schlüssel angegeben: kein anfänglicher Schlüsselzugang eingerichtet.";
         screenshot = "";
       }

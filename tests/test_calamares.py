@@ -49,6 +49,14 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(hostname=hostname), self.assertRaisesRegex(ValueError, "did not provide a hostname"):
                 adapter.identity(self.storage(hostname=hostname))
 
+    def test_remote_unlock_configuration_is_explicit(self):
+        installation = adapter.identity(self.storage())
+        self.assertNotIn("remoteUnlock", adapter.local_configuration(installation, ssh=True))
+        configuration = adapter.local_configuration(installation, ssh=True, remote_unlock=True, unlock_wifi=True)
+        self.assertIn("my-os-setup.remoteUnlock", configuration)
+        self.assertIn("authorizedKeyFiles = [ ./ssh-authorized-keys ];", configuration)
+        self.assertIn('/var/lib/nixos-secrets/initramfs/wpa_supplicant.conf', configuration)
+
     def test_spice_guest_integration_is_optional_local_configuration(self):
         installation = adapter.identity(self.storage())
         self.assertNotIn("spice-vdagentd", adapter.local_configuration(installation))

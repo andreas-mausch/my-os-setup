@@ -128,7 +128,7 @@ def nix_string(value):
     return json.dumps(value, ensure_ascii=False).replace("${", "\\${")
 
 
-def local_configuration(installation, spice=False, ssh=False):
+def local_configuration(installation, spice=False, ssh=False, remote_unlock=False, unlock_wifi=False):
     quoted = {key: nix_string(value) for key, value in installation.items()}
     timezone = quoted["timezone"] if installation.get("variant", "desktop") == "base" else "null"
     guest_integration = "  services.spice-vdagentd.enable = true;\n\n" if spice else ""
@@ -137,6 +137,14 @@ def local_configuration(installation, spice=False, ssh=False):
         f'  users.users.{quoted["username"]}.openssh.authorizedKeys.keyFiles = [ ./ssh-authorized-keys ];\n\n'
         if ssh else ""
     )
+    if remote_unlock:
+        ssh_access += (
+            '  my-os-setup.remoteUnlock = {\n'
+            '    enable = true;\n'
+            '    authorizedKeyFiles = [ ./ssh-authorized-keys ];\n'
+            + ('    wifiConfig = "/var/lib/nixos-secrets/initramfs/wpa_supplicant.conf";\n' if unlock_wifi else '')
+            + '  };\n\n'
+        )
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch
 {{ ... }}:
 {{
@@ -185,8 +193,16 @@ def deploy(gs, config, context=None):
     spice = gs.value("packagechooser_spice") == "spice"
     if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():
         raise ValueError(_("The SPICE guest channel is missing."))
+    ssh = gs.value("packagechooser_ssh") == "ssh"
+    encrypted = any(p.get("mountPoint") == "/" and p.get("fsName") in {"luks", "luks2"}
+                    for p in (gs.value("partitions") or []))
+    unlock_wifi = False
+    if ssh and encrypted:
+        context["phase"] = _("Preparing early-boot SSH access")
+        unlock_wifi = host("python3", destination / "modules/ssh/provision.py", "--root", root,
+                           capture=True).stdout.strip() == "wifi"
     write_file(destination / "configuration.nix", local_configuration(
-        installation, spice=spice, ssh=gs.value("packagechooser_ssh") == "ssh"))
+        installation, spice=spice, ssh=ssh, remote_unlock=ssh and encrypted, unlock_wifi=unlock_wifi))
     context["phase"] = _("Preparing user access")
     secrets = root / "var/lib/nixos-secrets"
     host("install", "-d", "-m", "0700", secrets)

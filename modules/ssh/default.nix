@@ -1,5 +1,6 @@
 { lib, ... }:
 {
+  imports = [ ./initramfs.nix ];
   # Base leaves SSH disabled; the installer/local configuration opts in.
   services.openssh = {
     enable = lib.mkDefault false;
