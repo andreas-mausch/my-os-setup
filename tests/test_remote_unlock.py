@@ -27,13 +27,14 @@ class RemoteUnlockTests(unittest.TestCase):
             directory.mkdir(parents=True)
             (directory / "ssh_host_ed25519_key").write_text("throwaway-test-key")
             with patch.object(provision.subprocess, "run", return_value=SimpleNamespace(stdout="uuid\n")), \
-                    patch.object(provision, "nm_property", side_effect=["802-11-wireless", "home", "wpa-psk", "password"]):
+                    patch.object(provision, "nm_property", side_effect=["802-11-wireless", "home", "no", "wpa-psk", "password"]):
                 self.assertTrue(provision.provision(root))
             self.assertEqual(directory.stat().st_mode & 0o777, 0o700)
             self.assertEqual((directory / "iwd").stat().st_mode & 0o777, 0o700)
             self.assertEqual((directory / "iwd/=686f6d65.psk").stat().st_mode & 0o777, 0o600)
             self.assertEqual((directory / "ssh_host_ed25519_key").stat().st_mode & 0o777, 0o600)
             self.assertFalse((root / "etc/nixos").exists())
+            self.assertIn("Hidden=false\n", (directory / "iwd/=686f6d65.psk").read_text())
 
     def test_wifi_configuration_does_not_interpolate_ssid(self):
         ssid = 'home"\nnetwork'
@@ -61,10 +62,29 @@ class RemoteUnlockTests(unittest.TestCase):
             (profiles / "old.psk").write_text("old credentials")
             ssid = '../home "\\\n'
             with patch.object(provision.subprocess, "run", return_value=SimpleNamespace(stdout="uuid\n")), \
-                    patch.object(provision, "nm_property", side_effect=["802-11-wireless", ssid, "sae", "password"]):
+                    patch.object(provision, "nm_property", side_effect=["802-11-wireless", ssid, "yes", "sae", "password"]):
                 self.assertTrue(provision.provision(root))
             self.assertEqual([p.name for p in profiles.iterdir()], [f"={ssid.encode().hex()}.psk"])
             self.assertIn("DisabledTransitionModes=personal", next(profiles.iterdir()).read_text())
+            self.assertIn("Hidden=true\n", next(profiles.iterdir()).read_text())
+
+    def test_wifi_hidden_setting_is_explicit(self):
+        for hidden in (False, True):
+            with self.subTest(hidden=hidden):
+                config = provision.wifi_configuration("home", "wpa-psk", "password", hidden=hidden)
+                self.assertIn(f"Hidden={str(hidden).lower()}\n", config)
+
+    def test_provisioning_rejects_unknown_hidden_setting(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / "var/lib/nixos-secrets/initramfs"
+            directory.mkdir(parents=True)
+            (directory / "ssh_host_ed25519_key").write_text("throwaway-test-key")
+            with patch.object(provision.subprocess, "run", return_value=SimpleNamespace(stdout="uuid\n")), \
+                    patch.object(provision, "nm_property", side_effect=["802-11-wireless", "home", "unexpected"]):
+                with self.assertRaisesRegex(ValueError, "hidden Wi-Fi setting"):
+                    provision.provision(root)
+            self.assertFalse((directory / "iwd").exists())
 
     def test_raw_wpa2_psk_does_not_become_a_passphrase(self):
         config = provision.wifi_configuration("home", "wpa-psk", "a" * 64)

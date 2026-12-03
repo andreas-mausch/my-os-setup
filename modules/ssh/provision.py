@@ -14,7 +14,7 @@ def nm_property(uuid, property_name):
     return result.stdout.removesuffix("\n")
 
 
-def wifi_configuration(ssid, key_management, password):
+def wifi_configuration(ssid, key_management, password, hidden=False):
     if key_management not in {"wpa-psk", "sae"}:
         raise ValueError("Early unlock supports only WPA2/WPA3-Personal Wi-Fi")
     if not 1 <= len(ssid.encode()) <= 32:
@@ -30,7 +30,7 @@ def wifi_configuration(ssid, key_management, password):
     escaped = password.replace("\\", "\\\\").replace(" ", "\\s")
     credential = f"PreSharedKey={password}" if raw_psk else f"Passphrase={escaped}"
     restriction = "DisabledTransitionModes=personal\n" if key_management == "sae" else ""
-    return ("[Settings]\nAutoConnect=true\nHidden=true\n"
+    return (f"[Settings]\nAutoConnect=true\nHidden={'true' if hidden else 'false'}\n"
             + restriction + "\n[Security]\n" + credential + "\n")
 
 
@@ -52,10 +52,14 @@ def provision(root):
         return False
     uuid = wireless[0]
     ssid = nm_property(uuid, "802-11-wireless.ssid")
+    hidden = nm_property(uuid, "802-11-wireless.hidden")
+    if hidden not in {"yes", "no"}:
+        raise ValueError("Invalid NetworkManager hidden Wi-Fi setting")
     content = wifi_configuration(
         ssid,
         nm_property(uuid, "802-11-wireless-security.key-mgmt"),
-        nm_property(uuid, "802-11-wireless-security.psk"))
+        nm_property(uuid, "802-11-wireless-security.psk"),
+        hidden=hidden == "yes")
     profiles = directory / "iwd"
     profiles.mkdir(exist_ok=True, mode=0o700)
     os.chmod(profiles, 0o700)
