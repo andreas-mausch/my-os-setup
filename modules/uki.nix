@@ -80,6 +80,8 @@ let
 in
 {
   config = {
+    system.build.ukiEntryManager = entryManager;
+    system.build.ukiPreparer = builder;
     boot.initrd.systemd.services.plymouth-boot-selection = lib.mkIf config.boot.plymouth.enable {
       wantedBy = [ "initrd.target" ];
       after = [ "plymouth-start.service" ];

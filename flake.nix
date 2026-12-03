@@ -118,6 +118,11 @@
         ) builds)
         // {
           calamares-extensions = builds.full.calamaresExtensions;
+          libvirt-desktop = import ./build/libvirt.nix {
+            inherit pkgs nixpkgs;
+            offlineSource = builds.desktop.offlineSource;
+            sshKeysFile = ssh-keys + "/authorized_keys";
+          };
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
           offline-source = builds.full.offlineSource;
