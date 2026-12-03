@@ -1,21 +1,26 @@
 ---
-status: open
+status: solved
 status-description: >-
-  Real-PC WLAN remote unlock succeeds after crypto and profile fixes.
-  Installer LUKS UUID generation and broader regression coverage remain open.
+  Real-PC WLAN association and SSH LUKS unlock confirmed after crypto and
+  profile fixes.
 ---
 
 # Initramfs Wi-Fi service repeatedly fails on real hardware
 
 ## Successful real-hardware retest
 
-The installer now refreshes block-device udev information with
-`udevadm trigger --action=change --subsystem-match=block` and waits with
-`udevadm settle` before generating the hardware configuration. This is the
-minimal workaround for upstream issue #62444; no custom UUID validation or
-generated-Nix parser is added. The more extensive validation approach was
-rejected in favor of this focused fix. A fresh full installation test of this
-change is still pending.
+Resolved: 2026-12-04, accepted by the user after successful WLAN SSH unlocking.
+
+The debug boot connected at 42.8 seconds and obtained DHCP at 46.3 seconds.
+The configured WLAN first appeared in the scan results at 42.5 seconds; key
+installation succeeded. Initramfs-only scan pauses now start at 3 seconds and
+are capped at 10 seconds instead of the default 10/300 seconds.
+
+The subsequent boot found the WLAN in the first scan, connected at 8.0 seconds,
+and obtained DHCP at 11.3 seconds. SSH unlocking succeeded in both boots.
+The faster second boot does not establish an effect of the shorter scan pauses:
+no retry was needed. Why earlier scans sometimes omit the WLAN remains unknown.
+Temporary iwd debug logging remains enabled on the test PC, not in the project.
 
 The user confirmed initramfs WLAN/SSH access, remote LUKS unlocking and the
 subsequent Desktop boot after the crypto additions and changing the dedicated
@@ -54,12 +59,9 @@ The Ethernet-only Desktop and Base libvirt tests passed. The automated QEMU
 test also starts iwd, but has no Wi-Fi access point or physical adapter. Neither
 test validates wireless operation on this PC.
 
-## Investigation needed
+## Diagnosis and fixes
 
 ### Boot diagnostics and repairs
-
-Correcting the stale LUKS backing UUID and rebuilding the UKI restored the
-Plymouth passphrase prompt. The installed system boots after local unlocking.
 
 The retained initramfs journal identifies the iwd startup failure as
 `No HMAC(MD5) support found`, followed by exit status 1. Adding the missing
@@ -78,7 +80,8 @@ are not captured by the driver's static module dependencies. The rebuilt
 target initramfs module tree was checked using `modprobe --show-depends` for
 the MT7925 driver, mac80211, cfg80211 and all explicitly selected crypto
 modules; all dependencies resolved, including built-in modules. The updated
-UKI was registered successfully; wireless remote unlock remains unverified.
+UKI was registered successfully; subsequent wireless remote unlock succeeded
+as recorded above.
 
 The VM regression check now checks CCM, GCM and CMAC module presence before
 unlocking. It still does not exercise physical WLAN association or key setup.
@@ -95,23 +98,6 @@ Upstream master is not a substitute for checking the target kernel build.
 - Live-system iwd 3.12 runs and connects with the same `main.conf` settings as
   the initramfs. This is a hardware/configuration countercheck, not evidence
   that the initramfs contains all required runtime resources.
-- The installed hardware configuration points its LUKS device at a UUID
-  different from the actual `crypto_LUKS` partition. The configured UUID suffix
-  matches the timed-out device visible in the boot photograph. The mapper name
-  contains the actual LUKS UUID, but its backing-device path is stale.
-  This accounts for the missing local passphrase request; it does not explain
-  the independent iwd startup failure. The generation of the stale UUID still
-  needs investigation. No target configuration was changed during inspection.
-- Upstream [nixpkgs issue #62444](https://github.com/NixOS/nixpkgs/issues/62444)
-  reports `nixos-generate-config` selecting an obsolete UUID from
-  `/dev/disk/by-uuid` after formatting. Its documented workaround is
-  `udevadm trigger` between formatting and configuration generation. This is
-  consistent with the stale backing-device path observed here, but does not
-  prove that the same mechanism caused this installation's failure; the
-  original live-system device state was not retained.
-- The user successfully opened and mounted the actual LUKS partition from the
-  live system. The emergency console on the failed boot is unavailable because
-  root is locked.
 
 1. Obtain the first iwd error and its exit status from the failing initramfs.
    If local unlocking succeeds, check whether the installed boot journal retains
@@ -120,8 +106,7 @@ Upstream master is not a substitute for checking the target kernel build.
    `remote-unlock-hardware.nix` settings.
 3. Check adapter firmware, rfkill state and the initramfs D-Bus service using
    actual diagnostics rather than inferring a cause from the restart loop.
-4. Identify the separate pending start job and confirm local LUKS unlocking
-   remains available without a working network.
+4. Confirm local LUKS unlocking remains available without a working network.
 5. Retest wireless association, DHCP, SSH authentication and encrypted-root
    unlocking on the same hardware after a confirmed fix.
 
@@ -130,6 +115,7 @@ Review journal output for sensitive information before sharing it.
 
 ## References
 
+- [Separate installer LUKS UUID defect](2026-12-04_installer-stale-luks-uuid.md).
 - [Remote unlock and validation status](../remote-unlock.md).
 - [Initramfs networking decision](../decisions/0015-initramfs-networking-and-remote-unlock.md).
 - User-provided boot photograph, 2026-12-03 (not copied into the repository).
