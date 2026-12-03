@@ -9,6 +9,14 @@ status-description: >-
 
 ## Successful real-hardware retest
 
+The installer now refreshes block-device udev information with
+`udevadm trigger --action=change --subsystem-match=block` and waits with
+`udevadm settle` before generating the hardware configuration. This is the
+minimal workaround for upstream issue #62444; no custom UUID validation or
+generated-Nix parser is added. The more extensive validation approach was
+rejected in favor of this focused fix. A fresh full installation test of this
+change is still pending.
+
 The user confirmed initramfs WLAN/SSH access, remote LUKS unlocking and the
 subsequent Desktop boot after the crypto additions and changing the dedicated
 iwd profile from `Hidden=true` to `Hidden=false`. The WLAN is not hidden;
@@ -94,6 +102,13 @@ Upstream master is not a substitute for checking the target kernel build.
   This accounts for the missing local passphrase request; it does not explain
   the independent iwd startup failure. The generation of the stale UUID still
   needs investigation. No target configuration was changed during inspection.
+- Upstream [nixpkgs issue #62444](https://github.com/NixOS/nixpkgs/issues/62444)
+  reports `nixos-generate-config` selecting an obsolete UUID from
+  `/dev/disk/by-uuid` after formatting. Its documented workaround is
+  `udevadm trigger` between formatting and configuration generation. This is
+  consistent with the stale backing-device path observed here, but does not
+  prove that the same mechanism caused this installation's failure; the
+  original live-system device state was not retained.
 - The user successfully opened and mounted the actual LUKS partition from the
   live system. The emergency console on the failed boot is unavailable because
   root is locked.
