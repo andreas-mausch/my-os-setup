@@ -9,6 +9,11 @@ let
   iwdConfig = pkgs.writeText "initramfs-iwd.conf" ''
     [General]
     EnableNetworkConfiguration=false
+    [Scan]
+    # Scan pauses (plus scan duration): defaults 10 -> 20 -> 40 -> 80 -> ... -> 300 s;
+    # initramfs 3 -> 6 -> 10 -> 10 -> ... s, only while disconnected.
+    InitialPeriodicScanInterval=3
+    MaximumPeriodicScanInterval=10
     [DriverQuirks]
     DefaultInterface=?*
   '';
