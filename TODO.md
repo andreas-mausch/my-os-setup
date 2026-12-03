@@ -6,6 +6,17 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 ### Active: initramfs remote unlock
 
+- [ ] Add a live remote-unlock status message to the Plymouth LUKS screen using
+  native text-message support, without a custom theme. Show actual WLAN
+  association, DHCP/address state and SSH listener/service state independently;
+  a running iwd is not an established WLAN connection, and a listening SSH
+  daemon does not prove external reachability. Refresh the existing message as
+  connections, addresses and service states change, including disconnects and
+  failures. Report prolonged waiting without inventing a failure cause. Do not
+  block boot or interfere with passphrase input. Log status changes to the
+  journal and provide console output without Plymouth. Validate message
+  replacement and password-entry behavior with the actual theme, and test
+  delayed connection, disconnect/reconnect, address changes and SSH failure.
 - [ ] Validate iwd WPA2/WPA3 profiles against the daemon and measure the actual
   initramfs dependency closure, including D-Bus.
 - [ ] Validate encrypted root boot through the locally assembled UKI.
