@@ -47,6 +47,12 @@ pkgs.testers.runNixOSTest {
         script = ''
           ${config.boot.initrd.systemd.package}/bin/systemctl is-active iwd.service dbus.service
           test -f /var/lib/iwd/=74657374.psk
+          # No physical Wi-Fi adapter exists in this test. Still verify that
+          # the dynamically requested WLAN cipher templates are loaded before
+          # unlocking, not merely available after switching to the real root.
+          test -d /sys/module/ccm
+          test -d /sys/module/gcm
+          test -d /sys/module/cmac
           touch /run/iwd-initrd-checked
         '';
       };

@@ -112,11 +112,21 @@ in
       "af_alg"
       "algif_skcipher"
       "algif_hash"
+      "aes"
       "ecb"
       "cbc"
+      "ctr"
+      # mac80211 allocates these dynamically when installing WLAN keys;
+      # they are not captured by the Wi-Fi driver's module dependencies.
+      "ccm" # CCMP-128/256
+      "gcm" # GCMP-128/256 and BIP-GMAC
       "cmac"
+      "hmac"
+      "md4"
+      "md5"
       # iwd checks DES support at startup, even for WPA2/WPA3-Personal.
       "des_generic"
+      "sha1"
       "sha256"
       "sha512"
     ];
