@@ -15,6 +15,8 @@ import libcalamares
 
 
 logger = logging.getLogger("desktop-installer")
+REMOTE_UNLOCK_HARDWARE = "@remoteUnlockHardware@"
+REMOTE_UNLOCK_PROVISION = "@remoteUnlockProvision@"
 
 
 def _(message):
@@ -209,9 +211,9 @@ def deploy(gs, config, context=None):
     unlock_wifi = False
     if remote_unlock:
         context["phase"] = _("Preparing early-boot SSH access")
-        host("python3", destination / "modules/ssh/hardware.py", "--output",
+        host(REMOTE_UNLOCK_HARDWARE, "--output",
              destination / "remote-unlock-hardware.nix")
-        unlock_wifi = host("python3", destination / "modules/ssh/provision.py", "--root", root,
+        unlock_wifi = host(REMOTE_UNLOCK_PROVISION, "--root", root,
                            capture=True).stdout.strip() == "wifi"
     write_file(destination / "configuration.nix", local_configuration(
         installation, spice=spice, ssh=ssh, remote_unlock=remote_unlock, unlock_wifi=unlock_wifi))
@@ -420,6 +422,9 @@ def run():
     try:
         gs = libcalamares.globalstorage
         validate_selection(gs, libcalamares.job.configuration.get("withModels", True))
+        if stage == "validate" and "initramfs" in ssh_choices(gs):
+            host(REMOTE_UNLOCK_HARDWARE, "--help", capture=True)
+            host(REMOTE_UNLOCK_PROVISION, "--help", capture=True)
         if stage == "install":
             context["phase"] = _("Preparing system installation")
             deploy(gs, libcalamares.job.configuration, context)

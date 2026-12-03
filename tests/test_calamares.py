@@ -44,6 +44,17 @@ class AdapterTests(unittest.TestCase):
     def test_valid_selection(self):
         adapter.validate_selection(self.storage())
 
+    def test_validation_checks_remote_unlock_interpreter_before_deployment(self):
+        with patch.object(calamares, "globalstorage", self.storage(packagechooser_ssh="initramfs"), create=True), \
+                patch.object(calamares.job, "configuration", {"stage": "validate"}), \
+                patch.object(adapter, "host") as host, \
+                patch.object(adapter, "deploy") as deploy:
+            self.assertIsNone(adapter.run())
+            self.assertEqual(host.call_count, 2)
+            host.assert_any_call(adapter.REMOTE_UNLOCK_HARDWARE, "--help", capture=True)
+            host.assert_any_call(adapter.REMOTE_UNLOCK_PROVISION, "--help", capture=True)
+            deploy.assert_not_called()
+
     def test_identity_requires_hostname_from_calamares(self):
         for hostname in [None, "", "   "]:
             with self.subTest(hostname=hostname), self.assertRaisesRegex(ValueError, "did not provide a hostname"):
@@ -95,12 +106,16 @@ class AdapterTests(unittest.TestCase):
                     self.assertEqual("services.openssh.enable = true;" in configuration, "ssh" in selected)
                     self.assertEqual("my-os-setup.remoteUnlock" in configuration, "initramfs" in selected)
                     discovery = [call for call in host.call_args_list
-                                 if call.args[0] == "python3" and str(call.args[1]).endswith("/ssh/hardware.py")]
+                                 if call.args[0] == adapter.REMOTE_UNLOCK_HARDWARE]
                     self.assertEqual(bool(discovery), "initramfs" in selected)
+                    provisioning = [call for call in host.call_args_list
+                                    if call.args[0] == adapter.REMOTE_UNLOCK_PROVISION]
+                    self.assertEqual(bool(provisioning), "initramfs" in selected)
                     self.assertEqual("./remote-unlock-hardware.nix" in configuration, "initramfs" in selected)
                     if discovery:
-                        self.assertEqual(discovery[0].args[2], "--output")
-                        self.assertTrue(str(discovery[0].args[3]).endswith("/remote-unlock-hardware.nix"))
+                        self.assertEqual(discovery[0].args[1], "--output")
+                        self.assertTrue(str(discovery[0].args[2]).endswith("/remote-unlock-hardware.nix"))
+                        self.assertEqual(provisioning[0].args[1], "--root")
 
     def test_initramfs_ssh_requires_encryption(self):
         partitions = [{"mountPoint": "/", "fsName": "ext4", "fs": "ext4"},

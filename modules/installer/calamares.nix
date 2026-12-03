@@ -13,6 +13,23 @@ let
   # Reuse NixOS' Calamares configuration and native view/storage modules.
   # Only replace the generic configuration generator with our flake adapter.
   yaml = name: value: pkgs.writeText name (builtins.toJSON value);
+  remoteUnlockHardware = pkgs.writeShellApplication {
+    name = "remote-unlock-hardware";
+    runtimeInputs = [ pkgs.kmod ];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${../ssh/hardware.py} "$@"
+    '';
+  };
+  remoteUnlockProvision = pkgs.writeShellApplication {
+    name = "remote-unlock-provision";
+    runtimeInputs = [
+      pkgs.networkmanager
+      pkgs.openssh
+    ];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${../ssh/provision.py} "$@"
+    '';
+  };
   calamaresConfig = {
     modules-search = [
       "local"
@@ -344,6 +361,9 @@ let
       mkdir -p $out/lib/calamares/modules/desktop
       cp -r ${welcomeModule}/lib/calamares/modules/uefiwelcome $out/lib/calamares/modules/
       cp ${./calamares/main.py} $out/lib/calamares/modules/desktop/main.py
+      substituteInPlace $out/lib/calamares/modules/desktop/main.py \
+        --replace-fail '@remoteUnlockHardware@' '${remoteUnlockHardware}/bin/remote-unlock-hardware' \
+        --replace-fail '@remoteUnlockProvision@' '${remoteUnlockProvision}/bin/remote-unlock-provision'
       mkdir -p $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES
       ${pkgs.gettext}/bin/msgfmt --check ${./calamares/locale/de.po} \
         -o $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES/desktop-installer.mo
