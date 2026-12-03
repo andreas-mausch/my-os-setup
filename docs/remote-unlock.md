@@ -8,6 +8,11 @@ remote unlock. Initramfs access does not require OS SSH to be enabled.
 Only the installation's public SSH keys can authenticate; the early
 session cannot execute arbitrary commands or forward ports.
 
+The installer uses Nix-packaged hardware discovery and provisioning programs
+with pinned Python and runtime dependencies. These run directly from the ISO's
+Nix Store, independently of the deployed repository layout. Before partitioning,
+the validation stage checks that both programs can start.
+
 ```sh
 ssh -t -p 2222 root@HOST
 ```
@@ -62,7 +67,7 @@ controller. USB adapters must appear as network interfaces during discovery.
    PC and build a new generation:
 
    ```sh
-   sudo python3 /etc/nixos/modules/ssh/hardware.py --output /etc/nixos/remote-unlock-hardware.nix
+   sudo python3 /etc/nixos/my-os-setup/modules/ssh/hardware.py --output /etc/nixos/remote-unlock-hardware.nix
    sudo nixos-rebuild boot
    ```
 
@@ -153,6 +158,13 @@ Omit `wifiConfig` for Ethernet-only operation. Run the provisioning command belo
 before the first rebuild; enabling the module never generates private keys in a
 Nix derivation.
 
+The installed OS and initramfs have independently configurable authorized-key
+lists. The installer supplies the same public keys from the image's
+`local/ssh-keys/authorized_keys` input to both selected services, via the local
+`ssh-authorized-keys` file. To separate access later, point
+`my-os-setup.remoteUnlock.authorizedKeyFiles` at dedicated public-key files;
+the OS user's `openssh.authorizedKeys.keyFiles` can remain unchanged.
+
 The dedicated early-boot host key and Wi-Fi configuration live under
 `/var/lib/nixos-secrets/initramfs/`, readable only by root. They are appended
 locally before UKI assembly, never read into the flake or copied into the Nix
@@ -170,7 +182,7 @@ Changing the regular NetworkManager connection does not silently change early
 boot credentials. To deliberately adopt the currently active connection:
 
 ```sh
-sudo python3 /etc/nixos/modules/ssh/provision.py --root /
+sudo python3 /etc/nixos/my-os-setup/modules/ssh/provision.py --root /
 sudo nixos-rebuild boot
 ```
 
@@ -186,6 +198,11 @@ assembly before replacing the existing image. Generations with secrets are
 reassembled even when the system generation is unchanged, so credential changes
 are not hidden by the UKI cache. Driver changes require new declarative settings
 and a new system generation.
+
+The manual maintenance commands above use the installer-created repository
+checkout and require `python3` in the installed system. Adjust the script paths
+if your repository is elsewhere. They are separate from the packaged programs
+used by the live installer.
 
 ## Validation status
 
@@ -203,6 +220,16 @@ unauthorized key and arbitrary command were rejected, remote port forwarding was
 rejected, and port 2222 was unavailable after boot completed. The VM boots its
 initramfs directly; it does not validate the local UKI assembly path.
 
-Wi-Fi association, local unlock during network failure, encrypted root boot,
+On 2026-12-03 manual installation tests in an Ethernet-only libvirt VM passed
+for both Desktop and Base: the installer provisioned initramfs SSH, the installed
+system booted its locally assembled UKI with an encrypted root, public-key
+authentication reached the LUKS passphrase prompt on port 2222, and remote
+unlocking allowed boot to complete. Desktop displayed Plymouth; Base displayed
+the text-mode passphrase prompt. For Desktop, a subsequent host-side probe found
+OS SSH on port 22 reachable and initramfs SSH on port 2222 no longer reachable.
+These manual tests do not replace the automated negative authentication and
+command/forwarding tests above.
+
+Wi-Fi association on real hardware, local unlock during network failure,
 and previous/installation UKI recovery still require integration validation.
 Do not treat the existing checks as evidence of full production readiness.
