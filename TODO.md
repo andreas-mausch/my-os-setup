@@ -6,12 +6,10 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 ### Active: initramfs remote unlock
 
-- [ ] Investigate native udev remediation for stale LUKS UUID aliases;
-  the udev refresh did not prevent stale backing UUIDs. See
-  [reproduction and candidate fix](docs/issues/2026-12-04_installer-stale-luks-uuid.md).
-- [ ] Remove temporary `capture_block_diagnostics` installer instrumentation
-  and its calls after diagnosing/fixing the stale UUID defect. Preserve useful
-  regression tests and issue evidence, not permanent snapshot infrastructure.
+- [ ] Track the underlying udev orphan-owner defect separately from the
+  validated generator workaround. Stale device records and UUID aliases remain;
+  the workaround resolves boot, not udev event/claim handling. See
+  [LUKS investigation](docs/issues/2026-12-04_installer-stale-luks-uuid.md).
 
 - [ ] Add a live remote-unlock status message to the Plymouth LUKS screen using
   native text-message support, without a custom theme. Show actual WLAN
@@ -35,6 +33,11 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 - [ ] Remove this temporary section after integration validation is complete.
 
 #### Completed remote-unlock checks
+
+- [x] 2026-12-04: Generator source patch validated on physical reinstallation
+  with an obsolete UUID alias still present. Correct header UUID, initramfs
+  WLAN/SSH, remote password entry and subsequent Desktop boot confirmed.
+  Removed temporary installer snapshot instrumentation; retained VM tests.
 
 - [x] 2026-12-04: User accepted the real-hardware iwd issue as resolved after
   WLAN association, DHCP and SSH LUKS unlocking through the installed UKI.

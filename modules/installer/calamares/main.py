@@ -17,6 +17,7 @@ import libcalamares
 logger = logging.getLogger("desktop-installer")
 REMOTE_UNLOCK_HARDWARE = "@remoteUnlockHardware@"
 REMOTE_UNLOCK_PROVISION = "@remoteUnlockProvision@"
+HARDWARE_GENERATOR = "@hardwareGenerator@"
 
 
 def _(message):
@@ -184,35 +185,6 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
 '''
 
 
-def capture_block_diagnostics(root, partitions, stage, hardware=None):
-    # Temporary investigation only: remove after the stale-LUKS cause is fixed.
-    # Never serialize Calamares storage: it contains passwords and passphrases.
-    directory = root / "var/log/my-os-setup/luks-diagnostics"
-    try:
-        host("install", "-d", "-m", "0700", directory)
-        probes = [
-            ("devices.json", ("lsblk", "--json", "--output", "NAME,PATH,TYPE,FSTYPE,UUID,MAJ:MIN,MOUNTPOINTS")),
-            ("uuid-links.txt", ("ls", "-l", "/dev/disk/by-uuid")),
-            ("uuid-devices.txt", ("ls", "-lL", "/dev/disk/by-uuid")),
-        ]
-        partition = next((p for p in partitions if p.get("mountPoint") == "/"), {})
-        device = partition.get("device")
-        if isinstance(device, str) and device.startswith("/dev/"):
-            probes.append(("root-udev.txt", ("udevadm", "info", "--query=property", "--name", device)))
-            if partition.get("fsName") in {"luks", "luks2"}:
-                probes.append(("root-luks-uuid.txt", ("cryptsetup", "luksUUID", device)))
-        for name, command in probes:
-            try:
-                output = host(*command, capture=True).stdout
-            except Exception as error:
-                output = f"Probe failed: {type(error).__name__}\n"
-            write_file(directory / f"{stage}-{name}", output, "0600")
-        if hardware is not None:
-            write_file(directory / "generated-hardware-configuration.nix", hardware, "0600")
-    except Exception:
-        logger.warning("Could not persist temporary block-device diagnostics")
-
-
 def deploy(gs, config, context=None):
     context = context if context is not None else {}
     context["phase"] = _("Checking target mounts")
@@ -229,15 +201,11 @@ def deploy(gs, config, context=None):
     installation = identity(gs) | {"variant": config.get("target", "desktop")}
     write_file(destination / "installation.json", json.dumps(installation, indent=2) + "\n")
     context["phase"] = _("Generating hardware configuration")
-    partitions = gs.value("partitions") or []
-    capture_block_diagnostics(root, partitions, "before-refresh")
     # Refresh aliases after partitioning/formatting; settle alone only waits
     # for queued events and does not refresh stale UUID properties (#62444).
     host("udevadm", "trigger", "--action=change", "--subsystem-match=block")
     host("udevadm", "settle")
-    capture_block_diagnostics(root, partitions, "after-refresh")
-    hardware = host("nixos-generate-config", "--root", root, "--show-hardware-config", capture=True).stdout
-    capture_block_diagnostics(root, partitions, "after-generation", hardware=hardware)
+    hardware = host(HARDWARE_GENERATOR, "--root", root, "--show-hardware-config", capture=True).stdout
     write_file(destination / "hardware-configuration.nix", hardware)
     spice = gs.value("packagechooser_spice") == "spice"
     if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():

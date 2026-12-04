@@ -13,6 +13,7 @@ let
   # Reuse NixOS' Calamares configuration and native view/storage modules.
   # Only replace the generic configuration generator with our flake adapter.
   yaml = name: value: pkgs.writeText name (builtins.toJSON value);
+  hardwareGenerator = import ./hardware-generator.nix { inherit pkgs; };
   remoteUnlockHardware = pkgs.writeShellApplication {
     name = "remote-unlock-hardware";
     runtimeInputs = [ pkgs.kmod ];
@@ -363,6 +364,7 @@ let
       cp ${./calamares/main.py} $out/lib/calamares/modules/desktop/main.py
       substituteInPlace $out/lib/calamares/modules/desktop/main.py \
         --replace-fail '@remoteUnlockHardware@' '${remoteUnlockHardware}/bin/remote-unlock-hardware' \
+        --replace-fail '@hardwareGenerator@' '${hardwareGenerator}/bin/nixos-generate-config' \
         --replace-fail '@remoteUnlockProvision@' '${remoteUnlockProvision}/bin/remote-unlock-provision'
       mkdir -p $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES
       ${pkgs.gettext}/bin/msgfmt --check ${./calamares/locale/de.po} \

@@ -1,9 +1,30 @@
 ---
-status: open
-status-description: "Stale-alias mechanism reproduced; native udev remediation under investigation"
+status: workaround
+status-description: "Boot failure resolved by a validated generator workaround; underlying udev orphan-owner defect remains open"
 ---
 
 # Installer selects an obsolete LUKS backing UUID
+
+Workaround validated: 2026-12-04.
+
+## Final physical validation and cleanup
+
+Desktop ISO build snapshot `7955ca9` was installed on the physical PC. The old
+`0061e3cb-e329-4034-8222-0745be992346` alias remained and sorted before the new
+`8ffb29e6-06c9-4aad-be0f-36f3d3b5fcbb` alias. The patched generator nevertheless
+wrote the new header UUID correctly. The user confirmed the LUKS prompt,
+initramfs WLAN SSH reachability, password entry through SSH and Desktop boot.
+No manual UUID repair was needed. Snapshots were retained locally under
+`/tmp/opencode/luks-real-install-7955ca9/` before reboot.
+
+Temporary `capture_block_diagnostics` instrumentation and its dedicated tests
+were removed after validation. VM reproduction/regression tests and the source
+patch remain. Existing snapshots and the diagnostic ISO are retained as
+evidence; removal from source does not rewrite the already built ISO or system.
+The boot failure is resolved by a generator workaround: reading the header
+avoids obsolete aliases but does not repair the underlying udev orphan-owner
+defect, which remains open. Historical pending statements below describe the
+investigation stages, not the final status.
 
 ## Real-hardware evidence
 
@@ -121,6 +142,39 @@ Run the regression check with `nix build .#checks.x86_64-linux.luks-stale-alias-
 
 ## Temporary installer instrumentation — remove after diagnosis
 
+### New evidence from physical installation and repeated NVMe test
+
+During the instrumented physical installation, both old and new UUID aliases
+pointed to the current root partition before and after refresh. Current udev
+properties listed only the new UUID. The generator happened to choose correctly
+because the new UUID sorted before the old one. Another manual `change`/`settle`
+did not remove the obsolete alias.
+
+Inspection of all udev database records, not just the current device, found the
+old UUID claimed by `b259:4` and `b259:6`; neither device number existed in sysfs.
+The current root partition was `259:2`. The corresponding link-claim directories
+also retained both obsolete owners. This corrects the earlier hypothesis of a
+foreign symlink: an alias absent from current `DEVLINKS` can still be owned by
+orphaned records for previous device instances. Creation by a particular
+process is not established retrospectively.
+
+A repeated NVMe test then failed during ordinary GPT partition recreation,
+before the newly planned lost-remove injection was executed. Both UUID aliases
+survived refresh and the generator selected the old backing UUID. Earlier runs
+had passed; this is an intermittent natural reproduction within that command
+sequence, not proof of its underlying event race. The investigation test now
+logs all link claims, matching old-UUID database entries and sysfs device numbers
+before asserting results. It explicitly distinguishes natural reproduction
+from deliberately dropping remove events. A successful diagnostic run is not
+evidence that the installer defect is fixed.
+
+The next diagnostic NVMe run reproduced the failure again during ordinary
+partition recreation, without executing the lost-remove injection. The current
+partition was `259:2`, while udev's old-UUID link claims retained `b259:1`.
+Thus a previous device instance still owned the obsolete alias, matching the
+physical-PC orphaned-owner pattern. The full log is retained locally at
+`/tmp/opencode/luks-nvme-orphan-evidence.log`. Native cleanup is not yet tested.
+
 The installer now writes restricted snapshots to the installed filesystem at
 `/var/log/my-os-setup/luks-diagnostics` before/after the udev refresh and after
 generation. It records raw lsblk JSON, UUID symlink targets, resolved device
@@ -138,3 +192,81 @@ These snapshots are temporary investigation tooling, not a permanent logging
 feature. Remove `capture_block_diagnostics` and its deployment calls after the
 cause has been established and the fix validated. This removal is tracked in
 `TODO.md`. The next failing installation's files should be retained before repair.
+
+## Native database cleanup experiment
+
+The NVMe VM naturally reproduced the stale alias again. Running
+`udevadm info --cleanup-db`, followed by the existing block `change` trigger
+and `settle`, did not remove the old UUID symlink. The unmodified generator
+continued to select the obsolete backing UUID. Thus database cleanup alone
+is not a fix and must not be added to the installer; it also acts broadly on
+udev state rather than only the affected device.
+
+## Related upstream reports and event tracing
+
+[systemd #19946](https://github.com/systemd/systemd/issues/19946) discusses
+orphaned links and devnum changes during closely spaced change/remove events.
+That historical issue was fixed; similarity alone does not establish a current
+regression. [systemd #23746](https://github.com/systemd/systemd/issues/23746)
+recommends locking block devices during modification to avoid concurrent udev
+processing, referring to [block-device locking](https://systemd.io/BLOCK_DEVICE_LOCKING/).
+These are investigation leads, not confirmed fixes for this installation.
+
+The NVMe test now enables udev debug logging and captures kernel plus processed
+udev block events before partition recreation. Inspect remove/add ordering,
+device numbers and worker failures before selecting any remediation.
+
+The first debug run did not naturally fail; the deliberate lost-remove variant
+did retain old owners. A second debug run naturally failed and was saved at
+`/tmp/opencode/luks-nvme-event-trace-repeat.log`. Remove event 2390 processed
+successfully and removed the old UUID alias. Later events recreated old-UUID
+claims, including a database record for `b259:1`, while subsequent processing
+used `b259:2`. During remove event 2408 udev recreated the old UUID link rather
+than removing it because another claim remained. The remove event was not
+simply missing. This narrows the investigation to device-instance/claim handling
+across rapid remove/add transitions; exact root cause and locking efficacy
+remain unproven.
+
+## Device-locking candidate
+
+The NVMe investigation can run with `lockDevices = true`. In that variant,
+LUKS formatting and the sfdisk deletion/recreation commands acquire a parent
+disk lock through `udevadm lock`. The unmodified generator must then select the
+current UUID; naturally stale aliases explicitly fail the test. The deliberate
+lost-remove variant is not executed for locked runs.
+
+The first locked run and three independently executed repeats passed, with no
+obsolete alias after partition recreation. This is promising evidence for
+avoiding concurrent device modification/udev processing, not proof that the
+underlying udev bug is fixed or every possible race is excluded. The locking
+is not yet integrated into Calamares/KPMcore. A lock added only at hardware
+generation would be too late to prevent the observed partitioning-stage race.
+
+## Accepted source-patch approach
+
+After reviewing native cleanup and locking alternatives, the user accepted a
+focused upstream-source patch instead of the earlier generated-script rewrite
+or a duplicate `lib.mkForce` configuration override. Long-term upstream/package
+maintenance remains to be decided; do not imply the patch is merged upstream.
+
+`modules/installer/luks-header-uuid.patch` adds a helper beside the existing
+path-selection helper and changes only LUKS backing-device path generation.
+It reads `cryptsetup luksUUID` from the physical backing device already found
+by sysfs. Output is UUID-only, without regex parsing; failures abort generation.
+General filesystem alias selection remains untouched.
+
+`hardware-generator.nix` applies the patch to the pinned Nixpkgs installer-tools
+source directory, then supplies the patched source to the original Nixpkgs
+generator derivation. The normal Perl/template packaging remains in use.
+Cryptsetup is referenced by absolute Store path. Calamares invokes the packaged
+generator by absolute Store path as well. No installed script is rewritten,
+no helper is appended after packaging and no device-lock policy is introduced.
+
+The VM compares upstream and patched generators with an obsolete alias still
+present, including the natural recreation failure when it occurs. The NVMe
+comparison passed for both the injected alias and a naturally recurring stale
+alias: upstream selected the old UUID, while the patched generator selected the
+current header UUID without removing the old alias. The normal patched-package
+build and 49 adapter tests passed. Real installation validation remains pending.
+Temporary installer diagnostics stay in place until the
+real installation fix is validated, then must be removed as tracked above.
