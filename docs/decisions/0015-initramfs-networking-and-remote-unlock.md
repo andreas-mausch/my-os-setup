@@ -43,6 +43,30 @@ iwd's built-in IP configuration covers its Wi-Fi connections; it is not a genera
 Ethernet DHCP manager. The related ead daemon provides wired authentication,
 not a replacement for general Ethernet IP configuration.
 
+### SSH server
+
+Use OpenSSH through the native NixOS `boot.initrd.network.ssh` integration
+in the systemd initramfs. Prefer this existing integration over introducing
+Dropbear with separate service, dependency and configuration wiring.
+OpenSSH also provides the session restrictions below directly through its
+configuration, including `ForceCommand` and `DisableForwarding`.
+
+Dropbear is a viable lightweight alternative, not inherently unsuitable for
+remote unlocking. Its potential size advantage does not currently justify
+additional integration work: the actual initramfs size difference has not
+been measured. Reconsider it if image size becomes a demonstrated constraint.
+This SSH server decision was added on 2026-12-04; it records the rationale
+for the existing implementation, not a previously documented comparison.
+
+TinySSH is another lightweight candidate with a deliberately limited feature
+set. Inspection of the pinned Nixpkgs source on 2026-12-04 confirmed that it
+provides `pkgs.tinyssh`, but no NixOS service module or initramfs integration.
+Using it would require custom service, host-key, authorized-key and unlock
+command wiring. Whether its session controls satisfy all remote-unlock
+boundaries below has not been validated, and its actual image size advantage
+remains unmeasured. Retain OpenSSH rather than maintaining this additional
+integration.
+
 Retain these remote-unlock boundaries:
 
 - Opt in explicitly; the installer opts in when SSH and root encryption are
@@ -66,6 +90,9 @@ Retain these remote-unlock boundaries:
 - **Negative:** Different IP managers across boot stages. Provisioning must
   translate NetworkManager connection data into an iwd profile and maintain its
   escaping, credential and authentication semantics.
+- **SSH:** Native OpenSSH integration avoids maintaining a separate early-boot
+  SSH stack. It may produce a larger initramfs than Dropbear; the difference
+  remains unmeasured.
 - **Risks / neutral:** The actual dependency size has not yet been measured.
   Wireless association, offline package availability, driver and
   firmware inclusion, secret rotation and recovery require integration tests.
@@ -81,6 +108,14 @@ Retain these remote-unlock boundaries:
 | NetworkManager + iwd            | Not selected | Same stack as desktop, but no native initramfs module either    |
 | iwd with built-in DHCP          | Not selected | Does not cover ordinary Ethernet DHCP on its own                |
 | wpa_supplicant + networkd       | Replaced     | Initial code introduced a second Wi-Fi backend                  |
+
+SSH server alternatives:
+
+| Option                         | Verdict      | Reason                                                         |
+| ------------------------------ | ------------ | -------------------------------------------------------------- |
+| OpenSSH via native NixOS module | ✅           | Existing integration and directly configurable session limits  |
+| Dropbear                       | Not selected | Potentially smaller, but requires separate integration work     |
+| TinySSH                        | Not selected | Package only; no native NixOS service or initramfs integration   |
 
 ## Open questions
 
