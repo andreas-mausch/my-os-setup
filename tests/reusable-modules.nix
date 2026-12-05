@@ -46,6 +46,17 @@ let
       ]
       || (
         config.programs.firefox.preferencesStatus == "user"
+        && builtins.elem pkgs.passff-host config.programs.firefox.nativeMessagingHosts.packages
+        &&
+          config.programs.firefox.policies.ExtensionSettings."uBlock0@raymondhill.net" == {
+            installation_mode = "normal_installed";
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+          }
+        &&
+          config.programs.firefox.policies.ExtensionSettings."passff@invicem.pro" == {
+            installation_mode = "normal_installed";
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/passff/latest.xpi";
+          }
         && config.programs.firefox.preferences."security.OCSP.enabled" == 0
         && config.programs.firefox.preferences."browser.uidensity" == 1
         && config.programs.firefox.preferences."browser.newtabpage.pinned" == "[]"

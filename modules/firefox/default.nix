@@ -1,6 +1,18 @@
-{ ... }:
+{ pkgs, ... }:
 {
+  imports = [ ../pass ];
   programs.firefox.enable = true;
+  programs.firefox.nativeMessagingHosts.packages = [ pkgs.passff-host ];
+  programs.firefox.policies.ExtensionSettings = {
+    "uBlock0@raymondhill.net" = {
+      installation_mode = "normal_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+    };
+    "passff@invicem.pro" = {
+      installation_mode = "normal_installed";
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/passff/latest.xpi";
+    };
+  };
   # Apply personal preferences without locking them in the Firefox UI.
   programs.firefox.preferencesStatus = "user";
   programs.firefox.preferences = {
