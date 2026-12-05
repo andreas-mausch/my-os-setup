@@ -20,5 +20,20 @@ pkgs.testers.runNixOSTest {
     machine.succeed("grep -qx user-config /home/test/.config/helix/config.toml.home-manager-backup")
     machine.succeed("cmp ${../modules/helix/config.toml} /home/test/.config/helix/config.toml")
     machine.succeed("runuser -u test -- sh -c 'test \"$EDITOR\" = hx'")
+    servers = [
+        "vscode-json-language-server", "yaml-language-server", "tombi",
+        "marksman", "vscode-css-language-server", "docker-langserver",
+        "docker-compose-langserver", "typescript-language-server",
+        "vue-language-server", "vscode-eslint-language-server",
+        "bash-language-server", "rust-analyzer", "jdtls",
+        "kotlin-language-server", "ansible-language-server",
+    ]
+    for server in servers:
+        machine.succeed(f"runuser -u test -- sh -c 'command -v {server}'")
+    # Helix has no built-in Ansible language; check its executable above.
+    for language in ["json", "yaml", "toml", "markdown", "css", "dockerfile", "docker-compose", "typescript", "vue", "bash", "rust", "java", "kotlin"]:
+        output = machine.succeed(f"runuser -u test -- hx --health {language}")
+        assert "Configured language servers:" in output, output
+        assert "✓" in output.split("Configured debug adapter:")[0], output
   '';
 }
