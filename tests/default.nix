@@ -27,6 +27,7 @@
   encryption-tests = import ./encryption.nix { inherit pkgs; };
   openpgp-tests = import ./openpgp.nix { inherit pkgs home-manager; };
   qemu-tests = import ./qemu.nix { inherit pkgs home-manager; };
+  image-viewer-tests = import ./image-viewer.nix { inherit pkgs home-manager; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };

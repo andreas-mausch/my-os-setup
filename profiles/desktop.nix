@@ -19,6 +19,7 @@
     ../modules/gnucash
     ../modules/openpgp/desktop.nix
     ../modules/qemu
+    ../modules/image-viewer
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
