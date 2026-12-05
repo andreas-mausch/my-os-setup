@@ -91,6 +91,18 @@ or remediation is not a task or completion blocker for this branch.
   integration or a focused upstream fix, not a VT-watching helper service.
   See [VT return investigation](docs/issues/2026-12-05_plymouth-vt-return.md).
 
+### Initramfs hostname publication via mDNS
+
+- [ ] Publish the configured hostname as `<hostname>.local` before LUKS unlock
+  using systemd-networkd and systemd-resolved, preferring native NixOS initramfs
+  integration over adding Avahi. Set the actual early-boot hostname and enable
+  mDNS publication globally in resolved and on Ethernet/WLAN links in networkd
+  (`MulticastDNS=yes`, not resolution-only `resolve`). Verify resolution and
+  SSH connection from another machine while root remains locked, including
+  hostname conflicts and disconnect/reconnect. Document local-link multicast
+  requirements and WLAN client-isolation limitations. Keep boot/local unlock
+  independent of mDNS availability; DHCP hostname advertisement is separate.
+
 Contents:
 
 1. [Remaining hardware checks](#1-remaining-hardware-checks)

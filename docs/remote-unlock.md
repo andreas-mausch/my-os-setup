@@ -204,6 +204,15 @@ checkout and require `python3` in the installed system. Adjust the script paths
 if your repository is elsewhere. They are separate from the packaged programs
 used by the live installer.
 
+## Initramfs hostname advertisement
+
+Initramfs networkd explicitly sends `networking.hostName` in DHCPv4 requests
+on Ethernet and Wi-Fi. It does not adopt a DHCP-supplied hostname. A router's
+DHCP/DNS integration may register this name, but sending it does not guarantee
+DNS publication. No mDNS (`hostname.local`) responder is configured here.
+Test name resolution from another machine while the target still waits for
+the LUKS passphrase; a cached entry from a previous boot is not sufficient proof.
+
 ## Initramfs service logs
 
 The existing initramfs iwd, sshd and systemd-networkd services send their normal

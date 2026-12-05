@@ -77,6 +77,13 @@ in
           IPv6AcceptRA = false;
         };
         linkConfig.RequiredForOnline = "no";
+        dhcpV4Config = {
+          SendHostname = true;
+          Hostname = config.networking.hostName;
+          # Advertise our configured name, but do not adopt a DHCP-supplied
+          # name through hostnamed (which is not present in the initramfs).
+          UseHostname = false;
+        };
       };
     };
     boot.initrd.network.ssh = {

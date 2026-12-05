@@ -23,6 +23,11 @@ assert lib.hasInfix "DisableForwarding yes" ssh.extraConfig;
 assert lib.hasInfix "ForceCommand" ssh.extraConfig;
 assert target.boot.loader.supportsInitrdSecrets;
 assert !target.boot.initrd.systemd.network.wait-online.enable;
+assert target.boot.initrd.systemd.network.networks."10-remote-unlock".dhcpV4Config.SendHostname;
+assert
+  target.boot.initrd.systemd.network.networks."10-remote-unlock".dhcpV4Config.Hostname
+  == target.networking.hostName;
+assert !target.boot.initrd.systemd.network.networks."10-remote-unlock".dhcpV4Config.UseHostname;
 assert target.boot.initrd.systemd.services ? iwd;
 assert target.boot.initrd.systemd.services ? dbus;
 assert !(target.boot.initrd.systemd.services ? "remote-unlock-wifi@");
