@@ -10,6 +10,16 @@ mount /mnt/nas
 fusermount3 -u /mnt/nas
 ```
 
+New installations assign the mountpoint to the installer-created primary user.
+Existing installations must select the owner locally before mounting:
+
+```nix
+my-os-setup.nas.mountUser = "YOUR_USER";
+```
+
+The directory is not world-writable. Without a selected user it remains owned
+by root; assigning `user` in fstab alone does not grant directory permissions.
+
 The hostname `nas` must resolve. SSH authentication and host verification must
 work for the mounting user; no private keys, passwords or known-host entries
 are provisioned. There is no automatic reconnect, `allow_other`, boot mount or

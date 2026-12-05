@@ -43,4 +43,5 @@ in
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   };
   home-manager.users.desktopuser = lib.mkIf (!installed) { };
+  my-os-setup.nas.mountUser = lib.mkIf (!installed) "desktopuser";
 }

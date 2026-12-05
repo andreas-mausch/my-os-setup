@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../modules/nas/options.nix
     ../modules/ebooks
     ../modules/wireshark
     ../modules/eza
