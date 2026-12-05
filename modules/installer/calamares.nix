@@ -13,6 +13,24 @@ let
   # Reuse NixOS' Calamares configuration and native view/storage modules.
   # Only replace the generic configuration generator with our flake adapter.
   yaml = name: value: pkgs.writeText name (builtins.toJSON value);
+  hardwareGenerator = import ./hardware-generator.nix { inherit pkgs; };
+  remoteUnlockHardware = pkgs.writeShellApplication {
+    name = "remote-unlock-hardware";
+    runtimeInputs = [ pkgs.kmod ];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${../ssh/hardware.py} "$@"
+    '';
+  };
+  remoteUnlockProvision = pkgs.writeShellApplication {
+    name = "remote-unlock-provision";
+    runtimeInputs = [
+      pkgs.networkmanager
+      pkgs.openssh
+    ];
+    text = ''
+      exec ${pkgs.python3}/bin/python3 ${../ssh/provision.py} "$@"
+    '';
+  };
   calamaresConfig = {
     modules-search = [
       "local"
@@ -119,7 +137,7 @@ let
     else
       "<br/><br/><b>Keys:</b><br/>" + lib.concatMapStringsSep "<br/>" (keyPreview unnamed) keyLines;
   sshSettings = yaml "desktop-ssh.conf" {
-    mode = "optional";
+    mode = "optionalmultiple";
     method = "legacy";
     labels.step = "SSH Access";
     labels."step[de]" = "SSH-Zugang";
@@ -128,20 +146,33 @@ let
         id = "";
         name = "Without SSH server";
         "name[de]" = "Ohne SSH-Server";
-        description = "Disable remote SSH access on the installed system.";
-        "description[de]" = "SSH-Zugang im installierten System deaktivieren.";
+        description = "Select SSH access in the installed OS, in the initramfs, both, or neither.";
+        "description[de]" =
+          "SSH-Zugang im installierten OS, im Initramfs, in beiden oder in keinem aktivieren.";
         screenshot = "";
       }
       {
         id = "ssh";
-        name = "Enable SSH server";
-        "name[de]" = "SSH-Server aktivieren";
+        name = "Active in the OS";
+        "name[de]" = "Aktiv im OS";
         description =
           "Allow login as the installed user with the image's provisioned public keys. Password and root login are disabled. Opens TCP port 22."
           + keyList "Unnamed" "No public keys supplied: no initial key login is configured.";
         "description[de]" =
           "Anmeldung als angelegter Benutzer mit den öffentlichen Schlüsseln des Images. Kein Passwort- oder Root-Login. Öffnet TCP-Port 22."
           + keyList "Ohne Namen" "Keine öffentlichen Schlüssel angegeben: kein anfänglicher Schlüsselzugang eingerichtet.";
+        screenshot = "";
+      }
+      {
+        id = "initramfs";
+        name = "Active in the initramfs";
+        "name[de]" = "Aktiv im Initramfs";
+        description =
+          "Permit remote LUKS unlocking with the image's public keys on TCP port 2222. Requires root encryption. No arbitrary commands or forwarding. For Wi-Fi, connect to the desired WPA2/WPA3-Personal network in the live system before installation; the active connection is copied for early boot. Its credentials and a dedicated SSH host key are stored in the unencrypted UKI. Does not enable SSH in the OS."
+          + keyList "Unnamed" "No public keys supplied: remote unlock cannot be configured.";
+        "description[de]" =
+          "LUKS mit den öffentlichen Schlüsseln des Images auf TCP-Port 2222 entsperren. Erfordert Root-Verschlüsselung. Keine beliebigen Befehle oder Weiterleitungen. Für WLAN: Vor der Installation im Live-System mit dem gewünschten WPA2-/WPA3-Personal-Netz verbinden; die aktive Verbindung wird für den frühen Boot übernommen. Seine Zugangsdaten und ein separater SSH-Hostschlüssel liegen im unverschlüsselten UKI. Aktiviert SSH nicht im OS."
+          + keyList "Ohne Namen" "Keine öffentlichen Schlüssel angegeben: Remote-Unlock kann nicht eingerichtet werden.";
         screenshot = "";
       }
     ];
@@ -331,6 +362,10 @@ let
       mkdir -p $out/lib/calamares/modules/desktop
       cp -r ${welcomeModule}/lib/calamares/modules/uefiwelcome $out/lib/calamares/modules/
       cp ${./calamares/main.py} $out/lib/calamares/modules/desktop/main.py
+      substituteInPlace $out/lib/calamares/modules/desktop/main.py \
+        --replace-fail '@remoteUnlockHardware@' '${remoteUnlockHardware}/bin/remote-unlock-hardware' \
+        --replace-fail '@hardwareGenerator@' '${hardwareGenerator}/bin/nixos-generate-config' \
+        --replace-fail '@remoteUnlockProvision@' '${remoteUnlockProvision}/bin/remote-unlock-provision'
       mkdir -p $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES
       ${pkgs.gettext}/bin/msgfmt --check ${./calamares/locale/de.po} \
         -o $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES/desktop-installer.mo

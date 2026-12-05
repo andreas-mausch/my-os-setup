@@ -55,6 +55,13 @@ Do **not** repartition a working installation to copy weights.
 Alternatively download the six [manifest files](../modules/generative-ai/models.lock.json), verify their checksums and
 place them in the same layout. Gufo's alias-based model installer is not a drop-in replacement.
 
+## Known Calamares UI limitations
+
+See [SSH selection and Wi-Fi preview limitations](issues/2026-12-03_calamares-ssh-ui-limitations.md):
+native multi-selection has no checkbox presentation, and the SSH page has no
+dynamic preview of the WLAN adopted for early boot. The issue records the
+investigation, accepted workarounds and rejected custom-view/patch approaches.
+
 ## Known VM limitations
 
 - [Black screen after idle](issues/2026-11-26_virtmanager-black-screen.md): observed with QXL/SPICE and Plasma/Wayland;

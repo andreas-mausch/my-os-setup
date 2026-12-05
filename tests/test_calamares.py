@@ -44,10 +44,31 @@ class AdapterTests(unittest.TestCase):
     def test_valid_selection(self):
         adapter.validate_selection(self.storage())
 
+    def test_validation_checks_remote_unlock_interpreter_before_deployment(self):
+        with patch.object(calamares, "globalstorage", self.storage(packagechooser_ssh="initramfs"), create=True), \
+                patch.object(calamares.job, "configuration", {"stage": "validate"}), \
+                patch.object(adapter, "host") as host, \
+                patch.object(adapter, "deploy") as deploy:
+            self.assertIsNone(adapter.run())
+            self.assertEqual(host.call_count, 2)
+            host.assert_any_call(adapter.REMOTE_UNLOCK_HARDWARE, "--help", capture=True)
+            host.assert_any_call(adapter.REMOTE_UNLOCK_PROVISION, "--help", capture=True)
+            deploy.assert_not_called()
+
     def test_identity_requires_hostname_from_calamares(self):
         for hostname in [None, "", "   "]:
             with self.subTest(hostname=hostname), self.assertRaisesRegex(ValueError, "did not provide a hostname"):
                 adapter.identity(self.storage(hostname=hostname))
+
+    def test_remote_unlock_configuration_is_explicit(self):
+        installation = adapter.identity(self.storage())
+        self.assertNotIn("remoteUnlock", adapter.local_configuration(installation, ssh=True))
+        configuration = adapter.local_configuration(installation, ssh=True, remote_unlock=True, unlock_wifi=True)
+        self.assertIn("my-os-setup.remoteUnlock", configuration)
+        self.assertIn("authorizedKeyFiles = [ ./ssh-authorized-keys ];", configuration)
+        self.assertIn('/var/lib/nixos-secrets/initramfs/iwd', configuration)
+        self.assertIn('./remote-unlock-hardware.nix', configuration)
+        self.assertNotIn('./remote-unlock-hardware.nix', adapter.local_configuration(installation))
 
     def test_spice_guest_integration_is_optional_local_configuration(self):
         installation = adapter.identity(self.storage())
@@ -74,14 +95,45 @@ class AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder)
             (source / "flake.lock").write_text("{}")
-            for choice in [None, "", "ssh"]:
+            for choice in [None, "", "ssh", "initramfs", "ssh,initramfs", "initramfs,ssh"]:
                 with self.subTest(choice=choice), \
                         patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host, \
                         patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")):
                     adapter.deploy(self.storage(packagechooser_ssh=choice), {"source": folder, "repositoryRemote": "https://example.invalid/setup.git"})
+                    commands = [call.args[0] for call in host.call_args_list]
+                    udev = [call.args for call in host.call_args_list if call.args[0] == "udevadm"]
+                    self.assertEqual(udev, [("udevadm", "trigger", "--action=change", "--subsystem-match=block"),
+                                            ("udevadm", "settle")])
+                    self.assertLess(commands.index("udevadm"), commands.index(adapter.HARDWARE_GENERATOR))
                     configuration = next(call.kwargs["input"] for call in host.call_args_list
                                          if call.args[0] == "tee" and str(call.args[1]).endswith("/configuration.nix"))
-                    self.assertEqual("services.openssh.enable = true;" in configuration, choice == "ssh")
+                    selected = adapter.ssh_choices(self.storage(packagechooser_ssh=choice))
+                    self.assertEqual("services.openssh.enable = true;" in configuration, "ssh" in selected)
+                    self.assertEqual("my-os-setup.remoteUnlock" in configuration, "initramfs" in selected)
+                    discovery = [call for call in host.call_args_list
+                                 if call.args[0] == adapter.REMOTE_UNLOCK_HARDWARE]
+                    self.assertEqual(bool(discovery), "initramfs" in selected)
+                    provisioning = [call for call in host.call_args_list
+                                    if call.args[0] == adapter.REMOTE_UNLOCK_PROVISION]
+                    self.assertEqual(bool(provisioning), "initramfs" in selected)
+                    self.assertEqual("./remote-unlock-hardware.nix" in configuration, "initramfs" in selected)
+                    if discovery:
+                        self.assertEqual(discovery[0].args[1], "--output")
+                        self.assertTrue(str(discovery[0].args[2]).endswith("/remote-unlock-hardware.nix"))
+                        self.assertEqual(provisioning[0].args[1], "--root")
+
+    def test_initramfs_ssh_requires_encryption(self):
+        partitions = [{"mountPoint": "/", "fsName": "ext4", "fs": "ext4"},
+                      {"mountPoint": "/boot", "fsName": "fat32", "fs": "fat32"}]
+        with patch.object(adapter, "host") as host:
+            with self.assertRaisesRegex(ValueError, "encrypted root"):
+                adapter.validate_mounts(self.storage(partitions=partitions, packagechooser_ssh="initramfs"))
+            host.assert_not_called()
+            adapter.validate_mounts(self.storage(partitions=partitions, packagechooser_ssh="ssh"))
+
+    def test_unknown_ssh_choice_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Invalid SSH"):
+            adapter.ssh_choices(self.storage(packagechooser_ssh="other"))
 
     def test_non_ai_preflight_needs_no_model_selection(self):
         calamares.globalstorage = self.storage(packagechooser_models=None)

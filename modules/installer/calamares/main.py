@@ -15,6 +15,9 @@ import libcalamares
 
 
 logger = logging.getLogger("desktop-installer")
+REMOTE_UNLOCK_HARDWARE = "@remoteUnlockHardware@"
+REMOTE_UNLOCK_PROVISION = "@remoteUnlockProvision@"
+HARDWARE_GENERATOR = "@hardwareGenerator@"
 
 
 def _(message):
@@ -68,7 +71,15 @@ def write_file(path, contents, mode="0644"):
     host("tee", path, input=contents, capture=True)
 
 
+def ssh_choices(gs):
+    selected = {item.strip() for item in (gs.value("packagechooser_ssh") or "").split(",") if item.strip()}
+    if not selected <= {"ssh", "initramfs"}:
+        raise ValueError(_("Invalid SSH access selection."))
+    return selected
+
+
 def validate_selection(gs, with_models=True):
+    ssh_choices(gs)
     if with_models and gs.value("packagechooser_models") not in {"qwen", "without-models"}:
         raise ValueError(_("Choose whether to copy model weights."))
     if gs.value("firmwareType") != "efi":
@@ -94,6 +105,8 @@ def validate_mounts(gs):
     boots = [p for p in partitions if p.get("mountPoint") == "/boot"]
     if len(roots) != 1:
         raise ValueError(_("Exactly one root partition is required."))
+    if "initramfs" in ssh_choices(gs) and roots[0].get("fsName") not in {"luks", "luks2"}:
+        raise ValueError(_("Initramfs SSH requires an encrypted root partition."))
     if len(boots) != 1 or boots[0].get("fs") != "fat32" or boots[0].get("fsName") in {"luks", "luks2"}:
         raise ValueError(_("/boot must be an unencrypted EFI/FAT32 partition."))
     if any(p.get("fs") == "linuxswap" for p in partitions):
@@ -128,7 +141,7 @@ def nix_string(value):
     return json.dumps(value, ensure_ascii=False).replace("${", "\\${")
 
 
-def local_configuration(installation, spice=False, ssh=False):
+def local_configuration(installation, spice=False, ssh=False, remote_unlock=False, unlock_wifi=False):
     quoted = {key: nix_string(value) for key, value in installation.items()}
     timezone = quoted["timezone"] if installation.get("variant", "desktop") == "base" else "null"
     guest_integration = "  services.spice-vdagentd.enable = true;\n\n" if spice else ""
@@ -137,10 +150,18 @@ def local_configuration(installation, spice=False, ssh=False):
         f'  users.users.{quoted["username"]}.openssh.authorizedKeys.keyFiles = [ ./ssh-authorized-keys ];\n\n'
         if ssh else ""
     )
+    if remote_unlock:
+        ssh_access += (
+            '  my-os-setup.remoteUnlock = {\n'
+            '    enable = true;\n'
+            '    authorizedKeyFiles = [ ./ssh-authorized-keys ];\n'
+            + ('    wifiConfig = "/var/lib/nixos-secrets/initramfs/iwd";\n' if unlock_wifi else '')
+            + '  };\n\n'
+        )
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch
 {{ ... }}:
 {{
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix{ " ./remote-unlock-hardware.nix" if remote_unlock else ""} ];
 
   networking.hostName = {quoted["hostname"]};
   time.timeZone = {timezone};
@@ -180,13 +201,27 @@ def deploy(gs, config, context=None):
     installation = identity(gs) | {"variant": config.get("target", "desktop")}
     write_file(destination / "installation.json", json.dumps(installation, indent=2) + "\n")
     context["phase"] = _("Generating hardware configuration")
-    hardware = host("nixos-generate-config", "--root", root, "--show-hardware-config", capture=True).stdout
+    # Refresh aliases after partitioning/formatting; settle alone only waits
+    # for queued events and does not refresh stale UUID properties (#62444).
+    host("udevadm", "trigger", "--action=change", "--subsystem-match=block")
+    host("udevadm", "settle")
+    hardware = host(HARDWARE_GENERATOR, "--root", root, "--show-hardware-config", capture=True).stdout
     write_file(destination / "hardware-configuration.nix", hardware)
     spice = gs.value("packagechooser_spice") == "spice"
     if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():
         raise ValueError(_("The SPICE guest channel is missing."))
+    selected_ssh = ssh_choices(gs)
+    ssh = "ssh" in selected_ssh
+    remote_unlock = "initramfs" in selected_ssh
+    unlock_wifi = False
+    if remote_unlock:
+        context["phase"] = _("Preparing early-boot SSH access")
+        host(REMOTE_UNLOCK_HARDWARE, "--output",
+             destination / "remote-unlock-hardware.nix")
+        unlock_wifi = host(REMOTE_UNLOCK_PROVISION, "--root", root,
+                           capture=True).stdout.strip() == "wifi"
     write_file(destination / "configuration.nix", local_configuration(
-        installation, spice=spice, ssh=gs.value("packagechooser_ssh") == "ssh"))
+        installation, spice=spice, ssh=ssh, remote_unlock=remote_unlock, unlock_wifi=unlock_wifi))
     context["phase"] = _("Preparing user access")
     secrets = root / "var/lib/nixos-secrets"
     host("install", "-d", "-m", "0700", secrets)
@@ -392,6 +427,9 @@ def run():
     try:
         gs = libcalamares.globalstorage
         validate_selection(gs, libcalamares.job.configuration.get("withModels", True))
+        if stage == "validate" and "initramfs" in ssh_choices(gs):
+            host(REMOTE_UNLOCK_HARDWARE, "--help", capture=True)
+            host(REMOTE_UNLOCK_PROVISION, "--help", capture=True)
         if stage == "install":
             context["phase"] = _("Preparing system installation")
             deploy(gs, libcalamares.job.configuration, context)

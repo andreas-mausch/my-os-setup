@@ -1,0 +1,32 @@
+--- a/nixos-generate-config.pl
++++ b/nixos-generate-config.pl
+@@ -350,6 +350,20 @@
+     return $dev;
+ }
+ 
++# UUID aliases may survive partition recreation with obsolete udev owners.
++# For LUKS, read the current header of the already discovered backing device.
++sub findLuksDevPath {
++    my ($dev) = @_;
++    open my $header, "-|", "@cryptsetup@", "luksUUID", $dev
++        or die "Cannot read LUKS UUID for $dev: $!";
++    my $uuid = <$header>;
++    close $header or die "Cannot read LUKS UUID for $dev";
++    defined $uuid or die "Missing LUKS UUID for $dev";
++    chomp $uuid;
++    length $uuid or die "Empty LUKS UUID for $dev";
++    return "/dev/disk/by-uuid/$uuid";
++}
++
+ push @attrs, "services.xserver.videoDrivers = [ \"$videoDriver\" ];" if $videoDriver;
+ 
+ # Generate the swapDevices option from the currently activated swap
+@@ -554,7 +568,7 @@
+                     # Ensure to add an entry only once
+                     my $luksDevice = "  boot.initrd.luks.devices.\"$dmName\".device";
+                     if ($fileSystems !~ /^\Q$luksDevice\E/m) {
+-                        $fileSystems .= "$luksDevice = \"${\(findStableDevPath $slave)}\";\n\n";
++                        $fileSystems .= "$luksDevice = \"${\(findLuksDevPath($slave))}\";\n\n";
+                     }
+                 }
+             }

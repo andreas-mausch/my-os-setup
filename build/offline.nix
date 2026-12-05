@@ -12,6 +12,11 @@ let
       {
         # Seed the opt-in service as well; installing SSH must work offline.
         services.openssh.enable = true;
+        my-os-setup.remoteUnlock = {
+          enable = true;
+          authorizedKeyFiles = [ sshKeysFile ];
+          wifiConfig = "/var/lib/nixos-secrets/initramfs/iwd";
+        };
         users.users.desktopuser.openssh.authorizedKeys.keyFiles = [
           sshKeysFile
         ];

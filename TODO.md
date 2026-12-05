@@ -4,6 +4,51 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 ## Further preparation
 
+### Initramfs remote unlock: accepted
+
+Status: The user accepts the successful physical installation and remote unlock
+as sufficient integration validation. Live network/SSH status on the Plymouth
+unlock screen is also user-confirmed. Broader WPA2/WPA3 and failure testing,
+secret rotation, adapter changes and recovery-generation tests are not required
+for this feature's acceptance; they are not claimed as performed.
+Offline installation is accepted on the user's assumption that it works;
+no separate offline test is claimed for this branch.
+
+The underlying udev orphan-owner defect is documented in the
+[LUKS investigation](docs/issues/2026-12-04_installer-stale-luks-uuid.md).
+The validated generator workaround resolves its boot impact. Upstream diagnosis
+or remediation is not a task or completion blocker for this branch.
+
+#### Completed remote-unlock checks
+
+- [x] 2026-12-05: User waived separate offline-installation validation, accepting
+  that it works. This records acceptance, not an observed offline test result.
+- [x] 2026-12-05: User confirmed live network/SSH status on the Plymouth unlock
+  screen and accepted the physical-hardware test as sufficient validation.
+  No additional profile/closure or integration tests are required for acceptance.
+- [x] 2026-12-04: Encrypted root boot through the installed, locally assembled
+  UKI validated on physical hardware, including WLAN/SSH remote unlock and
+  subsequent Desktop boot.
+
+- [x] 2026-12-04: Generator source patch validated on physical reinstallation
+  with an obsolete UUID alias still present. Correct header UUID, initramfs
+  WLAN/SSH, remote password entry and subsequent Desktop boot confirmed.
+  Removed temporary installer snapshot instrumentation; retained VM tests.
+
+- [x] 2026-12-04: User accepted the real-hardware iwd issue as resolved after
+  WLAN association, DHCP and SSH LUKS unlocking through the installed UKI.
+  Observed network readiness at 46.3 seconds and then 11.3 seconds; the latter
+  boot found the WLAN in its first scan. Broader tests were subsequently waived
+  by the user, not performed.
+
+- [x] 2026-12-03: Automated two-node QEMU test passed with iwd and native
+  initramfs D-Bus. Verified daemon startup, copied profile, SSH LUKS2 unlock,
+  rejected keys/commands/forwarding and closed port 2222 after boot.
+  This does not validate Wi-Fi association or locally assembled UKIs.
+- [x] 2026-11-28: Two-node VM unlocked an actual LUKS2 container using initramfs
+  SSH, rejected an unauthorized key and arbitrary command, rejected remote port
+  forwarding, and confirmed port 2222 was unavailable after boot completed.
+
 Contents:
 
 1. [Full ISO verification on real hardware](#1-full-iso-verification)
