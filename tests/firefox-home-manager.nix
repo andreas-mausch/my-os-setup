@@ -8,7 +8,10 @@ pkgs.testers.runNixOSTest {
       useGlobalPkgs = true;
       useUserPackages = true;
       backupFileExtension = "home-manager-backup";
-      users.test = import ../modules/firefox/home.nix;
+      users.test = {
+        imports = [ ../modules/firefox/home.nix ];
+        home.stateVersion = "26.05";
+      };
     };
   };
   testScript = ''

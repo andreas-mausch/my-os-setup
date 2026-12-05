@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   homeManager,
   ...
@@ -40,5 +39,5 @@ in
     ];
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   };
-  home-manager.users.desktopuser = lib.mkIf (!installed && config.programs.firefox.enable) { };
+  home-manager.users.desktopuser = lib.mkIf (!installed) { };
 }

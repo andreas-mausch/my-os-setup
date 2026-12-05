@@ -1,6 +1,5 @@
 { ... }:
 {
-  home.stateVersion = "26.05";
   programs.firefox = {
     enable = true;
     # Installation and policies remain in the native NixOS module.

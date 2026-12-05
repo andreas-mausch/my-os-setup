@@ -2,18 +2,14 @@
   lib,
   pkgs,
   firefoxAddons,
-  homeManager,
   ...
 }:
 {
   imports = [
     ../pass
-    homeManager.nixosModules.home-manager
+    ../home-manager
   ];
   home-manager = {
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    backupFileExtension = "home-manager-backup";
     sharedModules = [ ./home.nix ];
   };
   programs.firefox.enable = true;

@@ -82,12 +82,11 @@ class AdapterTests(unittest.TestCase):
             value = '"Europe/Berlin"' if variant == "base" else "null"
             self.assertIn(f"time.timeZone = {value};", adapter.local_configuration(installation))
 
-    def test_home_manager_uses_installed_user_only_for_desktop_profiles(self):
+    def test_home_manager_uses_installed_user_in_all_profiles(self):
         for variant in ["base", "desktop", "gaming", "ai", "full"]:
             installation = adapter.identity(self.storage()) | {"variant": variant}
             configuration = adapter.local_configuration(installation)
-            self.assertEqual('home-manager.users."testuser" = { };' in configuration,
-                             variant != "base")
+            self.assertIn('home-manager.users."testuser" = { };', configuration)
 
     def test_ssh_is_opt_in_and_uses_build_supplied_key_file(self):
         installation = adapter.identity(self.storage())

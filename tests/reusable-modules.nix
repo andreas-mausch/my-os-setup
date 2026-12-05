@@ -97,7 +97,10 @@ let
       || (
         builtins.elem pkgs.helix config.environment.systemPackages
         && config.environment.variables.EDITOR == "hx"
-        && config.environment.etc."xdg/user-tmpfiles.d/helix.conf".text != ""
+        && !(config.environment.etc ? "xdg/user-tmpfiles.d/helix.conf")
+        &&
+          config.home-manager.users.consumer.xdg.configFile."helix/config.toml".source
+          == ../modules/helix/config.toml
       );
     assert config.programs.zoxide.enable == (name != "generative-ai");
     assert

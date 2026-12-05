@@ -43,6 +43,11 @@ Conflicting unmanaged configuration files are saved with a
 `.home-manager-backup` suffix; existing profiles are not automatically imported
 into the declarative profile list. Profile data is not removed, but existing
 users should migrate their profile registration before switching to this setup.
+
+Home Manager also manages Helix configuration in Base and derived profiles.
+Managed configuration files are read-only Nix-store links; change their source
+in this repository or override the Home Manager configuration in Nix. Existing
+unmanaged files are backed up rather than silently discarded.
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
 

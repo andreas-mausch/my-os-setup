@@ -100,6 +100,9 @@ or remediation is not a task or completion blocker for this branch.
   Migrate configurations where it reduces custom infrastructure or complexity,
   preserving intended behavior and user overrides. Do not migrate everything
   solely because Home Manager is available.
+  - [x] 2026-12-05: Helix config moved to declarative Home Manager files;
+    user approved replacing writable initial defaults with managed config.
+  - [ ] Migrate lazygit, bat and tig configuration.
 
 ### Firefox privacy configuration
 
