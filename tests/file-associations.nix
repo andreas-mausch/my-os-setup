@@ -48,5 +48,8 @@ pkgs.testers.runNixOSTest {
     assert action is not None
     assert action.get("name") == "servicemenu_geeqie-images.desktop::openGeeqie"
     assert action.get("shortcut") == "Ctrl+Shift+I"
+    actions = {a.get("name"): a.get("shortcut") for a in ET.fromstring(xml).findall("ActionProperties/Action")}
+    assert actions["open_terminal"] == "Ctrl+Shift+T"
+    assert actions["undo_close_tab"] == ""
   '';
 }

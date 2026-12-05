@@ -13,8 +13,12 @@ but application-specific associations can take precedence over inheritance.
 
 Dolphin's local service action opens selected local images in Geeqie with
 Ctrl+Shift+I. This requires Dolphin 26.04 or newer. Home Manager updates only
-that action in the mutable `dolphinui.rc`, keeping unrelated shortcuts and
+selected actions in the mutable `dolphinui.rc`, keeping unrelated shortcuts and
 toolbars. The original file is backed up once. Restart Dolphin after activation.
+
+"Open Terminal Here" uses Ctrl+Shift+T instead of Shift+F4. The conflicting
+"Undo close tab" shortcut is cleared; its menu action remains available.
+The embedded terminal panel's F4 shortcut is unchanged.
 
 The VM check covers MIME queries and deployed shortcut configuration, not
 an actual keyboard event in an interactive KDE session.

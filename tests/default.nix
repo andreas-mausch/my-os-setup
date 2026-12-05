@@ -33,6 +33,12 @@
   development-tests = import ./development.nix { inherit pkgs; };
   keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };
   file-associations-tests = import ./file-associations.nix { inherit pkgs home-manager; };
+  dolphin-shortcut-tests =
+    pkgs.runCommand "dolphin-shortcut-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
+      ''
+        python3 ${./test_dolphin_shortcuts.py} ${../modules/file-associations/dolphin-shortcut.py}
+        touch "$out"
+      '';
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };

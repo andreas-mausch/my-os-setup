@@ -140,7 +140,7 @@ in
     '';
   };
   # Preserve unrelated Dolphin actions/toolbars and a mutable UI config.
-  home.activation.geeqieDolphinShortcut = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.dolphinShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     ${pkgs.python3}/bin/python ${./dolphin-shortcut.py} "$HOME/.local/share/kxmlgui5/dolphin/dolphinui.rc"
   '';
 }

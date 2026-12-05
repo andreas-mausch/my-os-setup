@@ -1,4 +1,4 @@
-"""Update only our Dolphin service action; preserve unrelated UI settings."""
+"""Update selected Dolphin shortcuts; preserve unrelated UI settings."""
 
 import os
 import pathlib
@@ -18,11 +18,17 @@ root = tree.getroot()
 properties = root.find("ActionProperties")
 if properties is None:
     properties = ET.SubElement(root, "ActionProperties")
-name = "servicemenu_geeqie-images.desktop::openGeeqie"
-action = next((node for node in properties.findall("Action") if node.get("name") == name), None)
-if action is None:
-    action = ET.SubElement(properties, "Action", {"name": name})
-action.set("shortcut", "Ctrl+Shift+I")
+shortcuts = {
+    "servicemenu_geeqie-images.desktop::openGeeqie": "Ctrl+Shift+I",
+    "open_terminal": "Ctrl+Shift+T",
+    # Free the conflicting default; the action remains available in the menu.
+    "undo_close_tab": "",
+}
+for name, shortcut in shortcuts.items():
+    action = next((node for node in properties.findall("Action") if node.get("name") == name), None)
+    if action is None:
+        action = ET.SubElement(properties, "Action", {"name": name})
+    action.set("shortcut", shortcut)
 path.parent.mkdir(parents=True, exist_ok=True)
 temporary = path.with_name(path.name + ".tmp")
 tree.write(temporary, encoding="UTF-8", xml_declaration=True)
