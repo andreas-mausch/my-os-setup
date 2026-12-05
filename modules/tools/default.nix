@@ -76,6 +76,8 @@
     python3Packages.scapy
     # Maintained xsv fork; invoked as qsv, not an xsv compatibility alias.
     qsv
+    # RabbitMQ management HTTP API client (rabbitmqadmin v2).
+    rabbitmqadmin-ng
     ripgrep
     s-tui
     sequoia-sq
