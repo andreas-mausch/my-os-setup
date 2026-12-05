@@ -12,6 +12,7 @@
     ../modules/firefox
     ../modules/gajim
     ../modules/mpv
+    ../modules/albert
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

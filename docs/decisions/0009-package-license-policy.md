@@ -24,6 +24,12 @@ firmware enabled through the separate hardware option. Describe Base/Desktop/AI
 as allowing free application packages, not as audited entirely free images.
 Treat model licenses separately.
 
+Update 2026-12-05: The requested Albert migration adds an explicit `albert`
+exception in Desktop-derived profiles. Its module uses `allowUnfreePackages`;
+Gaming's existing predicate also includes Albert because a predicate takes
+precedence over that list. Base still has no unfree application exception.
+Desktop/AI are therefore no longer described as free-applications-only presets.
+
 ## Consequences
 
 - **Positive:** Steam exceptions are explicit and scoped to the relevant presets.

@@ -172,6 +172,12 @@ Reusable libvirt images remain additional work after these priorities.
 
 ### 6. Favorite programs
 
+- [x] 2026-12-05: Migrated Albert into Desktop-derived profiles with managed
+  configuration and autostart, current applications/calculator/hash plugins and
+  Konsole. Retired frontend/theme/ignore settings omitted; KDE/Wayland requires
+  a user-assigned `Meta+Space` shortcut for `albert toggle`. Package build and
+  reusable-module checks passed; interactive desktop behavior remains untested.
+
 - [ ] Assemble a workstation for its tasks without maintaining a separate ISO for every combination. Derive further composable modules from the previous Manjaro setup:
   - Development: Git with lazygit/tig/delta, editors, language servers, Meld, Zeal and HTTP/data tools; prefer `nix develop` for project-specific compilers and SDKs.
   - Virtualization: QEMU, libvirt and virt-manager with their required services and permissions.
