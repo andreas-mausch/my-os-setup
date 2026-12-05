@@ -1,5 +1,4 @@
 # Interactive preferences only; do not import universal-variable state.
-set -g fish_greeting ''
 set -g fish_color_autosuggestion 9e9e9e
 set -g fish_color_cancel normal
 set -g fish_color_command normal

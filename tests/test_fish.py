@@ -8,13 +8,14 @@ import tempfile
 
 prompt = str(Path(sys.argv[1]).resolve())
 colors = str(Path(sys.argv[2]).resolve())
+config = str(Path(sys.argv[3]).resolve())
 
 # Check the actual Fish values, including list-valued color modifiers.
 preferences = subprocess.check_output(
     ["fish", "--no-config", "-c",
-     'source "$argv[1]"; for name in (set --names --global); '
+     'source "$argv[2]"; source "$argv[1]"; for name in (set --names --global); '
      "if string match -qr '^fish_(color_|pager_color_|greeting$)' -- $name; "
-     'printf "%s=%s\\n" $name (string join " " -- $$name); end; end', colors],
+     'printf "%s=%s\\n" $name (string join " " -- $$name); end; end', colors, config],
     text=True,
 )
 values = dict(line.split("=", 1) for line in preferences.splitlines())
@@ -57,7 +58,7 @@ def git(directory, *args):
 
 def render(directory, status="true", suffix="fish_prompt"):
     result = subprocess.check_output(
-        ["fish", "--no-config", "-c", f'source "$argv[2]"; source "$argv[1]"; {status}; {suffix}', prompt, colors],
+        ["fish", "--no-config", "-c", f'source "$argv[3]"; source "$argv[2]"; source "$argv[1]"; {status}; {suffix}', prompt, colors, config],
         cwd=directory,
         env={**os.environ, "TERM": "xterm-256color"},
         text=True,
