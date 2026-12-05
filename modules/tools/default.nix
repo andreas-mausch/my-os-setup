@@ -32,6 +32,7 @@
     # Provides icotool for ICO/CUR files.
     icoutils
     imagemagick
+    kopia
     lazydocker
     libiconv
     lshw
