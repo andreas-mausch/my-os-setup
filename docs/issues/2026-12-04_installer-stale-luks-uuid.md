@@ -140,7 +140,7 @@ remain outside this test's coverage.
 
 Run the regression check with `nix build .#checks.x86_64-linux.luks-stale-alias-vm`.
 
-## Temporary installer instrumentation — remove after diagnosis
+## Temporary installer instrumentation — historical, now removed
 
 ### New evidence from physical installation and repeated NVMe test
 
@@ -175,7 +175,7 @@ Thus a previous device instance still owned the obsolete alias, matching the
 physical-PC orphaned-owner pattern. The full log is retained locally at
 `/tmp/opencode/luks-nvme-orphan-evidence.log`. Native cleanup is not yet tested.
 
-The installer now writes restricted snapshots to the installed filesystem at
+During diagnosis, the installer wrote restricted snapshots to the filesystem at
 `/var/log/my-os-setup/luks-diagnostics` before/after the udev refresh and after
 generation. It records raw lsblk JSON, UUID symlink targets, resolved device
 numbers, root-partition udev properties and the header's UUID-only output.
@@ -188,10 +188,9 @@ exception type without command output; diagnosis failures do not abort an
 otherwise valid installation. This instrumentation changes neither UUIDs nor
 validation policy and requires no additional sleep.
 
-These snapshots are temporary investigation tooling, not a permanent logging
-feature. Remove `capture_block_diagnostics` and its deployment calls after the
-cause has been established and the fix validated. This removal is tracked in
-`TODO.md`. The next failing installation's files should be retained before repair.
+These snapshots were temporary investigation tooling, not a permanent logging
+feature. `capture_block_diagnostics` and its deployment calls were removed after
+the source patch was validated on physical reinstallation on 2026-12-04.
 
 ## Native database cleanup experiment
 
@@ -267,6 +266,16 @@ present, including the natural recreation failure when it occurs. The NVMe
 comparison passed for both the injected alias and a naturally recurring stale
 alias: upstream selected the old UUID, while the patched generator selected the
 current header UUID without removing the old alias. The normal patched-package
-build and 49 adapter tests passed. Real installation validation remains pending.
-Temporary installer diagnostics stay in place until the
-real installation fix is validated, then must be removed as tracked above.
+build and 49 adapter tests passed.
+
+On 2026-12-04, physical reinstallation validated the source patch with an
+obsolete UUID alias still present: the generated configuration used the correct
+header UUID, initramfs WLAN/SSH worked, remote password entry succeeded and the
+system subsequently booted to the Desktop. Temporary installer diagnostics
+were removed; the VM regression tests remain.
+
+On 2026-12-05, the user accepted the physical-hardware test as sufficient
+integration validation. This closes validation of the generator workaround,
+not the underlying udev orphan-owner defect. The user agreed that upstream
+diagnosis or remediation is not a task or completion blocker for this branch;
+the remaining defect is documented here as a limitation of the workaround.

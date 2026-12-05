@@ -4,35 +4,31 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 
 ## Further preparation
 
-### Active: initramfs remote unlock
+### Initramfs remote unlock: accepted
 
-- [ ] Track the underlying udev orphan-owner defect separately from the
-  validated generator workaround. Stale device records and UUID aliases remain;
-  the workaround resolves boot, not udev event/claim handling. See
-  [LUKS investigation](docs/issues/2026-12-04_installer-stale-luks-uuid.md).
+Status: The user accepts the successful physical installation and remote unlock
+as sufficient integration validation. Live network/SSH status on the Plymouth
+unlock screen is also user-confirmed. Broader WPA2/WPA3 and failure testing,
+secret rotation, adapter changes and recovery-generation tests are not required
+for this feature's acceptance; they are not claimed as performed.
+Offline installation is accepted on the user's assumption that it works;
+no separate offline test is claimed for this branch.
 
-- [ ] Add a live remote-unlock status message to the Plymouth LUKS screen using
-  native text-message support, without a custom theme. Show actual WLAN
-  association, DHCP/address state and SSH listener/service state independently;
-  a running iwd is not an established WLAN connection, and a listening SSH
-  daemon does not prove external reachability. Refresh the existing message as
-  connections, addresses and service states change, including disconnects and
-  failures. Report prolonged waiting without inventing a failure cause. Do not
-  block boot or interfere with passphrase input. Log status changes to the
-  journal and provide console output without Plymouth. Validate message
-  replacement and password-entry behavior with the actual theme, and test
-  delayed connection, disconnect/reconnect, address changes and SSH failure.
-- [ ] Validate iwd WPA2/WPA3 profiles against the daemon and measure the actual
-  initramfs dependency closure, including D-Bus.
-- [ ] Validate encrypted root boot through the locally assembled UKI.
-- [ ] Test WPA2/WPA3 association, missing network and local unlock in parallel.
-- [ ] Test UKI secret rotation, network adapter changes and recovery generations.
-- [ ] Verify installer-generated network module settings and adapter updates.
-  Recovery generations retain their original drivers; no per-UKI retrofit.
-- [ ] Verify offline installation with the additional early-networking packages.
-- [ ] Remove this temporary section after integration validation is complete.
+The underlying udev orphan-owner defect is documented in the
+[LUKS investigation](docs/issues/2026-12-04_installer-stale-luks-uuid.md).
+The validated generator workaround resolves its boot impact. Upstream diagnosis
+or remediation is not a task or completion blocker for this branch.
 
 #### Completed remote-unlock checks
+
+- [x] 2026-12-05: User waived separate offline-installation validation, accepting
+  that it works. This records acceptance, not an observed offline test result.
+- [x] 2026-12-05: User confirmed live network/SSH status on the Plymouth unlock
+  screen and accepted the physical-hardware test as sufficient validation.
+  No additional profile/closure or integration tests are required for acceptance.
+- [x] 2026-12-04: Encrypted root boot through the installed, locally assembled
+  UKI validated on physical hardware, including WLAN/SSH remote unlock and
+  subsequent Desktop boot.
 
 - [x] 2026-12-04: Generator source patch validated on physical reinstallation
   with an obsolete UUID alias still present. Correct header UUID, initramfs
@@ -42,7 +38,8 @@ Status: The user confirmed the new Full ISO's GUI startup, model selection, live
 - [x] 2026-12-04: User accepted the real-hardware iwd issue as resolved after
   WLAN association, DHCP and SSH LUKS unlocking through the installed UKI.
   Observed network readiness at 46.3 seconds and then 11.3 seconds; the latter
-  boot found the WLAN in its first scan. Broader tests above remain separate.
+  boot found the WLAN in its first scan. Broader tests were subsequently waived
+  by the user, not performed.
 
 - [x] 2026-12-03: Automated two-node QEMU test passed with iwd and native
   initramfs D-Bus. Verified daemon startup, copied profile, SSH LUKS2 unlock,
