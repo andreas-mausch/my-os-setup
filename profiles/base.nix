@@ -4,6 +4,7 @@
     ../modules/eza
     ../modules/zenith
     ../modules/fish
+    ../modules/git
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh
@@ -35,7 +36,6 @@
   };
 
   services.fstrim.enable = true;
-  programs.git.enable = true;
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"

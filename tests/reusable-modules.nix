@@ -42,6 +42,12 @@ let
     assert
       name == "generative-ai"
       || (
+        builtins.elem pkgs.lazygit config.environment.systemPackages
+        && config.programs.fish.shellAliases.lg == "lazygit"
+      );
+    assert
+      name == "generative-ai"
+      || (
         builtins.elem pkgs.zenith config.environment.systemPackages
         && config.programs.fish.shellAliases.top == "zenith"
       );
