@@ -69,8 +69,9 @@ let
     assert
       name == "generative-ai"
       || (
-        builtins.elem pkgs.zenith config.environment.systemPackages
-        && config.programs.fish.shellAliases.top == "zenith"
+        builtins.elem pkgs.btop config.environment.systemPackages
+        && !(builtins.elem pkgs.zenith config.environment.systemPackages)
+        && !(config.programs.fish.shellAliases ? top)
       );
     assert
       name == "generative-ai"

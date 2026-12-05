@@ -2,7 +2,7 @@
 {
   imports = [
     ../modules/eza
-    ../modules/zenith
+    ../modules/btop
     ../modules/fish
     ../modules/git
     ../modules/iproute2
