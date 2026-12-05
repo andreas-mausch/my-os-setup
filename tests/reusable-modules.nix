@@ -36,6 +36,25 @@ let
     assert config.fileSystems."/boot".device == "/dev/disk/by-uuid/consumer-efi";
     assert config.users.users.consumer.isNormalUser;
     assert !(config.users.users ? desktopuser);
+    assert !(config.systemd.user.services ? firefox-user-config);
+    assert
+      !builtins.elem name [
+        "desktop"
+        "gaming"
+        "ai"
+        "full"
+      ]
+      || (
+        config.programs.firefox.preferencesStatus == "user"
+        && config.programs.firefox.preferences."security.OCSP.enabled" == 0
+        && config.programs.firefox.preferences."browser.uidensity" == 1
+        && config.programs.firefox.preferences."browser.newtabpage.pinned" == "[]"
+        &&
+          config.programs.firefox.policies.Preferences."security.OCSP.enabled" == {
+            Value = 0;
+            Status = "user";
+          }
+      );
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert

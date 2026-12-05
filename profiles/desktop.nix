@@ -9,6 +9,7 @@
     ./base.nix
     ../modules/fish/desktop.nix
     ../modules/cool-retro-term
+    ../modules/firefox
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
@@ -45,5 +46,4 @@
   environment.plasma6.excludePackages = [ pkgs.kdePackages.plasma-workspace-wallpapers ];
   services.printing.enable = true;
   hardware.sane.enable = true;
-  programs.firefox.enable = true;
 }

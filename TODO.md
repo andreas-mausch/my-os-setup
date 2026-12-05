@@ -93,6 +93,16 @@ or remediation is not a task or completion blocker for this branch.
 
 ## Further preparation
 
+### Firefox privacy configuration
+
+- [ ] Migrate `manjaro:browser/userChrome.css` without a custom profile
+  provisioning service. Deferred while preferences use native NixOS options.
+
+- [ ] Review and migrate `manjaro:browser/user-privacy-handbuch.de.js`
+  (Privacy-Handbuch version dated 2024-07-15), checking current Firefox
+  compatibility and conflicts with the personal `user.js` before applying it.
+  Deferred at the user's request; it is not currently applied.
+
 ### Initramfs hostname publication via mDNS
 
 - [x] 2026-12-05: Enabled initramfs-only mDNS publication using native resolved
