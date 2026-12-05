@@ -23,6 +23,8 @@
     okteta
     kid3
     kiwix
+    # Provides notify-send for desktop notifications.
+    libnotify
     meld
     otpclient
     peek
