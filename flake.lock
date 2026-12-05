@@ -45,11 +45,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795788837,
-        "narHash": "sha256-mXTY2DDL/JJlGXbr2/ZWw8Bu8zPneFUYy0ipRmC8O04=",
+        "lastModified": 1796494840,
+        "narHash": "sha256-WnGy9Pitsz94OwyBYlFHTaMYCLvyiL/8mSDB2ZoCwzE=",
         "owner": "gufo-org",
         "repo": "gufo",
-        "rev": "32f95e24a8fb2baf508e7588e426a7f169378214",
+        "rev": "ea6831f070b5b09cfe1201d83ccff4a6a24d8be2",
         "type": "github"
       },
       "original": {
@@ -112,11 +112,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
