@@ -6,6 +6,7 @@
     barcode
     cadaver
     cmatrix
+    curl
     colordiff
     dhex
     diceware
@@ -60,6 +61,7 @@
     usql
     visidata
     viu
+    wget
     xan
     xh
     xxd
