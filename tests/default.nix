@@ -33,6 +33,7 @@
   development-tests = import ./development.nix { inherit pkgs; };
   keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };
   file-associations-tests = import ./file-associations.nix { inherit pkgs home-manager; };
+  dolphin-view-tests = import ./dolphin-view.nix { inherit pkgs home-manager; };
   dolphin-shortcut-tests =
     pkgs.runCommand "dolphin-shortcut-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
       ''

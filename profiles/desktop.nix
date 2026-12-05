@@ -28,6 +28,7 @@
     ../modules/katalog
     ../modules/nas
     ../modules/keyboard
+    ../modules/dolphin
     ../modules/microphone
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
