@@ -2,7 +2,21 @@
 
 Status: The user confirmed the new Full ISO's GUI startup, model selection, live logging, model-copy progress, new model directory, separate-job behavior, boot without the ISO, Steam/Gufo and online update followed by reboot. Model integrity is accepted based on pinned download checksums during the ISO build and successful copying; no additional target-file checksum pass is required. Evidence covers this VM configuration, not every variant or arbitrary hardware.
 
-## Further preparation
+## Completed and accepted
+
+### Full ISO and Gufo on physical hardware
+
+- [x] 2026-12-05: Recorded the user's existing confirmation of physical
+  installation and Desktop boot on the Bosgame M5, Gufo operation and AI/Full
+  updates including Gufo. This is the documentation review date, not a new test.
+  See the [Gufo backend issue](docs/issues/2026-11-25_gufo-hardware-backend-validation.md)
+  for the hardware-specific scope.
+- [x] 2026-12-05: Offline installation accepted by the user without requiring
+  a separate observed test result. Bluetooth remains a separate check below,
+  not renewed installation acceptance.
+- [x] 2026-12-05: User confirmed compressed-only firmware usability with the
+  offline Full ISO. This does not establish firmware coverage for arbitrary
+  hardware.
 
 ### Initramfs remote unlock: accepted
 
@@ -49,9 +63,11 @@ or remediation is not a task or completion blocker for this branch.
   SSH, rejected an unauthorized key and arbitrary command, rejected remote port
   forwarding, and confirmed port 2222 was unavailable after boot completed.
 
+## Further preparation
+
 Contents:
 
-1. [Full ISO verification on real hardware](#1-full-iso-verification)
+1. [Remaining hardware checks](#1-remaining-hardware-checks)
 2. [Release version tags](#2-release-version-tags)
 3. [TUI installer](#3-tui-installer)
 4. [SBOM outputs](#4-sboms)
@@ -63,9 +79,9 @@ Contents:
 
 Reusable libvirt images remain additional work after these priorities.
 
-### 1. Full ISO verification
+### 1. Remaining hardware checks
 
-- [ ] Verify the Full ISO on the Bosgame M5: install without network access, verify boot and deployed programs, and test Bluetooth and compressed-only firmware usability during offline installation. Complete real-hardware inference verification in [the Gufo backend issue](docs/issues/2026-11-25_gufo-hardware-backend-validation.md).
+- [ ] Verify Bluetooth on the Bosgame M5.
 
 ### 2. Release version tags
 
@@ -111,9 +127,10 @@ Reusable libvirt images remain additional work after these priorities.
 
 ### 8. Optional Gufo update automation
 
-- [x] Gufo operation on Bosgame M5 and AI/Full updates including Gufo are
-  confirmed by the user. No further implementation is needed for manual updates.
-  Explicit Flake updates follow the untagged default branch, not stable releases.
+Manual Gufo updates are already confirmed; no further implementation is needed.
+Explicit Flake updates currently follow the untagged default branch, not stable
+releases. The tasks below are optional automation, not validation blockers.
+
 - [ ] Optionally evaluate automation beyond manual `nix flake update` and
   `nixos-rebuild switch`. Define whether it proposes, locks, builds or activates
   an update; do not silently activate untested code.

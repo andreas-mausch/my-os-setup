@@ -1,6 +1,6 @@
 ---
-status: open
-status-description: "Hardcoded host assumptions removed, inference unverified"
+status: resolved
+status-description: "Gufo operation confirmed on Bosgame M5; other GPUs not covered"
 ---
 
 # Generic installation does not establish Gufo GPU compatibility
@@ -16,12 +16,18 @@ The pinned Gufo v0.36.0 package still uses its upstream ROCm `gfx1151` backend.
 Other GPUs require a suitable backend or different build. A successful KDE
 installation or `gufo --version` does not prove GPU inference works.
 
-## Remaining verification
+## Accepted hardware validation
 
-Test Gufo inference and the model on suitable real hardware or with GPU
-passthrough. Memory limits and context settings must fit the actual device.
-The recorded VM cannot establish this without GPU passthrough. Arbitrary
-hardware drivers are not guaranteed to be available offline.
+The user confirmed Gufo operation on the Bosgame M5 and AI/Full updates
+including Gufo. This confirmation was already recorded in `TODO.md`; the
+2026-12-05 documentation review reconciles this issue with that accepted state,
+without claiming a new test or additional measurements.
+
+The hardware-validation task is resolved for the Bosgame M5. This does not
+establish compatibility with arbitrary GPUs or change the pinned backend's
+limitations. Other hardware still needs a suitable backend, memory limits and
+context settings. The earlier VM evidence alone cannot establish GPU inference
+without passthrough. Arbitrary hardware drivers are not guaranteed offline.
 
 ## Evidence
 
