@@ -27,6 +27,7 @@
     ../modules/audacious
     ../modules/katalog
     ../modules/nas
+    ../modules/keyboard
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

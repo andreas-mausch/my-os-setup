@@ -130,8 +130,6 @@ def identity(gs):
         "hostname": hostname,
         "timezone": "/".join(filter(None, [gs.value("locationRegion"), gs.value("locationZone")])) or "Europe/Berlin",
         "locale": (locale.get("LANG") or "de_DE.UTF-8").split("/")[0],
-        "keyboardLayout": gs.value("keyboardLayout") or "de",
-        "keyboardVariant": gs.value("keyboardVariant") or "",
         "consoleKeyMap": (gs.value("keyboardVConsoleKeymap") or "de").strip(),
     }
 
@@ -168,10 +166,6 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
   time.timeZone = {timezone};
   i18n.defaultLocale = {quoted["locale"]};
   console.keyMap = {quoted["consoleKeyMap"]};
-  services.xserver.xkb = {{
-    layout = {quoted["keyboardLayout"]};
-    variant = {quoted["keyboardVariant"]};
-  }};
 
   users.users.{quoted["username"]} = {{
     isNormalUser = true;
