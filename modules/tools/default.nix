@@ -24,6 +24,8 @@
     fdupes
     ffmpeg
     figlet
+    # Provides gs for PostScript and PDF processing.
+    ghostscript
     gpg-tui
     heimdall
     httpie
@@ -69,6 +71,7 @@
     progress
     pv
     python3Packages.eyed3
+    qpdf
     python3Packages.scapy
     # Maintained xsv fork; invoked as qsv, not an xsv compatibility alias.
     qsv
