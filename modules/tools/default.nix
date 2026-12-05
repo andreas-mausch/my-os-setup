@@ -42,6 +42,7 @@
     # Provides the nghttp HTTP/2 client.
     nghttp2
     nmap
+    nvme-cli
     oath-toolkit
     oha
     openpgp-card-tools
