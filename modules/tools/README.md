@@ -16,6 +16,9 @@ do not implicitly enable services or grant device access.
 - `xsv` → `qsv`, a maintained CSV-tool fork. Use the `qsv` command; no alias
   claims complete command-line compatibility.
 
+Xan is also installed for CSV shell pipelines, expressions and terminal
+visualizations. Both `xan` and `qsv` remain available under their own names.
+
 ## Not migrated
 
 The pinned Nixpkgs does not provide these originals. No custom package or

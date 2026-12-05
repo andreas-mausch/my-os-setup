@@ -35,6 +35,9 @@ pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
   ${pkgs.qsv}/bin/qsv select name input.csv > actual.csv
   printf 'name\na\nb\n' > expected.csv
   cmp expected.csv actual.csv
+  test "$(${pkgs.xan}/bin/xan count input.csv)" = 2
+  ${pkgs.xan}/bin/xan select name input.csv > xan-actual.csv
+  cmp expected.csv xan-actual.csv
   test -x ${pkgs.glabels-qt}/bin/glabels-qt
   test -x ${pkgs.okteta}/bin/okteta
   touch "$out"

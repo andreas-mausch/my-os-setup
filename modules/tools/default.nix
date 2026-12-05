@@ -56,6 +56,7 @@
     usql
     visidata
     viu
+    xan
     xh
     yq-go
     # eza, pass, rclone and btop (instead of Zenith) have their own modules.
