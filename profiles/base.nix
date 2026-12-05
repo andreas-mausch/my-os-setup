@@ -12,6 +12,7 @@
     ../modules/rclone
     ../modules/zoxide
     ../modules/tools
+    ../modules/yt-dlp
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh
