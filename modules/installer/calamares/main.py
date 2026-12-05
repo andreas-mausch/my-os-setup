@@ -160,7 +160,7 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
             + '  };\n\n'
         )
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch
-{{ ... }}:
+{{ config, lib, ... }}:
 {{
   imports = [ ./hardware-configuration.nix{ " ./remote-unlock-hardware.nix" if remote_unlock else ""} ];
 
@@ -176,7 +176,8 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
   users.users.{quoted["username"]} = {{
     isNormalUser = true;
     description = {quoted["fullname"]};
-    extraGroups = [ "wheel" "networkmanager" "video" "render" ];
+    extraGroups = [ "wheel" "networkmanager" "video" "render" ]
+      ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   }};
 

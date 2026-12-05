@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   homeManager,
   ...
@@ -36,7 +37,8 @@ in
       "networkmanager"
       "video"
       "render"
-    ];
+    ]
+    ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   };
   home-manager.users.desktopuser = lib.mkIf (!installed) { };
