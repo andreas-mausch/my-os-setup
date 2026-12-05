@@ -29,6 +29,9 @@
     httrack
     hurl
     hwinfo
+    # Provides icotool for ICO/CUR files.
+    icoutils
+    imagemagick
     lazydocker
     libiconv
     lshw
@@ -68,6 +71,7 @@
     sshfs
     step-cli
     stress-ng
+    svgo
     usql
     # Includes both ascii2uni and uni2ascii.
     uni2ascii
