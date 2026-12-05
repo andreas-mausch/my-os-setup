@@ -17,5 +17,10 @@ adding it. Start `virt-manager` and use the `QEMU/KVM` system connection
 (`qemu:///system`). Hardware acceleration requires CPU virtualization support.
 Full foreign-architecture emulator sets are not added separately.
 
+Host name resolution uses both native libvirt NSS modules: `libvirt` for
+guest hostnames from DHCP leases and `libvirt_guest` for libvirt VM names.
+They are inserted before DNS by the NixOS module. Resolution requires
+libvirt network/lease data; this is not a general-purpose DNS server.
+
 No VM disks, host-specific bridges or passthrough devices are configured.
 VM tests use software emulation, not nested KVM or the interactive GUI.

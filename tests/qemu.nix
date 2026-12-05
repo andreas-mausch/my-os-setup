@@ -12,6 +12,11 @@ pkgs.testers.runNixOSTest {
   testScript = ''
     start_all()
     machine.wait_for_unit("libvirtd.service")
+    hosts = machine.succeed("grep '^hosts:' /etc/nsswitch.conf").split()
+    assert "libvirt" in hosts and "libvirt_guest" in hosts, hosts
+    assert hosts.index("libvirt") < hosts.index("dns"), hosts
+    assert hosts.index("libvirt_guest") < hosts.index("dns"), hosts
+    machine.succeed("test -e ${pkgs.libvirt}/lib/libnss_libvirt.so.2 && test -e ${pkgs.libvirt}/lib/libnss_libvirt_guest.so.2")
     machine.succeed("test -x /run/current-system/sw/bin/virt-manager")
     machine.succeed("runuser -u test -- virsh -c qemu:///system list --all")
     capabilities = machine.succeed("runuser -u test -- virsh -c qemu:///system domcapabilities --virttype qemu --arch x86_64")
@@ -25,5 +30,11 @@ pkgs.testers.runNixOSTest {
     assert machine.succeed("runuser -u test -- virsh -c qemu:///system domstate migration-test").strip() == "running"
     machine.succeed("runuser -u test -- virsh -c qemu:///system destroy migration-test")
     machine.succeed("runuser -u test -- virsh -c qemu:///system undefine migration-test")
+    # Synthetic lease data tests NSS without downloading a guest OS.
+    machine.succeed("printf '%s' '[{\"ip-address\":\"192.168.122.42\",\"mac-address\":\"52:54:00:11:22:33\",\"hostname\":\"nss-test-host\",\"expiry-time\":4102444800}]' > /var/lib/libvirt/dnsmasq/nss-test.status")
+    machine.succeed("printf '%s' '[{\"domain\":\"nss-test-vm\",\"macs\":[\"52:54:00:11:22:33\"]}]' > /var/lib/libvirt/dnsmasq/nss-test.macs")
+    for name in ["nss-test-host", "nss-test-vm"]:
+        output = machine.succeed(f"runuser -u test -- getent ahostsv4 {name}")
+        assert "192.168.122.42" in output, output
   '';
 }
