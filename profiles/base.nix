@@ -2,6 +2,7 @@
 {
   imports = [
     ../modules/ebooks
+    ../modules/wireshark
     ../modules/eza
     ../modules/btop
     ../modules/fish

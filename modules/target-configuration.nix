@@ -38,7 +38,8 @@ in
       "video"
       "render"
     ]
-    ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd";
+    ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd"
+    ++ lib.optional config.programs.wireshark.enable "wireshark";
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   };
   home-manager.users.desktopuser = lib.mkIf (!installed) { };
