@@ -25,6 +25,7 @@
   yt-dlp-tests = import ./yt-dlp.nix { inherit pkgs home-manager; };
   gnucash-tests = import ./gnucash.nix { inherit pkgs home-manager; };
   encryption-tests = import ./encryption.nix { inherit pkgs; };
+  openpgp-tests = import ./openpgp.nix { inherit pkgs home-manager; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };

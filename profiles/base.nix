@@ -14,6 +14,7 @@
     ../modules/tools
     ../modules/yt-dlp
     ../modules/encryption
+    ../modules/openpgp
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh

@@ -17,6 +17,7 @@
     ../modules/vscodium
     ../modules/gpx
     ../modules/gnucash
+    ../modules/openpgp/desktop.nix
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
