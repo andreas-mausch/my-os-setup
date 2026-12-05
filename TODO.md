@@ -172,6 +172,19 @@ Reusable libvirt images remain additional work after these priorities.
 
 ### 6. Favorite programs
 
+- [ ] Find suitable replacements or evaluate custom packages for the Manjaro
+  tools currently omitted from the NixOS migration (2026-12-05):
+  - `fname`: random username generator.
+  - `svg-term-cli`: convert asciinema recordings to SVG.
+  - `123-bin`: Lotus 1-2-3 TUI spreadsheet; VisiData is not a compatible
+    replacement.
+  - `qpxtool-speed47-git`: measure optical-disc quality; burning utilities
+    do not replace this functionality.
+  - `fuseiso`: mount ISO images through FUSE; removed from Nixpkgs because
+    upstream is unmaintained and depends on FUSE 2.
+  The user approved glabels-qt, Okteta and qsv as replacements for glabels,
+  Bless and xsv; these are installed and are not open replacement tasks.
+
 - [x] 2026-12-05: Migrated Qalculate GTK and qalc with their Manjaro
   configurations through Home Manager in Desktop-derived profiles. Omitted old
   version and machine-specific window geometry; retained calculation settings.
