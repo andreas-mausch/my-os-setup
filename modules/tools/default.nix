@@ -1,6 +1,8 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
+    # Includes aconnect and aseqdump for ALSA MIDI.
+    alsa-utils
     asciinema
     bandwhich
     barcode
