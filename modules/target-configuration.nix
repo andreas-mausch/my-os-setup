@@ -44,4 +44,5 @@ in
   };
   home-manager.users.desktopuser = lib.mkIf (!installed) { };
   my-os-setup.nas.mountUser = lib.mkIf (!installed) "desktopuser";
+  my-os-setup.koofr.mountUser = lib.mkIf (!installed) "desktopuser";
 }

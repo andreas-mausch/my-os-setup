@@ -2,6 +2,7 @@
 {
   imports = [
     ../modules/nas/options.nix
+    ../modules/koofr/options.nix
     ../modules/ebooks
     ../modules/wireshark
     ../modules/eza
