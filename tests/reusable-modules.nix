@@ -82,7 +82,9 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert
-      builtins.elem pkgs.mpv config.environment.systemPackages == builtins.elem name [
+      builtins.elem (import ../modules/mpv/package.nix {
+        inherit pkgs;
+      }) config.environment.systemPackages == builtins.elem name [
         "desktop"
         "gaming"
         "ai"

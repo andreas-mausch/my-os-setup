@@ -60,7 +60,12 @@ keys and chat history are not provisioned by this repository.
 Desktop-derived profiles also include mpv with Home Manager-managed config:
 VA-API decoding, subtitles disabled by default and German/English subtitle
 language preferences. The old Manjaro thumbnail scripts are omitted; mpv's
-built-in on-screen controller remains enabled.
+built-in on-screen controller remains enabled. Experimental thumbfast from
+[PR #173](https://github.com/po5/thumbfast/pull/173) provides local-video
+previews through its OSC Preview API, pinned to commit
+`edbc294010bb0d7b3fc5f929c70c6f9b44132654`. No OSC fork or thumbyt is
+installed. Network previews remain disabled by thumbfast's default settings.
+This unmerged draft still needs interactive testing.
 
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.

@@ -17,6 +17,9 @@ pkgs.testers.runNixOSTest {
     machine.succeed("test ! -e /home/test/.config/mpv/scripts")
     machine.succeed("test ! -e /home/test/.config/mpv/lua-settings")
     machine.succeed("mpv --version")
+    machine.succeed("grep -q 'user-data/osc/draw-preview' ${
+      import ../modules/mpv/thumbfast.nix { inherit pkgs; }
+    }/share/mpv/scripts/thumbfast.lua")
     machine.succeed(f"runuser -u test -- sh -c 'unlink {path}; echo previous-config > {path}'")
     machine.succeed("systemctl restart home-manager-test.service")
     machine.succeed(f"grep -qx previous-config {path}.home-manager-backup")
