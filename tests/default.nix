@@ -12,6 +12,7 @@
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
   git-tests = import ./git.nix { inherit pkgs home-manager; };
   firefox-addons-tests = import ./firefox-addons.nix { inherit pkgs firefoxAddons; };
+  firefox-privacy-tests = import ./firefox-privacy.nix { inherit pkgs builds; };
   firefox-home-manager-tests = import ./firefox-home-manager.nix { inherit pkgs home-manager; };
   pass-tests = import ./pass.nix { inherit pkgs; };
   generate-password-tests = import ./generate-password.nix { inherit pkgs; };
