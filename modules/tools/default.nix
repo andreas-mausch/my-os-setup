@@ -27,6 +27,8 @@
     hurl
     lazydocker
     lychee
+    # CLI barcode generator; Nixpkgs names the non-GUI Zint package libzint.
+    libzint
     macchina
     miller
     multipath-tools
@@ -60,6 +62,8 @@
     xh
     xxd
     yq-go
+    # Includes zbarimg for files and zbarcam for camera scanning.
+    zbar
     # eza, pass, rclone and btop (instead of Zenith) have their own modules.
   ];
 }
