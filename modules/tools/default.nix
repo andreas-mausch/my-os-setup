@@ -60,6 +60,7 @@
     optipng
     paperkey
     par2cmdline
+    parted
     pciutils
     pgpdump
     pngquant
