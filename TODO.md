@@ -113,8 +113,7 @@ Contents:
 5. [Alternative model sources](#5-alternative-model-sources)
 6. [Favorite programs and configuration](#6-favorite-programs)
 7. [Manual partitioning](#7-manual-partitioning)
-8. [Optional Gufo update automation](#8-optional-gufo-update-automation)
-9. [Verified Git source fetching](#9-verified-fetches)
+8. [Verified Git source fetching](#8-verified-fetches)
 
 Reusable libvirt images remain additional work after these priorities.
 
@@ -164,23 +163,7 @@ Reusable libvirt images remain additional work after these priorities.
 - [ ] Audit Calamares settings and native UI options currently hidden or disabled by our configuration. Identify which should be exposed to users and document why any remain unavailable.
 - [ ] Implement and validate safe manual partitioning, including LUKS layouts, before exposing it in Calamares. The pinned Nixpkgs package includes `dont-allow-manual-luks.patch`; review supported native settings and target hardware-configuration integration before changing it. Keep manual partitioning disabled until verified; automatic whole-drive LUKS2 installation remains supported.
 
-### 8. Optional Gufo update automation
-
-Manual Gufo updates are already confirmed; no further implementation is needed.
-Explicit Flake updates currently follow the untagged default branch, not stable
-releases. The tasks below are optional automation, not validation blockers.
-
-- [ ] Optionally evaluate automation beyond manual `nix flake update` and
-  `nixos-rebuild switch`. Define whether it proposes, locks, builds or activates
-  an update; do not silently activate untested code.
-  Preserve offline rebuilds, reproducible locked versions and recovery to the
-  previous working version.
-- [ ] If automation is implemented, test its failed-build handling and recovery
-  before enabling it. These are acceptance tests for the optional automation,
-  not outstanding validation of the working manual update workflow.
-  Source-signature verification is a separate optional investigation below.
-
-### 9. Verified fetches
+### 8. Verified fetches
 
 - [ ] Evaluate Nix's experimental `verified-fetches` support for authenticated
   Git source updates. Check availability in the project's supported Nix versions,
