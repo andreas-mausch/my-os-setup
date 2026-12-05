@@ -18,6 +18,7 @@
     ../modules/gpx
     ../modules/gnucash
     ../modules/openpgp/desktop.nix
+    ../modules/smartcards
     ../modules/qemu
     ../modules/image-viewer
     ../modules/ebooks/desktop.nix
