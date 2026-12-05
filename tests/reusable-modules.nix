@@ -52,10 +52,8 @@ let
         "full"
       ]
       || (
-        config.programs.firefox.preferencesStatus == "user"
-        &&
-          config.home-manager.users.consumer.programs.firefox.profiles.default.userChrome
-          == ../modules/firefox/userChrome.css
+        config.home-manager.users.consumer.programs.firefox.profiles.default.userChrome
+        == ../modules/firefox/userChrome.css
         && config.home-manager.users.consumer.programs.firefox.profiles.default.settings."toolkit.legacyUserProfileCustomizations.stylesheets"
         && builtins.elem pkgs.passff-host config.programs.firefox.nativeMessagingHosts.packages
         &&
@@ -70,14 +68,10 @@ let
             install_url = "file://${firefoxAddons.passff}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/passff@invicem.pro.xpi";
             updates_disabled = true;
           }
-        && config.programs.firefox.preferences."security.OCSP.enabled" == 0
-        && config.programs.firefox.preferences."browser.uidensity" == 1
-        && config.programs.firefox.preferences."browser.newtabpage.pinned" == "[]"
         &&
-          config.programs.firefox.policies.Preferences."security.OCSP.enabled" == {
-            Value = 0;
-            Status = "user";
-          }
+          config.home-manager.users.consumer.programs.firefox.profiles.default.extraConfig
+          == builtins.readFile ../modules/firefox/user.js
+        && !(config.programs.firefox.policies.Preferences ? "security.OCSP.enabled")
       );
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");

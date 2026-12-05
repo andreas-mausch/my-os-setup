@@ -1,0 +1,31 @@
+// Personal preferences; reapplied on startup, not locked in the Firefox UI.
+user_pref("browser.aboutConfig.showWarning", false);
+user_pref("signon.rememberSignons", false);
+user_pref("extensions.formautofill.creditCards.enabled", false);
+user_pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
+user_pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
+user_pref("browser.newtabpage.activity-stream.feeds.topsites", false);
+user_pref("browser.newtabpage.activity-stream.showSearch", false);
+user_pref("browser.newtabpage.activity-stream.widgets.enabled", false);
+user_pref("browser.newtabpage.pinned", "[]");
+user_pref("browser.toolbars.bookmarks.visibility", "never");
+user_pref("browser.search.widget.inNavBar", true);
+user_pref("privacy.donottrackheader.enabled", true);
+user_pref("geo.enabled", false);
+user_pref("media.videocontrols.picture-in-picture.enabled", false);
+user_pref("browser.bookmarks.editDialog.showForNewBookmarks", false);
+user_pref("extensions.pocket.enabled", false);
+user_pref("browser.compactmode.show", false);
+user_pref("browser.uidensity", 1);
+user_pref("browser.tabs.firefox-view", false);
+user_pref("browser.tabs.inTitlebar", 1);
+user_pref("browser.urlbar.suggest.searches", false);
+user_pref("dom.security.https_first", true);
+user_pref("dom.security.https_first_schemeless", true);
+user_pref("network.captive-portal-service.enabled", false);
+// Explicit privacy preference: do not query OCSP responders.
+user_pref("security.OCSP.enabled", 0);
+user_pref("dom.private-attribution.submission.enabled", false);
+user_pref("extensions.formautofill.addresses.enabled", false);
+user_pref("extensions.formautofill.addresses.capture.enabled", false);
+user_pref("browser.ipProtection.enabled", false);

@@ -9,6 +9,7 @@
       isDefault = true;
       userChrome = ./userChrome.css;
       settings."toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+      extraConfig = builtins.readFile ./user.js;
     };
   };
 }
