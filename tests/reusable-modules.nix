@@ -42,6 +42,12 @@ let
     assert
       name == "generative-ai"
       || (
+        builtins.elem pkgs.rclone config.environment.systemPackages
+        && config.environment.variables.RCLONE_PASSWORD_COMMAND == "pass rclone/config"
+      );
+    assert
+      name == "generative-ai"
+      || (
         builtins.elem pkgs.less config.environment.systemPackages
         && config.environment.variables.LESS == "-XR"
       );
@@ -51,7 +57,6 @@ let
         builtins.elem pkgs.pass config.environment.systemPackages
         && config.programs.gnupg.agent.enable
         && !config.programs.gnupg.agent.enableSSHSupport
-        && !(config.environment.variables ? RCLONE_PASSWORD_COMMAND)
         && !(config.environment.variables ? PASSWORD_STORE_SIGNING_KEY)
       );
     assert

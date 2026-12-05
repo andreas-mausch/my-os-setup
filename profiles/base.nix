@@ -8,6 +8,7 @@
     ../modules/iproute2
     ../modules/less
     ../modules/pass
+    ../modules/rclone
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh
