@@ -11,6 +11,7 @@
     ../modules/pass
     ../modules/rclone
     ../modules/zoxide
+    ../modules/tools
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh

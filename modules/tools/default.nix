@@ -1,0 +1,63 @@
+{ pkgs, ... }:
+{
+  environment.systemPackages = with pkgs; [
+    asciinema
+    bandwhich
+    barcode
+    cadaver
+    cmatrix
+    colordiff
+    dhex
+    diceware
+    dive
+    dnsutils
+    dog
+    dos2unix
+    dry
+    duf
+    ent
+    fd
+    fdupes
+    figlet
+    gpg-tui
+    heimdall
+    httpie
+    httptap
+    httrack
+    hurl
+    lazydocker
+    lychee
+    macchina
+    miller
+    multipath-tools
+    ncdu
+    net-tools
+    nmap
+    oath-toolkit
+    oha
+    openpgp-card-tools
+    optipng
+    paperkey
+    par2cmdline
+    pgpdump
+    pngquant
+    procs
+    progress
+    pv
+    python3Packages.eyed3
+    python3Packages.scapy
+    # Maintained xsv fork; invoked as qsv, not an xsv compatibility alias.
+    qsv
+    ripgrep
+    s-tui
+    smartmontools
+    sshfs
+    step-cli
+    usql
+    visidata
+    viu
+    xh
+    yq-go
+    # eza, pass, rclone and btop (instead of Zenith) have their own modules.
+  ];
+}
