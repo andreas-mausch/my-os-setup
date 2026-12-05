@@ -42,6 +42,12 @@ let
     assert
       name == "generative-ai"
       || (
+        builtins.elem pkgs.less config.environment.systemPackages
+        && config.environment.variables.LESS == "-XR"
+      );
+    assert
+      name == "generative-ai"
+      || (
         builtins.elem pkgs.pass config.environment.systemPackages
         && config.programs.gnupg.agent.enable
         && !config.programs.gnupg.agent.enableSSHSupport

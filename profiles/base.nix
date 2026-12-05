@@ -6,6 +6,7 @@
     ../modules/fish
     ../modules/git
     ../modules/iproute2
+    ../modules/less
     ../modules/pass
     ../modules/networking.nix
     ../modules/speech.nix
