@@ -103,7 +103,29 @@ in
       "${config.networking.wireless.iwd.package}/libexec/iwd"
       "${config.networking.wireless.iwd.package}/share/dbus-1/system.d"
     ];
-    boot.initrd.systemd.services.sshd.serviceConfig.KillMode = lib.mkForce "control-group";
+    # Opening tty2 for the first forwarded message also allocates the VT.
+    # Keep daemon output away from the password prompt on the boot console.
+    boot.initrd.systemd.contents."/etc/systemd/journald.conf.d/remote-unlock-console.conf".text = ''
+      [Journal]
+      TTYPath=/dev/tty2
+    '';
+    boot.initrd.systemd.services.sshd.serviceConfig = {
+      KillMode = lib.mkForce "control-group";
+      # Native sshd logs to syslog by default. -e routes its own logs through
+      # stderr so systemd can retain them in the journal and show the console.
+      ExecStart = lib.mkForce "${config.programs.ssh.package}/bin/sshd -D -e -f /etc/ssh/sshd_config";
+      StandardOutput = "journal+console";
+      StandardError = "journal+console";
+    };
+    boot.initrd.systemd.services.systemd-networkd = {
+      # networkd otherwise logs directly to the journal, bypassing stderr's
+      # console forwarding. Let systemd forward the native stderr messages.
+      environment.SYSTEMD_LOG_TARGET = "console";
+      serviceConfig = {
+        StandardOutput = "journal+console";
+        StandardError = "journal+console";
+      };
+    };
     hardware.firmware = lib.mkIf (cfg.wifiConfig != null) [ pkgs.wireless-regdb ];
     boot.initrd.extraFirmwarePaths = lib.mkIf (cfg.wifiConfig != null) [
       "regulatory.db"
@@ -178,6 +200,8 @@ in
         StateDirectoryMode = "0700";
         Restart = "on-failure";
         RestartSec = 5;
+        StandardOutput = "journal+console";
+        StandardError = "journal+console";
       };
     };
   };

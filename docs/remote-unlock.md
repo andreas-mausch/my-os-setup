@@ -204,7 +204,47 @@ checkout and require `python3` in the installed system. Adjust the script paths
 if your repository is elsewhere. They are separate from the packaged programs
 used by the live installer.
 
+## Initramfs service logs
+
+The existing initramfs iwd, sshd and systemd-networkd services send their normal
+output to both the systemd journal and the console. OpenSSH runs with `-e` so
+its own log messages go to stderr rather than only syslog. Networkd uses
+`SYSTEMD_LOG_TARGET=console` to route its messages through stderr,
+instead of bypassing console forwarding via direct journal
+logging. No additional status service,
+polling, debug logging or synthetic readiness messages are used.
+
+After unlocking and booting, inspect the current boot's early-service logs:
+
+```sh
+sudo journalctl -b -u iwd.service -u sshd.service
+sudo journalctl -b -u systemd-networkd.service
+```
+
+The same iwd unit name can also include later system logs. Networkd's native
+logs provide address/DHCP details. Initramfs journald sends console-forwarded
+messages to `/dev/tty2`; opening that device allocates the second virtual
+terminal without starting a login or shell. Try Ctrl+Alt+F2 (virt-manager:
+Send Key) and Ctrl+Alt+F1 to return. If details mode was selected, Escape may
+also be needed to restore the graphical password prompt. See the
+[VT return investigation](issues/2026-12-05_plymouth-vt-return.md).
+This separates daemon logs from the
+boot-console password prompt. All configuration changes apply only to
+initramfs units; installed-system service settings remain unchanged. This
+does not add a live status overlay to the graphical password prompt. Service
+startup and a listening SSH socket do not establish external reachability.
+
 ## Validation status
+
+On 2026-12-05, the two-node QEMU test passed with native iwd/sshd/networkd logs
+routed to journal and console. Their messages appeared in serial output and
+were verified in the journal after boot. The test still covers LUKS2 unlock,
+rejected keys/commands/forwarding and closure of port 2222 after boot. It does
+not test visibility through a graphical Plymouth theme. A subsequent test-only
+journal+console probe was found on tty2 before unlocking, and `chvt` successfully
+switched to tty2 and back. Keyboard switching and graphical Plymouth behavior
+were subsequently observed by the user with the Desktop ISO and investigated
+in a graphical VM. VT return limitations are recorded in the issue above.
 
 On 2026-12-03 the automated two-node QEMU test passed with iwd and native
 initramfs D-Bus: both services were active, the provisioned test profile was
@@ -230,6 +270,8 @@ OS SSH on port 22 reachable and initramfs SSH on port 2222 no longer reachable.
 These manual tests do not replace the automated negative authentication and
 command/forwarding tests above.
 
-Wi-Fi association on real hardware, local unlock during network failure,
-and previous/installation UKI recovery still require integration validation.
-Do not treat the existing checks as evidence of full production readiness.
+The user subsequently confirmed WLAN/SSH unlock and Desktop boot through the
+installed UKI on physical hardware and accepted that test as sufficient feature
+validation on 2026-12-05. Broader network-failure and recovery-generation tests
+were waived, not performed. Offline installation was accepted without a
+separate observed test result. See `TODO.md` for the recorded acceptance scope.

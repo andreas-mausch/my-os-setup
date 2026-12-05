@@ -33,6 +33,23 @@ assert
     "dbus.service"
   ];
 assert target.boot.initrd.systemd.dbus.enable;
+assert target.boot.initrd.systemd.services.iwd.serviceConfig.StandardOutput == "journal+console";
+assert target.boot.initrd.systemd.services.iwd.serviceConfig.StandardError == "journal+console";
+assert target.boot.initrd.systemd.services.sshd.serviceConfig.StandardOutput == "journal+console";
+assert target.boot.initrd.systemd.services.sshd.serviceConfig.StandardError == "journal+console";
+assert
+  target.boot.initrd.systemd.services.systemd-networkd.serviceConfig.StandardOutput
+  == "journal+console";
+assert
+  target.boot.initrd.systemd.services.systemd-networkd.serviceConfig.StandardError
+  == "journal+console";
+assert lib.hasInfix "sshd -D -e -f"
+  target.boot.initrd.systemd.services.sshd.serviceConfig.ExecStart;
+assert
+  target.boot.initrd.systemd.services.systemd-networkd.environment.SYSTEMD_LOG_TARGET == "console";
+assert !(target.boot.initrd.systemd.services ? remote-unlock-status);
+assert lib.hasInfix "TTYPath=/dev/tty2"
+  target.boot.initrd.systemd.contents."/etc/systemd/journald.conf.d/remote-unlock-console.conf".text;
 assert target.boot.initrd.secrets."/var/lib/iwd" == "/var/lib/nixos-secrets/initramfs/iwd";
 pkgs.runCommand "remote-unlock-tests"
   {

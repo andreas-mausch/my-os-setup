@@ -1,4 +1,7 @@
-{ pkgs }:
+{
+  pkgs,
+  graphical ? false,
+}:
 let
   keys = pkgs.runCommand "remote-unlock-test-keys" { nativeBuildInputs = [ pkgs.openssh ]; } ''
     mkdir "$out"
@@ -14,10 +17,23 @@ let
   '';
 in
 pkgs.testers.runNixOSTest {
-  name = "initramfs-remote-unlock";
+  name = "initramfs-remote-unlock${if graphical then "-graphical" else ""}";
   nodes = {
     server = { config, lib, ... }: {
       imports = [ ../modules/ssh ];
+      virtualisation.graphics = graphical;
+      virtualisation.qemu.options = lib.optionals graphical [ "-vga virtio" ];
+      boot.plymouth = lib.mkIf graphical {
+        enable = true;
+        theme = "abstract_ring";
+        themePackages = [ (import ../modules/plymouth-theme.nix { inherit pkgs; }) ];
+      };
+      boot.kernelParams = lib.optionals graphical [
+        "quiet"
+        "plymouth.ignore-serial-consoles"
+        "plymouth.debug=file:/run/plymouth.debug"
+      ];
+      boot.initrd.kernelModules = lib.optionals graphical [ "virtio_gpu" ];
       boot.loader.external = {
         enable = true;
         installHook = "/bin/true";
@@ -61,6 +77,40 @@ pkgs.testers.runNixOSTest {
         "dm_crypt"
         "loop"
       ];
+      # Test-only probe: verify journal+console routing and VT switching
+      # while LUKS still blocks boot. Startup logs can scroll off the VT.
+      boot.initrd.systemd.storePaths = [
+        "${pkgs.gnugrep}/bin/grep"
+        "${pkgs.kbd}/bin/chvt"
+      ];
+      boot.initrd.systemd.services.check-log-console = {
+        wantedBy = [ "initrd.target" ];
+        after = [
+          "sshd.service"
+          "iwd.service"
+        ];
+        before = [ "initrd-switch-root.target" ];
+        unitConfig.DefaultDependencies = false;
+        serviceConfig.Type = "oneshot";
+        serviceConfig.StandardOutput = "journal+console";
+        script = ''
+          for attempt in $(${pkgs.coreutils}/bin/seq 1 30); do
+            echo 'VT2 probe'
+            if ${pkgs.gnugrep}/bin/grep -aq 'VT2 probe' /dev/vcs2; then
+              ${lib.optionalString (!graphical) ''
+                ${pkgs.kbd}/bin/chvt 2
+                read -r active < /sys/class/tty/tty0/active
+                test "$active" = tty2
+                ${pkgs.kbd}/bin/chvt 1
+              ''}
+              touch /run/initrd-log-console-checked
+              exit 0
+            fi
+            ${pkgs.coreutils}/bin/sleep 1
+          done
+          exit 1
+        '';
+      };
       boot.initrd.systemd.contents."/test.luks".source = disk;
       boot.initrd.luks.devices = lib.mkOverride 0 { test.device = "/test.luks"; };
       boot.initrd.systemd.targets.initrd-root-fs.requires = [ "systemd-cryptsetup@test.service" ];
@@ -78,20 +128,59 @@ pkgs.testers.runNixOSTest {
     };
   };
   testScript = ''
+    ${pkgs.lib.optionalString graphical "import time"}
     start_all()
     client.wait_for_unit("multi-user.target")
     client.wait_until_succeeds("nc -z -w 3 192.168.1.2 2222")
+    ${pkgs.lib.optionalString graphical ''
+      time.sleep(3)
+      server.screenshot("01-before-switch")
+      server.send_key("ctrl-alt-f2")
+      time.sleep(2)
+      server.screenshot("02-log-console")
+      server.send_key("ctrl-alt-f1")
+      time.sleep(2)
+      server.screenshot("03-return-f1")
+      server.send_key("esc")
+      time.sleep(2)
+      server.screenshot("04-after-escape")
+      server.send_key("ctrl-alt-f2")
+      time.sleep(2)
+      server.send_key("ctrl-alt-f1")
+      time.sleep(2)
+      server.screenshot("05-return-while-details-selected")
+      server.send_key("esc")
+      time.sleep(2)
+      server.screenshot("06-restored-graphical-prompt")
+    ''}
     ssh = "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -p 2222"
     client.succeed("cp ${keys}/client /tmp/client-key; chmod 600 /tmp/client-key")
     client.succeed("cp ${keys}/rejected /tmp/rejected-key; chmod 600 /tmp/rejected-key")
     client.fail(ssh + " -o BatchMode=yes -i /tmp/rejected-key root@192.168.1.2 true")
     client.fail(ssh + " -T -i /tmp/client-key root@192.168.1.2 'touch /run/arbitrary-command'")
     client.fail(ssh + " -o ExitOnForwardFailure=yes -N -R 3333:localhost:22 -i /tmp/client-key root@192.168.1.2")
-    client.execute("printf 'test-passphrase\\n' | " + ssh + " -tt -i /tmp/client-key root@192.168.1.2")
+    ${
+      if graphical then
+        ''
+          server.send_chars("test-passphrase")
+          server.send_key("ret")
+        ''
+      else
+        ''
+          client.execute("printf 'test-passphrase\\n' | " + ssh + " -tt -i /tmp/client-key root@192.168.1.2")
+        ''
+    }
     server.wait_for_unit("multi-user.target")
     server.succeed("test ! -e /run/arbitrary-command")
     server.succeed("test -f /run/iwd-initrd-checked")
+    server.succeed("journalctl -b -u check-log-console --no-pager; test -f /run/initrd-log-console-checked")
+    server.succeed("journalctl -b -u sshd --no-pager | grep 'Server listening on'")
+    server.succeed("journalctl -b -u iwd --no-pager | grep -i 'Wireless daemon'")
+    server.succeed("journalctl -b -u systemd-networkd --no-pager | grep 'eth1'")
     server.succeed("cryptsetup status test")
+    ${pkgs.lib.optionalString graphical ''
+      server.copy_from_machine("/run/plymouth.debug", "plymouth.debug")
+    ''}
     client.fail("nc -z -w 3 192.168.1.2 2222")
   '';
 }

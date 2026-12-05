@@ -35,6 +35,26 @@ or remediation is not a task or completion blocker for this branch.
 
 #### Completed remote-unlock checks
 
+- [x] 2026-12-05: User observed tty2 logs with the Desktop ISO. The graphical
+  VM captures real F2/F1/Escape input and verifies local unlock afterwards.
+  Details-mode persistence and missing password-label redraw remain open in
+  the VT return issue; no failed Plymouth patch is shipped.
+- [x] 2026-12-05: Initramfs journald now forwards console logs to tty2 instead
+  of the password-prompt console. VM test verified a journal+console probe on
+  tty2 and programmatic VT switching before unlock. No production service,
+  login or shell added. Keyboard switching and Plymouth behavior remain to be
+  observed with the Desktop ISO, not claimed as tested.
+- [x] 2026-12-05: Added unfiltered systemd-networkd logs to the initramfs
+  journal/console output alongside iwd and sshd. Networkd uses its native
+  console log target (stderr) so journal+console forwarding also covers its
+  own messages. Configuration and two-node VM checks passed, including journal
+  retrieval after boot. Installed-system service settings remain unchanged.
+- [x] 2026-12-05: Existing initramfs iwd and sshd services now send their normal
+  logs to journal and console; sshd uses `-e` for stderr logging. The two-node
+  VM test passed, including journal checks after boot; its serial output also
+  showed both daemons' startup messages. No additional status service or live
+  Plymouth overlay is implemented. Graphical console visibility is not tested
+  by this VM; Plymouth can cover console output.
 - [x] 2026-12-05: User waived separate offline-installation validation, accepting
   that it works. This records acceptance, not an observed offline test result.
 - [x] 2026-12-05: User confirmed live network/SSH status on the Plymouth unlock
@@ -64,6 +84,12 @@ or remediation is not a task or completion blocker for this branch.
   forwarding, and confirmed port 2222 was unavailable after boot completed.
 
 ## Further preparation
+
+- [ ] Resolve Plymouth return behavior from the initramfs log VT. Graphical
+  QEMU testing captured preserved details mode and a missing password label
+  after direct graphical return; local unlocking still works. Prefer native
+  integration or a focused upstream fix, not a VT-watching helper service.
+  See [VT return investigation](docs/issues/2026-12-05_plymouth-vt-return.md).
 
 Contents:
 
