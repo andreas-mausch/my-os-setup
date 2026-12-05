@@ -42,6 +42,7 @@
     oath-toolkit
     oha
     openpgp-card-tools
+    openssl
     optipng
     paperkey
     par2cmdline
