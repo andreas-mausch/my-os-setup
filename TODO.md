@@ -83,13 +83,15 @@ or remediation is not a task or completion blocker for this branch.
   SSH, rejected an unauthorized key and arbitrary command, rejected remote port
   forwarding, and confirmed port 2222 was unavailable after boot completed.
 
-## Further preparation
+## Deferred, not fixed
 
-- [ ] Resolve Plymouth return behavior from the initramfs log VT. Graphical
-  QEMU testing captured preserved details mode and a missing password label
-  after direct graphical return; local unlocking still works. Prefer native
-  integration or a focused upstream fix, not a VT-watching helper service.
+- 2026-12-05: User stopped the Plymouth VT-return investigation because of its
+  time cost. Password-label redraw remains inconsistent; no fix is shipped.
+  Local unlocking and the updated graphical VM check pass. This is no longer
+  an active preparation task or completion blocker.
   See [VT return investigation](docs/issues/2026-12-05_plymouth-vt-return.md).
+
+## Further preparation
 
 ### Initramfs hostname publication via mDNS
 

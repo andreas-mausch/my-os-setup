@@ -163,7 +163,11 @@ pkgs.testers.runNixOSTest {
       if graphical then
         ''
           server.send_chars("test-passphrase")
+          time.sleep(1)
+          server.screenshot("07-password-entered")
           server.send_key("ret")
+          time.sleep(5)
+          server.screenshot("08-after-submit")
         ''
       else
         ''
