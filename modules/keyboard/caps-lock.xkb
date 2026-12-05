@@ -1,0 +1,8 @@
+replace key <CAPS> {
+    // This stock type consumes Lock, preventing automatic û -> Û conversion.
+    // Its AltGr and Lock levels repeat the same unshifted/shifted behavior.
+    type[Group1] = "FOUR_LEVEL_PLUS_LOCK",
+    symbols[Group1] = [ ucircumflex, Caps_Lock, ucircumflex, Caps_Lock, ucircumflex ],
+    actions[Group1] = [ NoAction(), LockMods(modifiers=Lock), NoAction(), LockMods(modifiers=Lock), NoAction() ]
+};
+modifier_map None { <CAPS> };
