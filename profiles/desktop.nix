@@ -25,6 +25,7 @@
     ../modules/wireshark/desktop.nix
     ../modules/file-associations
     ../modules/development
+    ../modules/docker
     ../modules/audacious
     ../modules/katalog
     ../modules/nas

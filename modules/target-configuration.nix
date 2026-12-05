@@ -39,7 +39,8 @@ in
       "render"
     ]
     ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd"
-    ++ lib.optional config.programs.wireshark.enable "wireshark";
+    ++ lib.optional config.programs.wireshark.enable "wireshark"
+    ++ lib.optional config.virtualisation.docker.enable "docker";
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   };
   home-manager.users.desktopuser = lib.mkIf (!installed) { };

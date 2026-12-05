@@ -172,7 +172,8 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
     description = {quoted["fullname"]};
     extraGroups = [ "wheel" "networkmanager" "video" "render" ]
       ++ lib.optional config.virtualisation.libvirtd.enable "libvirtd"
-      ++ lib.optional config.programs.wireshark.enable "wireshark";
+      ++ lib.optional config.programs.wireshark.enable "wireshark"
+      ++ lib.optional config.virtualisation.docker.enable "docker";
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   }};
 
