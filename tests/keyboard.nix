@@ -33,18 +33,18 @@ pkgs.runCommand "keyboard-tests"
     ];
   }
   ''
-    python3 ${./test_keyboard.py} ${pkgs.libxkbcommon}/lib/libxkbcommon.so.0 ${desktop.services.xserver.xkb.dir}
-    export HOME="$TMPDIR/home"
-    export XDG_CONFIG_HOME="$HOME/.config"
-    export LC_ALL=C.UTF-8
-    mkdir -p "$XDG_CONFIG_HOME"
-    printf '[services][other.desktop]\n_launch=Meta+W\n' > "$XDG_CONFIG_HOME/kglobalshortcutsrc"
-    bash ${shortcut}
-    cp "$XDG_CONFIG_HOME/kglobalshortcutsrc" before
-    bash ${shortcut}
-    cmp before "$XDG_CONFIG_HOME/kglobalshortcutsrc"
-    test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group other.desktop --key _launch)" = Meta+W
-    expected=$'Û\tCtrl+Alt+T'
-    test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group org.kde.konsole.desktop --key _launch)" = "$expected"
-    touch "$out"
+      python3 ${./test_keyboard.py} ${pkgs.libxkbcommon}/lib/libxkbcommon.so.0 ${desktop.services.xserver.xkb.dir}
+      export HOME="$TMPDIR/home"
+      export XDG_CONFIG_HOME="$HOME/.config"
+      export LC_ALL=C.UTF-8
+      mkdir -p "$XDG_CONFIG_HOME"
+      printf '[services][other.desktop]\n_launch=Meta+W\n' > "$XDG_CONFIG_HOME/kglobalshortcutsrc"
+      bash ${shortcut}
+      cp "$XDG_CONFIG_HOME/kglobalshortcutsrc" before
+      bash ${shortcut}
+      cmp before "$XDG_CONFIG_HOME/kglobalshortcutsrc"
+      test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group other.desktop --key _launch)" = Meta+W
+    expected='Û'
+      test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group org.kde.konsole.desktop --key _launch)" = "$expected"
+      touch "$out"
   ''

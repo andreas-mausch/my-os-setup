@@ -13,7 +13,7 @@ it. Plain Caps Lock still sends `û` while Lock is active. No Xmodmap, daemon
 or application patch is needed.
 
 Home Manager registers Caps Lock's `û` as a native Plasma Konsole launch
-shortcut, with `Ctrl+Alt+T` retained as an alternative. Qt writes this key as
+shortcut; `Ctrl+Alt+T` is not assigned. Qt writes this key as
 uppercase `Û`; that does not mean Shift must be pressed. KDE's native key
 writer updates only `[services][org.kde.konsole.desktop]` in
 `kglobalshortcutsrc`, leaving other shortcuts and the file mutable. Activation

@@ -5,6 +5,6 @@
     ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
       --file kglobalshortcutsrc \
       --group services --group org.kde.konsole.desktop \
-      --key _launch ${lib.escapeShellArg "Û\tCtrl+Alt+T"}
+      --key _launch ${lib.escapeShellArg "Û"}
   '';
 }
