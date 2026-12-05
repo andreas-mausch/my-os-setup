@@ -13,7 +13,7 @@
     dive
     dmidecode
     dnsutils
-    dog
+    doggo
     dos2unix
     dry
     duf
