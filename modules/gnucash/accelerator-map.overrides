@@ -1,0 +1,6 @@
+(gtk_accel_path "<Actions>/GncPluginPageAccountTreeActions/ActionsReconcileAction" "<Primary><Alt>r")
+(gtk_accel_path "<Actions>/GncPluginPageRegisterActions/JumpTransactionAction" "<Alt>j")
+(gtk_accel_path "<Actions>/GncPluginPageRegisterActions/ViewStyleDoubleLineAction" "<Alt>l")
+(gtk_accel_path "<Actions>/GncPluginPageRegisterActions/ViewStyleRadioAction/0" "<Alt>1")
+(gtk_accel_path "<Actions>/GncPluginPageRegisterActions/ViewStyleRadioAction/1" "<Alt>2")
+(gtk_accel_path "<Actions>/GncPluginPageRegisterActions/ViewStyleRadioAction/2" "<Alt>3")

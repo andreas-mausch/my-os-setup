@@ -16,6 +16,7 @@
     ../modules/tools/desktop.nix
     ../modules/vscodium
     ../modules/gpx
+    ../modules/gnucash
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
