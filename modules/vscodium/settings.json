@@ -1,0 +1,30 @@
+{
+    "breadcrumbs.enabled": false,
+    "editor.dragAndDrop": false,
+    "editor.fontFamily": "'Source Code Pro', 'DejaVu Sans Mono', Menlo, Monaco, 'Courier New', monospace",
+    "editor.fontSize": 12,
+    "editor.hover.enabled": false,
+    "editor.minimap.enabled": false,
+    "eslint.format.enable": true,
+    "explorer.confirmDragAndDrop": false,
+    "explorer.confirmDelete": false,
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 300,
+    "files.insertFinalNewline": true,
+    "gitlens.telemetry.enabled": false,
+    "telemetry.telemetryLevel": "off",
+    "search.exclude": {
+        "package-lock.json": true
+    },
+    "window.zoomLevel": 0,
+    "workbench.activityBar.location": "hidden",
+    "workbench.colorTheme": "Quiet Light",
+    "workbench.editor.enablePreview": false,
+    "workbench.startupEditor": "none",
+    "[typescript]": {
+        "editor.defaultFormatter": "dbaeumer.vscode-eslint"
+    },
+    "[vue]": {
+        "editor.defaultFormatter": "Vue.volar"
+    }
+}
