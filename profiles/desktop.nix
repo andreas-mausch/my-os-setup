@@ -27,7 +27,6 @@
     ../modules/audacious
     ../modules/katalog
     ../modules/nas
-    ../modules/koofr
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

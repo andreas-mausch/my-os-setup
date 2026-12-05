@@ -185,7 +185,6 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
 {home_manager}{guest_integration}{ssh_access}  # Compatibility baseline, not the current release version.
   system.stateVersion = "26.05";
   my-os-setup.nas.mountUser = {quoted["username"]};
-  my-os-setup.koofr.mountUser = {quoted["username"]};
 }}
 '''
 
