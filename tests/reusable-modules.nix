@@ -82,28 +82,6 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert
-      builtins.any (pkg: pkgs.lib.getName pkg == "albert") config.environment.systemPackages
-      == builtins.elem name [
-        "desktop"
-        "gaming"
-        "ai"
-        "full"
-      ];
-    assert
-      !builtins.elem name [
-        "desktop"
-        "gaming"
-        "ai"
-        "full"
-      ]
-      || (
-        config.home-manager.users.consumer.xdg.configFile."albert/config".source
-        == ../modules/albert/albert.conf
-        &&
-          config.home-manager.users.consumer.xdg.configFile."autostart/albert.desktop".source
-          == "${target.pkgs.albert}/share/applications/albert.desktop"
-      );
-    assert
       builtins.elem (import ../modules/mpv/package.nix {
         inherit pkgs;
       }) config.environment.systemPackages == builtins.elem name [

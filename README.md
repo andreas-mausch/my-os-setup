@@ -57,22 +57,6 @@ Legacy PGP (XEP-0027) is omitted because of its known security weaknesses;
 contacts must support the selected modern encryption protocol. Accounts,
 keys and chat history are not provisioned by this repository.
 
-Desktop-derived profiles include Albert with Home Manager-managed configuration
-and desktop autostart. Applications, the Qalculate calculator and hash generation
-are enabled; telemetry and the tray icon are disabled. Konsole replaces the old
-XFCE terminal command. The retired QML frontend and unavailable `DarkOrange`
-theme are not carried over; the Widgets frontend uses system colors. The old
-`.albertignore` is omitted: the file-indexing plugin is not enabled and the current
-plugin no longer reads that file. Configuration lives in `modules/albert/albert.conf`
-and is read-only after activation, like the other managed tool configurations.
-On KDE/Wayland, assign **Meta+Space** to `albert toggle` in System Settings →
-Keyboard → Shortcuts, replacing any conflicting KRunner binding. Albert's own
-hotkey setting only works on X11; KDE shortcuts are not overwritten by this module.
-The Nixpkgs desktop entry starts Albert through XWayland (`--platform xcb`).
-Albert is non-free; only this package is additionally allowed, not arbitrary
-proprietary software. Package build and profile integration were checked;
-interactive launching and the KDE shortcut remain to be tested.
-
 Desktop-derived profiles also include mpv with Home Manager-managed config:
 VA-API decoding, subtitles disabled by default and German/English subtitle
 language preferences. The old Manjaro thumbnail scripts are omitted; mpv's
@@ -86,8 +70,7 @@ This unmerged draft still needs interactive testing.
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
 
-Unfree application permissions are limited to Albert in Desktop-derived profiles
-and Steam in Gaming/Full. All profiles enable redistributable firmware;
+Unfree application permissions are limited to Steam in Gaming/Full. All profiles enable redistributable firmware;
 model weights have separate licenses. This is not a complete license audit or a claim that every image is entirely free.
 
 ## Requirements and limits

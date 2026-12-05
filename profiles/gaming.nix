@@ -9,6 +9,5 @@
     builtins.elem (lib.getName pkg) [
       "steam"
       "steam-unwrapped"
-      "albert"
     ];
 }
