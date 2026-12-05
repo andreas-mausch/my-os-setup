@@ -13,6 +13,7 @@
     ../modules/zoxide
     ../modules/tools
     ../modules/yt-dlp
+    ../modules/encryption
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh
