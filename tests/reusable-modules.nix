@@ -82,6 +82,29 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert
+      builtins.elem pkgs.qalculate-gtk config.environment.systemPackages == builtins.elem name [
+        "desktop"
+        "gaming"
+        "ai"
+        "full"
+      ];
+    assert
+      !builtins.elem name [
+        "desktop"
+        "gaming"
+        "ai"
+        "full"
+      ]
+      || (
+        builtins.elem pkgs.libqalculate config.environment.systemPackages
+        &&
+          config.home-manager.users.consumer.xdg.configFile."qalculate/qalc.cfg".source
+          == ../modules/calculator/qalc.cfg
+        &&
+          config.home-manager.users.consumer.xdg.configFile."qalculate/qalculate-gtk.cfg".source
+          == ../modules/calculator/qalculate-gtk.cfg
+      );
+    assert
       builtins.elem (import ../modules/mpv/package.nix {
         inherit pkgs;
       }) config.environment.systemPackages == builtins.elem name [

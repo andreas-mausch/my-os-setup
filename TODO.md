@@ -172,6 +172,12 @@ Reusable libvirt images remain additional work after these priorities.
 
 ### 6. Favorite programs
 
+- [x] 2026-12-05: Migrated Qalculate GTK and qalc with their Manjaro
+  configurations through Home Manager in Desktop-derived profiles. Omitted old
+  version and machine-specific window geometry; retained calculation settings.
+  Package availability, CLI arithmetic/unit conversion, source comparison and
+  reusable-module checks passed. Interactive GTK behavior remains untested.
+
 - [ ] Assemble a workstation for its tasks without maintaining a separate ISO for every combination. Derive further composable modules from the previous Manjaro setup:
   - Development: Git with lazygit/tig/delta, editors, language servers, Meld, Zeal and HTTP/data tools; prefer `nix develop` for project-specific compilers and SDKs.
   - Virtualization: QEMU, libvirt and virt-manager with their required services and permissions.

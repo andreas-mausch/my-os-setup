@@ -57,6 +57,15 @@ Legacy PGP (XEP-0027) is omitted because of its known security weaknesses;
 contacts must support the selected modern encryption protocol. Accounts,
 keys and chat history are not provisioned by this repository.
 
+Desktop-derived profiles include Qalculate's GTK calculator and the `qalc`
+command-line calculator. Home Manager manages both configurations from
+`modules/calculator/`, preserving the Manjaro calculation preferences but
+omitting the old version and machine-specific window geometry. Managed files
+are read-only: persistent setting changes belong in the repository followed by
+a rebuild, not in the calculator's settings dialog. User definitions and other
+unmanaged calculator data remain writable. Package availability, CLI arithmetic,
+unit conversion and profile integration were checked; the GTK UI is untested.
+
 Desktop-derived profiles also include mpv with Home Manager-managed config:
 VA-API decoding, subtitles disabled by default and German/English subtitle
 language preferences. The old Manjaro thumbnail scripts are omitted; mpv's
