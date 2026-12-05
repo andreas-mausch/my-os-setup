@@ -57,6 +57,11 @@ Legacy PGP (XEP-0027) is omitted because of its known security weaknesses;
 contacts must support the selected modern encryption protocol. Accounts,
 keys and chat history are not provisioned by this repository.
 
+Desktop-derived profiles also include mpv with Home Manager-managed config:
+VA-API decoding, subtitles disabled by default and German/English subtitle
+language preferences. The old Manjaro thumbnail scripts are omitted; mpv's
+built-in on-screen controller remains enabled.
+
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
 

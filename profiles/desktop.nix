@@ -11,6 +11,7 @@
     ../modules/cool-retro-term
     ../modules/firefox
     ../modules/gajim
+    ../modules/mpv
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
