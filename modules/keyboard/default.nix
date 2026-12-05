@@ -13,6 +13,9 @@ let
   };
 in
 {
+  imports = [ ../home-manager ];
+  environment.systemPackages = [ pkgs.kdePackages.konsole ];
+  home-manager.sharedModules = [ ./home.nix ];
   services.xserver.xkb = {
     # Override Base's German default; explicit local settings still win.
     layout = lib.mkOverride 900 "eu-caps,de-caps";

@@ -10,8 +10,16 @@ the stock `eu(basic)` and `de(basic)` layouts. Only Caps Lock is replaced:
 alone it sends `û` (`ucircumflex`), as in Manjaro, without toggling Lock;
 with Shift it toggles normal Caps Lock. Press Shift+Caps Lock again to disable
 it. Plain Caps Lock still sends `û` while Lock is active. No Xmodmap, daemon
-or application patch is needed. Existing shortcuts bound to `û` still need
-their separate migration.
+or application patch is needed.
+
+Home Manager registers Caps Lock's `û` as a native Plasma Konsole launch
+shortcut, with `Ctrl+Alt+T` retained as an alternative. Qt writes this key as
+uppercase `Û`; that does not mean Shift must be pressed. KDE's native key
+writer updates only `[services][org.kde.konsole.desktop]` in
+`kglobalshortcutsrc`, leaving other shortcuts and the file mutable. Activation
+reapplies this binding. Start a new Plasma session after activation; no daemon
+restart or runtime D-Bus modification is performed. Shift+Caps Lock still
+toggles Lock rather than launching a terminal.
 
 The Caps key uses the stock `FOUR_LEVEL_PLUS_LOCK` type with repeated symbols:
 this consumes the Lock modifier without uppercasing `û`. AltGr repeats the

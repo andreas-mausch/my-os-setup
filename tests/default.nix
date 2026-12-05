@@ -31,7 +31,7 @@
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };
   development-tests = import ./development.nix { inherit pkgs; };
-  keyboard-tests = import ./keyboard.nix { inherit pkgs builds; };
+  keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };
   file-associations-tests = import ./file-associations.nix { inherit pkgs home-manager; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
