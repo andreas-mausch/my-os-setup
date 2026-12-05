@@ -39,6 +39,13 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert config.programs.fish.enable == (name != "generative-ai");
+    assert
+      name == "generative-ai"
+      || (
+        builtins.elem pkgs.helix config.environment.systemPackages
+        && config.environment.variables.EDITOR == "hx"
+        && config.environment.etc."xdg/user-tmpfiles.d/helix.conf".text != ""
+      );
     assert config.programs.zoxide.enable == (name != "generative-ai");
     assert
       name == "generative-ai"

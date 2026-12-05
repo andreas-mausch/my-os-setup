@@ -5,6 +5,7 @@
     ../modules/btop
     ../modules/fish
     ../modules/git
+    ../modules/helix
     ../modules/iproute2
     ../modules/less
     ../modules/pass
