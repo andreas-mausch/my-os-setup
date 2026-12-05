@@ -40,6 +40,21 @@ let
     assert config.programs.git.enable == (name != "generative-ai");
     assert config.programs.fish.enable == (name != "generative-ai");
     assert
+      (config.programs.fish.shellAliases ? crt) == builtins.elem name [
+        "desktop"
+        "gaming"
+        "ai"
+        "full"
+      ];
+    assert
+      !(config.programs.fish.shellAliases ? crt)
+      || (
+        builtins.elem pkgs.cool-retro-term config.environment.systemPackages
+        &&
+          config.programs.fish.shellAliases.crt
+          == ''cool-retro-term --profile "Green Scanlines Blinking Cursor" --fullscreen''
+      );
+    assert
       name == "generative-ai"
       || (
         builtins.elem pkgs.iproute2 config.environment.systemPackages

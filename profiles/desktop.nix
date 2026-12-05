@@ -8,6 +8,7 @@
   imports = [
     ./base.nix
     ../modules/fish/desktop.nix
+    ../modules/cool-retro-term
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
