@@ -21,6 +21,7 @@ in
     ../modules/ssh
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
+  home-manager.users.nixos = { };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
   # The generic rescue ISO includes ZFS, which need not support this kernel.

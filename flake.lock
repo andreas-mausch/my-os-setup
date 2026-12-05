@@ -58,6 +58,27 @@
         "type": "github"
       }
     },
+    "home-manager": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796442867,
+        "narHash": "sha256-vc76y0ChESUL4pTXJ+PNvgVJLDvauOrU27hgawpK3bQ=",
+        "owner": "nix-community",
+        "repo": "home-manager",
+        "rev": "945015d13ccc171a2d58cc5dff9c0ed4331549e1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "ref": "release-26.11",
+        "repo": "home-manager",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792773339,
@@ -122,6 +143,7 @@
       "inputs": {
         "firefox-addons": "firefox-addons",
         "gufo": "gufo",
+        "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_2",
         "repository": "repository",
         "ssh-keys": "ssh-keys"

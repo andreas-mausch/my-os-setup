@@ -2,10 +2,20 @@
   lib,
   pkgs,
   firefoxAddons,
+  homeManager,
   ...
 }:
 {
-  imports = [ ../pass ];
+  imports = [
+    ../pass
+    homeManager.nixosModules.home-manager
+  ];
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "home-manager-backup";
+    sharedModules = [ ./home.nix ];
+  };
   programs.firefox.enable = true;
   programs.firefox.nativeMessagingHosts.packages = [ pkgs.passff-host ];
   # Store references in the policy keep the build-time downloads in the ISO

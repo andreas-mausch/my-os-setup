@@ -35,6 +35,14 @@ profiles. Firefox's own updates are disabled for these two extensions; restart
 Firefox after switching system generations to apply the local policy changes.
 New versions become available when the catalog includes them, not necessarily
 immediately when Mozilla publishes them.
+
+Home Manager manages Firefox's `default` profile and `userChrome.css` for the
+live user and the user created by Calamares (Desktop-derived installations).
+System-wide preferences and add-on policies remain in the NixOS module.
+Conflicting unmanaged configuration files are saved with a
+`.home-manager-backup` suffix; existing profiles are not automatically imported
+into the declarative profile list. Profile data is not removed, but existing
+users should migrate their profile registration before switching to this setup.
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
 

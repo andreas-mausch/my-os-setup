@@ -1,4 +1,9 @@
-{ lib, ... }:
+{
+  config,
+  lib,
+  homeManager,
+  ...
+}:
 let
   localConfiguration = ../configuration.nix;
   hardwareFile = ../hardware-configuration.nix;
@@ -6,9 +11,11 @@ let
 in
 {
   # Repository target composition only; never imported by reusable modules.
-  imports =
-    lib.optional installed localConfiguration
-    ++ lib.optional (!installed && builtins.pathExists hardwareFile) hardwareFile;
+  imports = [
+    homeManager.nixosModules.home-manager
+  ]
+  ++ lib.optional installed localConfiguration
+  ++ lib.optional (!installed && builtins.pathExists hardwareFile) hardwareFile;
 
   # Reference layout for evaluation and offline package preparation. Calamares
   # generates the installed PC's configuration before evaluating its target.
@@ -33,4 +40,5 @@ in
     ];
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   };
+  home-manager.users.desktopuser = lib.mkIf (!installed && config.programs.firefox.enable) { };
 }

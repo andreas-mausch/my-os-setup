@@ -3,6 +3,7 @@
   nixpkgs,
   gufoPackage,
   firefoxAddons,
+  home-manager,
   profiles,
 }:
 let
@@ -14,8 +15,12 @@ let
     let
       target = nixpkgs.lib.nixosSystem {
         system = pkgs.stdenv.hostPlatform.system;
-        specialArgs = { inherit gufoPackage firefoxAddons; };
+        specialArgs = {
+          inherit gufoPackage firefoxAddons;
+          homeManager = home-manager;
+        };
         modules = [
+          home-manager.nixosModules.home-manager
           modulePaths.${name}
           {
             fileSystems."/" = {
@@ -27,6 +32,7 @@ let
               fsType = "vfat";
             };
             users.users.consumer.isNormalUser = true;
+            home-manager.users.consumer = { };
           }
         ];
       };
@@ -47,6 +53,10 @@ let
       ]
       || (
         config.programs.firefox.preferencesStatus == "user"
+        &&
+          config.home-manager.users.consumer.programs.firefox.profiles.default.userChrome
+          == ../modules/firefox/userChrome.css
+        && config.home-manager.users.consumer.programs.firefox.profiles.default.settings."toolkit.legacyUserProfileCustomizations.stylesheets"
         && builtins.elem pkgs.passff-host config.programs.firefox.nativeMessagingHosts.packages
         &&
           config.programs.firefox.policies.ExtensionSettings."uBlock0@raymondhill.net" == {

@@ -144,6 +144,10 @@ def nix_string(value):
 def local_configuration(installation, spice=False, ssh=False, remote_unlock=False, unlock_wifi=False):
     quoted = {key: nix_string(value) for key, value in installation.items()}
     timezone = quoted["timezone"] if installation.get("variant", "desktop") == "base" else "null"
+    home_manager = (
+        f'  home-manager.users.{quoted["username"]} = {{ }};\n\n'
+        if installation.get("variant", "desktop") != "base" else ""
+    )
     guest_integration = "  services.spice-vdagentd.enable = true;\n\n" if spice else ""
     ssh_access = (
         "  services.openssh.enable = true;\n"
@@ -179,7 +183,7 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   }};
 
-{guest_integration}{ssh_access}  # Compatibility baseline, not the current release version.
+{home_manager}{guest_integration}{ssh_access}  # Compatibility baseline, not the current release version.
   system.stateVersion = "26.05";
 }}
 '''

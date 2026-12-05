@@ -93,10 +93,18 @@ or remediation is not a task or completion blocker for this branch.
 
 ## Further preparation
 
+### Existing user configuration and Home Manager
+
+- [ ] Review whether existing user configuration (for example Helix and
+  shell/tool settings) can be managed more simply with Home Manager.
+  Migrate configurations where it reduces custom infrastructure or complexity,
+  preserving intended behavior and user overrides. Do not migrate everything
+  solely because Home Manager is available.
+
 ### Firefox privacy configuration
 
-- [ ] Migrate `manjaro:browser/userChrome.css` without a custom profile
-  provisioning service. Deferred while preferences use native NixOS options.
+- [x] 2026-12-05: Manage `manjaro:browser/userChrome.css` through Home Manager's
+  native Firefox profile support, without a custom provisioning service.
 
 - [ ] Review and migrate `manjaro:browser/user-privacy-handbuch.de.js`
   (Privacy-Handbuch version dated 2024-07-15), checking current Firefox

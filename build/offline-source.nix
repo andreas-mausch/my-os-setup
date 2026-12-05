@@ -150,6 +150,7 @@ let
           specialArgs.firefoxAddons = (import inputs.firefox-addons {
             pkgs = nixpkgs.legacyPackages.${system};
           }).firefox-addons;
+          specialArgs.homeManager = inputs.home-manager;
           ${lib.optionalString withAI ''
             specialArgs.gufoPackage = import (my-os-setup + "/modules/generative-ai/gufo.nix") {
               pkgs = nixpkgs.legacyPackages.${system};
@@ -161,7 +162,8 @@ let
               );
             };
           ''}
-          modules = [ (my-os-setup + "/profiles/${builtins.baseNameOf targetProfile}")
+          modules = [ inputs.home-manager.nixosModules.home-manager
+            (my-os-setup + "/profiles/${builtins.baseNameOf targetProfile}")
             ./configuration.nix
             { system.extraDependencies = sources; } ];
         };

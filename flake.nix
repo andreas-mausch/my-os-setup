@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
+    home-manager = {
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions";
       flake = false;
@@ -24,6 +28,7 @@
       nixpkgs,
       gufo,
       firefox-addons,
+      home-manager,
       ssh-keys,
       repository,
     }:
@@ -66,6 +71,7 @@
           inherit system;
           specialArgs = {
             inherit firefoxAddons;
+            homeManager = home-manager;
           }
           // nixpkgs.lib.optionalAttrs profileSpec.ai { inherit gufoPackage; };
           modules = [
@@ -83,6 +89,7 @@
             nixpkgs
             gufo
             firefox-addons
+            home-manager
             system
             name
             profileSpec
@@ -141,6 +148,7 @@
           nixpkgs
           gufoPackage
           firefoxAddons
+          home-manager
           builds
           profiles
           ;

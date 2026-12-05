@@ -3,6 +3,7 @@
   nixpkgs,
   gufoPackage,
   firefoxAddons,
+  home-manager,
   builds,
   profiles,
 }:
@@ -11,6 +12,7 @@
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
   git-tests = import ./git.nix { inherit pkgs; };
   firefox-addons-tests = import ./firefox-addons.nix { inherit pkgs firefoxAddons; };
+  firefox-home-manager-tests = import ./firefox-home-manager.nix { inherit pkgs home-manager; };
   pass-tests = import ./pass.nix { inherit pkgs; };
   generate-password-tests = import ./generate-password.nix { inherit pkgs; };
   zoxide-tests = import ./zoxide.nix { inherit pkgs; };
@@ -77,6 +79,7 @@
       nixpkgs
       gufoPackage
       firefoxAddons
+      home-manager
       profiles
       ;
   };

@@ -4,6 +4,7 @@
   nixpkgs,
   gufo,
   firefox-addons,
+  home-manager,
   system,
   name,
   profileSpec,
@@ -26,7 +27,7 @@ let
       ;
     sshKeysFile = ssh-keys + "/authorized_keys";
     rootInputs = {
-      inherit nixpkgs firefox-addons;
+      inherit nixpkgs firefox-addons home-manager;
     }
     // lib.optionalAttrs profileSpec.ai { inherit gufo; };
     targetProfile = profileSpec.profile;
@@ -60,6 +61,7 @@ let
     specialArgs = {
       inherit calamaresExtensions offlineSystem offlineTools;
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
+      homeManager = home-manager;
       sshKeysFile = ssh-keys + "/authorized_keys";
       modelFiles = if profileSpec.ai then modelFiles else null;
       variantName = name;
