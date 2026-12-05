@@ -11,6 +11,7 @@ pkgs.runCommand "fish-tests"
     export HOME="$TMPDIR/home"
     mkdir -p "$HOME"
     fish --no-config --no-execute ${../modules/fish/prompt.fish}
-    python3 ${./test_fish.py} ${../modules/fish/prompt.fish}
+    fish --no-config --no-execute ${../modules/fish/colors.fish}
+    python3 ${./test_fish.py} ${../modules/fish/prompt.fish} ${../modules/fish/colors.fish}
     touch "$out"
   ''

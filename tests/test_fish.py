@@ -7,6 +7,48 @@ import tempfile
 
 
 prompt = str(Path(sys.argv[1]).resolve())
+colors = str(Path(sys.argv[2]).resolve())
+
+# Check the actual Fish values, including list-valued color modifiers.
+preferences = subprocess.check_output(
+    ["fish", "--no-config", "-c",
+     'source "$argv[1]"; for name in (set --names --global); '
+     "if string match -qr '^fish_(color_|pager_color_|greeting$)' -- $name; "
+     'printf "%s=%s\\n" $name (string join " " -- $$name); end; end', colors],
+    text=True,
+)
+values = dict(line.split("=", 1) for line in preferences.splitlines())
+expected = {
+    "fish_greeting": "",
+    "fish_color_autosuggestion": "9e9e9e",
+    "fish_color_cancel": "normal",
+    "fish_color_command": "normal",
+    "fish_color_comment": "8a8a8a",
+    "fish_color_cwd": "008000",
+    "fish_color_cwd_root": "800000",
+    "fish_color_end": "ff00ff",
+    "fish_color_error": "ff8787",
+    "fish_color_escape": "ffff00",
+    "fish_color_history_current": "normal",
+    "fish_color_host": "normal",
+    "fish_color_match": "normal",
+    "fish_color_normal": "normal",
+    "fish_color_operator": "ffff00",
+    "fish_color_param": "ffaf00",
+    "fish_color_quote": "afff87",
+    "fish_color_redirection": "87d7ff",
+    "fish_color_search_match": "normal",
+    "fish_color_selection": "c0c0c0",
+    "fish_color_status": "red",
+    "fish_color_user": "00ff00",
+    "fish_color_valid_path": "normal",
+    "fish_pager_color_completion": "normal",
+    "fish_pager_color_description": "B3A06D yellow",
+    "fish_pager_color_prefix": "white --bold --underline",
+    "fish_pager_color_progress": "brwhite --background=cyan",
+}
+for name, value in expected.items():
+    assert values.get(name) == value, (name, values.get(name), value)
 
 
 def git(directory, *args):
@@ -15,7 +57,7 @@ def git(directory, *args):
 
 def render(directory, status="true", suffix="fish_prompt"):
     result = subprocess.check_output(
-        ["fish", "--no-config", "-c", f'source "$argv[1]"; {status}; {suffix}', prompt],
+        ["fish", "--no-config", "-c", f'source "$argv[2]"; source "$argv[1]"; {status}; {suffix}', prompt, colors],
         cwd=directory,
         env={**os.environ, "TERM": "xterm-256color"},
         text=True,
