@@ -10,6 +10,7 @@
     ../modules/fish/desktop.nix
     ../modules/cool-retro-term
     ../modules/firefox
+    ../modules/gajim
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

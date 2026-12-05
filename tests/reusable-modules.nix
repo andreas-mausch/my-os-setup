@@ -82,6 +82,13 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert
+      builtins.elem pkgs.gajim config.environment.systemPackages == builtins.elem name [
+        "desktop"
+        "gaming"
+        "ai"
+        "full"
+      ];
+    assert
       name == "generative-ai"
       || (
         builtins.elem pkgs.tig config.environment.systemPackages

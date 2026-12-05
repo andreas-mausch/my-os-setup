@@ -49,6 +49,14 @@ and derived profiles.
 Managed configuration files are read-only Nix-store links; change their source
 in this repository or override the Home Manager configuration in Nix. Existing
 unmanaged files are backed up rather than silently discarded.
+
+Desktop-derived profiles include Gajim with integrated OMEMO and modern
+OpenPGP (XEP-0373/0374). No external encryption plugins are installed:
+[modern OpenPGP is built in since Gajim 2.4.7](https://gajim.org/posts/2026-06-18-gajim-2.4.7-released).
+Legacy PGP (XEP-0027) is omitted because of its known security weaknesses;
+contacts must support the selected modern encryption protocol. Accounts,
+keys and chat history are not provisioned by this repository.
+
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
 
