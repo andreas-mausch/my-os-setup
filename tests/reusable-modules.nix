@@ -40,6 +40,15 @@ let
     assert config.programs.git.enable == (name != "generative-ai");
     assert config.programs.fish.enable == (name != "generative-ai");
     assert
+      name == "generative-ai"
+      || (
+        builtins.elem pkgs.pass config.environment.systemPackages
+        && config.programs.gnupg.agent.enable
+        && !config.programs.gnupg.agent.enableSSHSupport
+        && !(config.environment.variables ? RCLONE_PASSWORD_COMMAND)
+        && !(config.environment.variables ? PASSWORD_STORE_SIGNING_KEY)
+      );
+    assert
       (config.programs.fish.shellAliases ? crt) == builtins.elem name [
         "desktop"
         "gaming"
