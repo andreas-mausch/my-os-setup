@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../modules/ebooks
     ../modules/eza
     ../modules/btop
     ../modules/fish
