@@ -39,6 +39,17 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert config.programs.fish.enable == (name != "generative-ai");
+    assert config.programs.zoxide.enable == (name != "generative-ai");
+    assert
+      name == "generative-ai"
+      || (
+        config.programs.zoxide.enableFishIntegration
+        && !config.programs.zoxide.enableBashIntegration
+        && !config.programs.zoxide.enableZshIntegration
+        && builtins.elem pkgs.zoxide config.environment.systemPackages
+        && builtins.elem pkgs.fzf config.environment.systemPackages
+        && !config.programs.autojump.enable
+      );
     assert
       name == "generative-ai"
       || (

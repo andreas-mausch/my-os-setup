@@ -9,6 +9,7 @@
     ../modules/less
     ../modules/pass
     ../modules/rclone
+    ../modules/zoxide
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh
