@@ -26,16 +26,22 @@ let
     ];
   };
   offlineSystem = offlineSeed.config.system.build.toplevel;
-  offlineAssembly = with offlineSeed.config.system.build; [
-    toplevel
-    initialRamdisk
-    initialRamdiskSecretAppender
-    etc
-    bootStage2
-    modulesClosure
-    # Include buildEnv's declared assembly dependencies as well.
-    (offlineSeed.config.system.path)
-  ];
+  homeFileAssembly = lib.concatMap (
+    home:
+    builtins.filter lib.isDerivation (map (file: file.source) (builtins.attrValues home.home.file))
+  ) (builtins.attrValues offlineSeed.config.home-manager.users);
+  offlineAssembly =
+    (with offlineSeed.config.system.build; [
+      toplevel
+      initialRamdisk
+      initialRamdiskSecretAppender
+      etc
+      bootStage2
+      modulesClosure
+      # Include buildEnv's declared assembly dependencies as well.
+      (offlineSeed.config.system.path)
+    ])
+    ++ homeFileAssembly;
   assemblyTools = lib.unique (
     lib.concatMap (
       drv:
@@ -48,10 +54,21 @@ let
       )
     ) offlineAssembly
   );
+  # The package list changes with host-specific system tools. Fish's buildEnv
+  # must then be reassembled, including empty per-package completion outputs
+  # that are not referenced by the combined directory. The generator strips
+  # build-helper references, so retain its script's string-context dependencies
+  # (the extracted generator and build-host Python) separately as well.
+  fishCompletions = offlineSeed.config.environment.etc."fish/generated_completions".source;
+  fishCompletionParts = fishCompletions.paths;
+  fishCompletionSupport = pkgs.writeText "offline-fish-completion-build-support" (builtins.head fishCompletionParts)
+  .drvAttrs.buildCommand;
   # Dynamic settings assemble config files, units and an initrd. Reuse the
   # prebuilt kernel, desktop and ROCm instead of recompiling them.
   offlineTools =
     assemblyTools
+    ++ fishCompletionParts
+    ++ [ fishCompletionSupport ]
     ++ (with pkgs; [
       stdenvNoCC
       bash
