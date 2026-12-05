@@ -15,6 +15,11 @@ users.users.YOUR_USER.extraGroups = [ "libvirtd" ];
 Membership permits system VM management and is privileged. Re-login after
 adding it. Start `virt-manager` and use the `QEMU/KVM` system connection
 (`qemu:///system`). Hardware acceleration requires CPU virtualization support.
+Home Manager sets `uri_default = "qemu:///system"` in
+`~/.config/libvirt/libvirt.conf`, so `virsh` needs no explicit `-c` option.
+Existing conflicting files receive Home Manager backups. An explicit
+connection argument or `LIBVIRT_DEFAULT_URI` can override this default;
+virt-manager's saved connections are managed separately.
 Full foreign-architecture emulator sets are not added separately.
 
 Host name resolution uses both native libvirt NSS modules: `libvirt` for

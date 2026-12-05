@@ -1,17 +1,23 @@
-{ pkgs }:
+{ pkgs, home-manager }:
 pkgs.testers.runNixOSTest {
   name = "qemu-libvirt";
+  node.specialArgs.homeManager = home-manager;
   nodes.machine = {
     imports = [ ../modules/qemu ];
     users.users.test = {
       isNormalUser = true;
       extraGroups = [ "libvirtd" ];
     };
+    home-manager.users.test = { };
     virtualisation.memorySize = 2048;
   };
   testScript = ''
     start_all()
     machine.wait_for_unit("libvirtd.service")
+    machine.wait_for_unit("home-manager-test.service")
+    assert machine.succeed("runuser -u test -- virsh uri").strip() == "qemu:///system"
+    machine.succeed("runuser -u test -- virsh list --all")
+    machine.succeed("runuser -u test -- test ! -w /home/test/.config/libvirt/libvirt.conf")
     hosts = machine.succeed("grep '^hosts:' /etc/nsswitch.conf").split()
     assert "libvirt" in hosts and "libvirt_guest" in hosts, hosts
     assert hosts.index("libvirt") < hosts.index("dns"), hosts
