@@ -1,6 +1,7 @@
 { lib, pkgs, ... }:
 {
   imports = [
+    ../modules/fish
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh

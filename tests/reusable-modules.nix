@@ -38,6 +38,8 @@ let
     assert !(config.users.users ? desktopuser);
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
+    assert config.programs.fish.enable == (name != "generative-ai");
+    assert name == "generative-ai" || config.users.users.consumer.shell == pkgs.fish;
     assert
       config.services.desktopManager.plasma6.enable == builtins.elem name [
         "desktop"

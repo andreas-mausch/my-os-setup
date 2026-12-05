@@ -312,7 +312,7 @@ let
     };
     allowWeakPasswords = false;
     user = {
-      shell = "/run/current-system/sw/bin/bash";
+      shell = "/run/current-system/sw/bin/fish";
       forbidden_names = [
         "root"
         "gufo"
