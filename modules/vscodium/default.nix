@@ -1,11 +1,13 @@
 { pkgs, vscodeExtensions, ... }:
 {
-  imports = [ ../home-manager ];
+  imports = [
+    ../home-manager
+    ../development
+  ];
   environment.systemPackages = [
     pkgs.vscodium
     pkgs.hurl
-    # PlantUML's local renderer needs Java and Graphviz.
-    pkgs.jre
+    # PlantUML uses the development module's JDK; avoid a competing JRE.
     pkgs.graphviz
   ];
   home-manager.sharedModules = [ ./home.nix ];

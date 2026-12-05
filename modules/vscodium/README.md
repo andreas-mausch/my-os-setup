@@ -17,7 +17,8 @@ Runner follow the `vscode-extensions` flake input's Open VSX release catalog,
 filtered for compatibility with the installed VSCodium version. All versions
 and download hashes update through `nix flake update`; none are manually
 pinned in the module. VSCodium never updates itself or its extensions.
-Java and Graphviz are installed for local PlantUML rendering.
+The development module supplies JDK 27 for local PlantUML rendering;
+Graphviz is installed here. No separate JRE competes with the default JDK.
 
 Hurl Runner (`jellydn.vscode-hurl-runner`) is additionally installed from
 Open VSX through that catalog. It includes Hurl syntax highlighting
