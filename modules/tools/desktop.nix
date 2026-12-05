@@ -1,5 +1,9 @@
 { pkgs, ... }:
 {
+  imports = [ ../home-manager ];
+
+  home-manager.sharedModules = [ ./audacity-home.nix ];
+
   environment.systemPackages = with pkgs; [
     altair
     apostrophe
