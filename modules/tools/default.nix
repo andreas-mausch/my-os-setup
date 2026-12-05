@@ -50,6 +50,8 @@
     # Provides the nghttp HTTP/2 client.
     nghttp2
     nmap
+    # Provides ntpdate; time synchronization remains managed by timesyncd.
+    ntp
     nvme-cli
     oath-toolkit
     oha
@@ -79,6 +81,8 @@
     stress-ng
     svgo
     usql
+    # Includes hwclock.
+    util-linux
     # Includes both ascii2uni and uni2ascii.
     uni2ascii
     visidata
