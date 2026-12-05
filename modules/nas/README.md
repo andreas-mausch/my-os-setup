@@ -3,6 +3,7 @@
 Desktop profiles declare the Manjaro NAS source `nas@nas:/mnt/nas` at
 `/mnt/nas` using the native NixOS SSHFS filesystem module. It supplies the
 mount helper and FUSE support. The mount is manual, not required at boot:
+The mountpoint directory is created automatically by systemd-tmpfiles.
 
 ```sh
 mount /mnt/nas
