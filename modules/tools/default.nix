@@ -10,6 +10,7 @@
     dhex
     diceware
     dive
+    dmidecode
     dnsutils
     dog
     dos2unix
