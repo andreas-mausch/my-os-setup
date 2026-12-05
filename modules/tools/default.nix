@@ -58,6 +58,7 @@
     qsv
     ripgrep
     s-tui
+    sequoia-sq
     smartmontools
     sshfs
     step-cli
