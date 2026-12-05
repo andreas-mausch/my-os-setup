@@ -42,6 +42,12 @@ let
     assert
       name == "generative-ai"
       || (
+        builtins.elem pkgs.zenith config.environment.systemPackages
+        && config.programs.fish.shellAliases.top == "zenith"
+      );
+    assert
+      name == "generative-ai"
+      || (
         builtins.elem pkgs.eza config.environment.systemPackages
         && config.programs.fish.shellAliases.ls == "eza --binary --group --git --icons=always"
         && config.programs.fish.shellAliases.ll == "ls --long"

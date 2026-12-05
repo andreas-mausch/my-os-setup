@@ -2,6 +2,7 @@
 {
   imports = [
     ../modules/eza
+    ../modules/zenith
     ../modules/fish
     ../modules/networking.nix
     ../modules/speech.nix
