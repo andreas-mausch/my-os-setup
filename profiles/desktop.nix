@@ -7,6 +7,7 @@
 {
   imports = [
     ./base.nix
+    ../modules/fish/desktop.nix
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

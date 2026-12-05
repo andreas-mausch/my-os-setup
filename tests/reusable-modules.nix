@@ -41,6 +41,13 @@ let
     assert config.programs.fish.enable == (name != "generative-ai");
     assert name == "generative-ai" || config.users.users.consumer.shell == pkgs.fish;
     assert
+      (config.programs.fish.shellAliases ? clip) == builtins.elem name [
+        "desktop"
+        "gaming"
+        "ai"
+        "full"
+      ];
+    assert
       config.services.desktopManager.plasma6.enable == builtins.elem name [
         "desktop"
         "gaming"
