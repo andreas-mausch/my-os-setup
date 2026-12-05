@@ -145,6 +145,7 @@
           calamares-extensions = builds.full.calamaresExtensions;
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
+          katalog = import ./modules/katalog/package.nix { inherit pkgs; };
           offline-source = builds.full.offlineSource;
           offline-system = builds.full.offlineSystem;
           iso = self.packages.${system}.iso-full;
