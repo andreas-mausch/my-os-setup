@@ -15,6 +15,7 @@
     ../modules/calculator
     ../modules/tools/desktop.nix
     ../modules/vscodium
+    ../modules/gpx
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

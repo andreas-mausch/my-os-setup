@@ -21,6 +21,7 @@
   helix-tests = import ./helix.nix { inherit pkgs home-manager; };
   tools-tests = import ./tools.nix { inherit pkgs builds; };
   vscodium-tests = import ./vscodium.nix { inherit pkgs home-manager vscodeExtensions; };
+  gpx-tests = import ./gpx.nix { inherit pkgs home-manager; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };
