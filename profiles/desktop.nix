@@ -28,6 +28,7 @@
     ../modules/katalog
     ../modules/nas
     ../modules/keyboard
+    ../modules/microphone
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
