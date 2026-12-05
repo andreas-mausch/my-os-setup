@@ -34,5 +34,12 @@ pkgs.testers.runNixOSTest {
     machine.succeed("git pending -a /tmp | grep repo")
     machine.succeed("git -C /tmp/repo activity | grep Less")
     machine.succeed("lazygit --version && tig --version && bat --version && delta --version && git-filter-repo --version")
+    # Exercise actual config loading with the read-only Home Manager file.
+    # --version does not detect automatic configuration migrations.
+    machine.succeed("chown -R test:users /tmp/repo")
+    machine.succeed("runuser -u test -- ${
+      (pkgs.python3.withPackages (ps: [ ps.pexpect ]))
+    }/bin/python ${./test_lazygit.py} /tmp/repo")
+    machine.succeed("cmp ${../modules/git/lazygit.config.yml} /home/test/.config/lazygit/config.yml")
   '';
 }
