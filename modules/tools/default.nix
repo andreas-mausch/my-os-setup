@@ -36,6 +36,8 @@
     multipath-tools
     ncdu
     net-tools
+    # Provides the nghttp HTTP/2 client.
+    nghttp2
     nmap
     oath-toolkit
     oha
