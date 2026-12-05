@@ -41,6 +41,7 @@
     libzint
     macchina
     miller
+    msmtp
     multipath-tools
     ncdu
     net-tools
