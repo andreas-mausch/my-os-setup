@@ -39,6 +39,13 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert config.programs.fish.enable == (name != "generative-ai");
+    assert
+      name == "generative-ai"
+      || (
+        builtins.elem pkgs.eza config.environment.systemPackages
+        && config.programs.fish.shellAliases.ls == "eza --binary --group --git --icons=always"
+        && config.programs.fish.shellAliases.ll == "ls --long"
+      );
     assert name == "generative-ai" || config.users.users.consumer.shell == pkgs.fish;
     assert
       (config.programs.fish.shellAliases ? clip) == builtins.elem name [
