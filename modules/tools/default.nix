@@ -28,7 +28,9 @@
     httptap
     httrack
     hurl
+    hwinfo
     lazydocker
+    lshw
     lychee
     # CLI barcode generator; Nixpkgs names the non-GUI Zint package libzint.
     libzint
@@ -47,6 +49,7 @@
     optipng
     paperkey
     par2cmdline
+    pciutils
     pgpdump
     pngquant
     procs
