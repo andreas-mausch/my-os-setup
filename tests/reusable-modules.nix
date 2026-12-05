@@ -42,6 +42,12 @@ let
     assert
       name == "generative-ai"
       || (
+        builtins.elem pkgs.iproute2 config.environment.systemPackages
+        && config.programs.fish.shellAliases.ip == "ip --color=auto"
+      );
+    assert
+      name == "generative-ai"
+      || (
         builtins.elem pkgs.lazygit config.environment.systemPackages
         && config.programs.fish.shellAliases.lg == "lazygit"
       );

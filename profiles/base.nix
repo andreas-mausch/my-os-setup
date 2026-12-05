@@ -5,6 +5,7 @@
     ../modules/zenith
     ../modules/fish
     ../modules/git
+    ../modules/iproute2
     ../modules/networking.nix
     ../modules/speech.nix
     ../modules/ssh
