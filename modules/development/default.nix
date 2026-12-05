@@ -9,6 +9,7 @@ in
     pkgs.rustfmt
     pkgs.clippy
     pkgs.stdenv.cc
+    pkgs.opencode
     packages.node
     packages.python
     packages.maven

@@ -2,6 +2,8 @@
 
 Desktop-derived profiles install Rust, Cargo, rustfmt, Clippy and a native C compiler/linker,
 Node.js with npm, JDK 27, Python 3.15, and Maven using the same JDK.
+OpenCode is installed from Nixpkgs (V2); configuration and provider credentials
+remain user-managed. Its version follows the locked Nixpkgs input.
 Rust Analyzer is already provided by the Helix module; `RUST_SRC_PATH` supplies
 the matching Rust standard-library sources.
 
