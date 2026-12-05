@@ -148,6 +148,7 @@ let
     assert live.console.keyMap == "us";
     assert live.time.timeZone == "UTC";
     assert live.hardware.bluetooth.enable;
+    assert !live.hardware.bluetooth.powerOnBoot;
     assert live.networking.nftables.enable;
     assert
       live.services.openssh.enable == lib.any (
@@ -165,6 +166,7 @@ let
     assert target.networking.nftables.enable;
     assert target.networking.firewall.enable;
     assert target.hardware.bluetooth.enable;
+    assert !target.hardware.bluetooth.powerOnBoot;
     assert live.hardware.cpu.amd.updateMicrocode;
     assert live.hardware.cpu.intel.updateMicrocode;
     assert target.hardware.cpu.amd.updateMicrocode;

@@ -39,6 +39,7 @@ let
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
     assert config.programs.fish.enable == (name != "generative-ai");
+    assert name == "generative-ai" || !config.hardware.bluetooth.powerOnBoot;
     assert
       name == "generative-ai"
       || (
