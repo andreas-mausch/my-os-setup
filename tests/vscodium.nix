@@ -1,7 +1,14 @@
-{ pkgs, home-manager }:
+{
+  pkgs,
+  home-manager,
+  vscodeExtensions,
+}:
 pkgs.testers.runNixOSTest {
   name = "vscodium-user-config";
-  node.specialArgs.homeManager = home-manager;
+  node.specialArgs = {
+    homeManager = home-manager;
+    inherit vscodeExtensions;
+  };
   nodes.machine = {
     imports = [ ../modules/vscodium ];
     users.users.test.isNormalUser = true;
@@ -23,8 +30,10 @@ pkgs.testers.runNixOSTest {
     assert settings["update.mode"] == "none"
     assert settings["workbench.activityBar.location"] == "hidden"
     extensions = machine.succeed("runuser -u test -- codium --list-extensions").lower().splitlines()
-    expected = {"editorconfig.editorconfig", "dbaeumer.vscode-eslint", "eamodio.gitlens", "vue.volar", "stylelint.vscode-stylelint", "jebbs.plantuml", "patbenatar.advanced-new-file"}
+    expected = {"editorconfig.editorconfig", "dbaeumer.vscode-eslint", "eamodio.gitlens", "vue.volar", "stylelint.vscode-stylelint", "jebbs.plantuml", "patbenatar.advanced-new-file", "jellydn.vscode-hurl-runner"}
     assert set(extensions) == expected, extensions
+    assert settings["vscode-hurl-runner.hurlPath"] == "${pkgs.hurl}/bin/hurl"
+    machine.succeed("runuser -u test -- ${pkgs.hurl}/bin/hurl --version")
     machine.succeed("runuser -u test -- test ! -w /home/test/.vscode-oss/extensions/patbenatar.advanced-new-file/package.json")
   '';
 }

@@ -4,6 +4,7 @@
   nixpkgs,
   gufo,
   firefox-addons,
+  vscode-extensions,
   home-manager,
   system,
   name,
@@ -27,7 +28,12 @@ let
       ;
     sshKeysFile = ssh-keys + "/authorized_keys";
     rootInputs = {
-      inherit nixpkgs firefox-addons home-manager;
+      inherit
+        nixpkgs
+        firefox-addons
+        home-manager
+        vscode-extensions
+        ;
     }
     // lib.optionalAttrs profileSpec.ai { inherit gufo; };
     targetProfile = profileSpec.profile;

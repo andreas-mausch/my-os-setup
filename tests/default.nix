@@ -3,6 +3,7 @@
   nixpkgs,
   gufoPackage,
   firefoxAddons,
+  vscodeExtensions,
   home-manager,
   builds,
   profiles,
@@ -19,7 +20,7 @@
   zoxide-tests = import ./zoxide.nix { inherit pkgs; };
   helix-tests = import ./helix.nix { inherit pkgs home-manager; };
   tools-tests = import ./tools.nix { inherit pkgs builds; };
-  vscodium-tests = import ./vscodium.nix { inherit pkgs home-manager; };
+  vscodium-tests = import ./vscodium.nix { inherit pkgs home-manager vscodeExtensions; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };

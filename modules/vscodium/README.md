@@ -12,10 +12,18 @@ Personal settings remain in `settings.json`. The obsolete
 updates are disabled; extensions and settings are declarative. Existing
 configuration conflicts receive Home Manager backups.
 
-Six extensions follow the pinned Nixpkgs input. Advanced New File is fetched
-from Open VSX at build time with an explicit version and hash in
-`extensions.nix`; its pin must be updated separately from `nix flake update`.
+Six extensions follow the pinned Nixpkgs input. Advanced New File and Hurl
+Runner follow the `vscode-extensions` flake input's Open VSX release catalog,
+filtered for compatibility with the installed VSCodium version. All versions
+and download hashes update through `nix flake update`; none are manually
+pinned in the module. VSCodium never updates itself or its extensions.
 Java and Graphviz are installed for local PlantUML rendering.
+
+Hurl Runner (`jellydn.vscode-hurl-runner`) is additionally installed from
+Open VSX through that catalog. It includes Hurl syntax highlighting
+and runs the declared Hurl package through an absolute path, even when this
+module is used without the general CLI tools module. In a `.hurl` file,
+use `Hurl Runner: Run File` or `Ctrl+Alt+F` to execute the file.
 
 The old Manjaro comment proposing `password-store = "basic"` is not applied:
 it was not active configuration and would weaken credential storage.

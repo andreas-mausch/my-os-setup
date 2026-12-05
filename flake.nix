@@ -12,6 +12,10 @@
       url = "gitlab:rycee/nur-expressions";
       flake = false;
     };
+    vscode-extensions = {
+      url = "github:nix-community/nix-vscode-extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     repository = {
       url = "path:./build";
       flake = false;
@@ -28,6 +32,7 @@
       nixpkgs,
       gufo,
       firefox-addons,
+      vscode-extensions,
       home-manager,
       ssh-keys,
       repository,
@@ -40,6 +45,8 @@
       };
       pkgs = nixpkgs.legacyPackages.${system};
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
+      vscodeExtensions =
+        (vscode-extensions.extensions.${system}.forVSCodeVersion pkgs.vscodium.version).open-vsx-release;
       gufoPackage = import ./modules/generative-ai/gufo.nix {
         inherit pkgs gufo;
       };
@@ -70,7 +77,7 @@
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit firefoxAddons;
+            inherit firefoxAddons vscodeExtensions;
             homeManager = home-manager;
           }
           // nixpkgs.lib.optionalAttrs profileSpec.ai { inherit gufoPackage; };
@@ -89,6 +96,7 @@
             nixpkgs
             gufo
             firefox-addons
+            vscode-extensions
             home-manager
             system
             name
@@ -148,6 +156,7 @@
           nixpkgs
           gufoPackage
           firefoxAddons
+          vscodeExtensions
           home-manager
           builds
           profiles
