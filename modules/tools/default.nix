@@ -20,6 +20,7 @@
     ent
     fd
     fdupes
+    ffmpeg
     figlet
     gpg-tui
     heimdall
