@@ -10,6 +10,7 @@ in
     pkgs.clippy
     pkgs.stdenv.cc
     pkgs.opencode
+    pkgs.android-tools
     packages.node
     packages.python
     packages.maven
