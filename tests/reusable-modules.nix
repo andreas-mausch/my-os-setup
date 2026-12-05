@@ -38,6 +38,15 @@ let
     assert !(config.users.users ? desktopuser);
     # Profiles include their prerequisites; the AI module stays independent.
     assert config.programs.git.enable == (name != "generative-ai");
+    assert
+      name == "generative-ai"
+      || (
+        builtins.elem pkgs.tig config.environment.systemPackages
+        && builtins.elem pkgs.bat config.environment.systemPackages
+        && builtins.elem pkgs.delta config.environment.systemPackages
+        && builtins.elem pkgs.git-filter-repo config.environment.systemPackages
+        && (builtins.head config.programs.git.config).include.path == "${../modules/git/config}"
+      );
     assert config.programs.fish.enable == (name != "generative-ai");
     assert name == "generative-ai" || !config.hardware.bluetooth.powerOnBoot;
     assert

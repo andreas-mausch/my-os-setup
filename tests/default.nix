@@ -8,6 +8,7 @@
 {
   fish-tests = import ./fish.nix { inherit pkgs; };
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
+  git-tests = import ./git.nix { inherit pkgs; };
   pass-tests = import ./pass.nix { inherit pkgs; };
   generate-password-tests = import ./generate-password.nix { inherit pkgs; };
   zoxide-tests = import ./zoxide.nix { inherit pkgs; };
