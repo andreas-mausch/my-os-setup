@@ -66,6 +66,13 @@ in
         message = "The initramfs Wi-Fi configuration must be an absolute local path outside the store.";
       }
     ];
+    # Native stage-1 resolved and /etc/hostname are provided by NixOS.
+    # Scope publication to early boot; do not alter the installed resolver.
+    boot.initrd.services.resolved.enable = true;
+    boot.initrd.systemd.contents."/etc/systemd/resolved.conf.d/remote-unlock.conf".text = ''
+      [Resolve]
+      MulticastDNS=yes
+    '';
     boot.initrd.systemd.network = {
       enable = true;
       wait-online.enable = false;
@@ -73,6 +80,7 @@ in
         matchConfig.Type = "ether wlan";
         networkConfig = {
           DHCP = "yes";
+          MulticastDNS = "yes";
           LinkLocalAddressing = "no";
           IPv6AcceptRA = false;
         };

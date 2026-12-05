@@ -17,6 +17,24 @@ the validation stage checks that both programs can start.
 ssh -t -p 2222 root@HOST
 ```
 
+Before unlocking, the configured hostname is published as `<hostname>.local`
+through the native initramfs systemd-resolved and systemd-networkd integration.
+For example, use `ssh -t -p 2222 root@my-pc.local`. DHCP hostname advertisement
+is separate and depends on the DHCP server's DNS integration.
+
+mDNS requires a capable client and local-link multicast (UDP 5353); it does not
+normally cross routers or VLANs. WLAN client isolation or multicast filtering
+can prevent discovery. Use the IP address if name resolution is unavailable.
+Boot and local unlocking do not wait for mDNS. These settings apply only to the
+initramfs, not the installed system's resolver or hostname publication. Names
+are not authenticated identities: verify the dedicated SSH host key, especially
+when another machine uses the same hostname. Collision behavior has not yet
+been validated by this project's VM test.
+
+The user accepted the successful Ethernet VM resolution, reconnect and SSH
+unlock checks as sufficient on 2026-12-05. Hostname conflicts and physical WLAN
+mDNS discovery are untested limitations, not outstanding acceptance checks.
+
 Enter the LUKS passphrase at the prompt. The SSH connection ends when boot leaves
 the initramfs. Local unlocking remains available. Networking does not wait for
 an online connection before local unlocking.

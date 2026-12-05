@@ -121,6 +121,17 @@ pkgs.testers.runNixOSTest {
       };
     };
     client = { ... }: {
+      networking.useNetworkd = true;
+      services.resolved = {
+        enable = true;
+        settings.Resolve.MulticastDNS = "yes";
+      };
+      systemd.network.networks."10-mdns-test" = {
+        matchConfig.Name = "eth1";
+        address = [ "192.168.1.1/24" ];
+        networkConfig.MulticastDNS = "yes";
+      };
+      networking.firewall.allowedUDPPorts = [ 5353 ];
       environment.systemPackages = [
         pkgs.openssh
         pkgs.netcat-openbsd
@@ -132,6 +143,12 @@ pkgs.testers.runNixOSTest {
     start_all()
     client.wait_for_unit("multi-user.target")
     client.wait_until_succeeds("nc -z -w 3 192.168.1.2 2222")
+    client.succeed("resolvectl status eth1")
+    client.wait_until_succeeds("resolvectl --cache=no --protocol=mdns query server.local | grep 192.168.1.2")
+    client.succeed("getent ahostsv4 server.local | grep 192.168.1.2")
+    # Rejoin the link with an empty resolver cache while LUKS still blocks boot.
+    client.succeed("networkctl down eth1; networkctl up eth1; resolvectl flush-caches")
+    client.wait_until_succeeds("resolvectl --cache=no --protocol=mdns query server.local | grep 192.168.1.2")
     ${pkgs.lib.optionalString graphical ''
       time.sleep(3)
       server.screenshot("01-before-switch")
@@ -156,9 +173,9 @@ pkgs.testers.runNixOSTest {
     ssh = "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 -p 2222"
     client.succeed("cp ${keys}/client /tmp/client-key; chmod 600 /tmp/client-key")
     client.succeed("cp ${keys}/rejected /tmp/rejected-key; chmod 600 /tmp/rejected-key")
-    client.fail(ssh + " -o BatchMode=yes -i /tmp/rejected-key root@192.168.1.2 true")
-    client.fail(ssh + " -T -i /tmp/client-key root@192.168.1.2 'touch /run/arbitrary-command'")
-    client.fail(ssh + " -o ExitOnForwardFailure=yes -N -R 3333:localhost:22 -i /tmp/client-key root@192.168.1.2")
+    client.fail(ssh + " -o BatchMode=yes -i /tmp/rejected-key root@server.local true")
+    client.fail(ssh + " -T -i /tmp/client-key root@server.local 'touch /run/arbitrary-command'")
+    client.fail(ssh + " -o ExitOnForwardFailure=yes -N -R 3333:localhost:22 -i /tmp/client-key root@server.local")
     ${
       if graphical then
         ''
@@ -171,7 +188,7 @@ pkgs.testers.runNixOSTest {
         ''
       else
         ''
-          client.execute("printf 'test-passphrase\\n' | " + ssh + " -tt -i /tmp/client-key root@192.168.1.2")
+          client.execute("printf 'test-passphrase\\n' | " + ssh + " -tt -i /tmp/client-key root@server.local")
         ''
     }
     server.wait_for_unit("multi-user.target")

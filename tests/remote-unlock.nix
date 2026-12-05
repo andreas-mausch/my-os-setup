@@ -28,6 +28,14 @@ assert
   target.boot.initrd.systemd.network.networks."10-remote-unlock".dhcpV4Config.Hostname
   == target.networking.hostName;
 assert !target.boot.initrd.systemd.network.networks."10-remote-unlock".dhcpV4Config.UseHostname;
+assert target.boot.initrd.services.resolved.enable;
+assert
+  target.boot.initrd.systemd.network.networks."10-remote-unlock".networkConfig.MulticastDNS == "yes";
+assert lib.hasInfix "MulticastDNS=yes"
+  target.boot.initrd.systemd.contents."/etc/systemd/resolved.conf.d/remote-unlock.conf".text;
+assert target.boot.initrd.systemd.contents."/etc/hostname".text == target.networking.hostName;
+assert target.services.resolved.enable == builds.base.target.config.services.resolved.enable;
+assert target.services.resolved.settings == builds.base.target.config.services.resolved.settings;
 assert target.boot.initrd.systemd.services ? iwd;
 assert target.boot.initrd.systemd.services ? dbus;
 assert !(target.boot.initrd.systemd.services ? "remote-unlock-wifi@");

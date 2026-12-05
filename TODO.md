@@ -95,15 +95,14 @@ or remediation is not a task or completion blocker for this branch.
 
 ### Initramfs hostname publication via mDNS
 
-- [ ] Publish the configured hostname as `<hostname>.local` before LUKS unlock
-  using systemd-networkd and systemd-resolved, preferring native NixOS initramfs
-  integration over adding Avahi. Set the actual early-boot hostname and enable
-  mDNS publication globally in resolved and on Ethernet/WLAN links in networkd
-  (`MulticastDNS=yes`, not resolution-only `resolve`). Verify resolution and
-  SSH connection from another machine while root remains locked, including
-  hostname conflicts and disconnect/reconnect. Document local-link multicast
-  requirements and WLAN client-isolation limitations. Keep boot/local unlock
-  independent of mDNS availability; DHCP hostname advertisement is separate.
+- [x] 2026-12-05: Enabled initramfs-only mDNS publication using native resolved
+  and networkd integration. Baseline VM query failed; with publication enabled,
+  resolution, SSH remote unlock by `server.local`, client-link reconnect and
+  existing SSH security checks passed while LUKS blocked boot. Documented
+  local-link multicast and WLAN isolation limits; installed resolver unchanged.
+- [x] 2026-12-05: User accepted the successful VM checks as sufficient and
+  closed this preparation item. Hostname-conflict behavior and physical WLAN
+  mDNS discovery remain untested limitations, not active validation tasks.
 
 Contents:
 
