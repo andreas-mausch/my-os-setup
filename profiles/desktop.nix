@@ -26,6 +26,7 @@
     ../modules/development
     ../modules/audacious
     ../modules/katalog
+    ../modules/nas
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
