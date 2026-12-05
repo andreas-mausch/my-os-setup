@@ -23,6 +23,7 @@
     ../modules/ebooks/desktop.nix
     ../modules/wireshark/desktop.nix
     ../modules/file-associations
+    ../modules/development
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;

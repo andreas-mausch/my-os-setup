@@ -30,6 +30,7 @@
   image-viewer-tests = import ./image-viewer.nix { inherit pkgs home-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };
+  development-tests = import ./development.nix { inherit pkgs; };
   file-associations-tests = import ./file-associations.nix { inherit pkgs home-manager; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };

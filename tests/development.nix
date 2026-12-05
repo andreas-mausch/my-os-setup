@@ -1,0 +1,30 @@
+{ pkgs }:
+pkgs.testers.runNixOSTest {
+  name = "development-toolchains";
+  nodes.machine = {
+    imports = [ ../modules/development ];
+    users.users.test.isNormalUser = true;
+    virtualisation.memorySize = 2048;
+  };
+  testScript = ''
+    start_all()
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed("install -d -o test -g users /home/test/work")
+    def user(command):
+        import shlex
+        return machine.succeed("runuser -l test -c " + shlex.quote("cd ~/work && " + command))
+    user("rustc --version && cargo --version && rustfmt --version && cargo clippy --version")
+    user("test -f \"$RUST_SRC_PATH/core/src/lib.rs\"")
+    user("cargo new --vcs none hello")
+    user("cd hello && cargo run --offline | grep 'Hello, world!' && cargo fmt --check && cargo clippy --offline -- -D warnings")
+    user("node -e 'console.log(6 * 7)' | grep '^42$' && npm --version")
+    user("printf '%s' '{\"scripts\":{\"test\":\"node -e \\\"console.log(42)\\\"\"}}' > package.json && npm test | grep '^42$'")
+    user("printf '%s' 'class Hello { public static void main(String[] args) { System.out.println(42); } }' > Hello.java && javac Hello.java && java Hello | grep '^42$'")
+    maven = user("mvn --batch-mode --no-transfer-progress --version")
+    assert "Java version: 27" in maven, maven
+    user("python3 -c 'import sys; assert sys.version_info[:2] == (3, 15)'")
+    user("python3 -m venv --without-pip .venv && .venv/bin/python -c 'print(6 * 7)' | grep '^42$'")
+    machine.fail("command -v rustup")
+    machine.fail("command -v nvm")
+  '';
+}
