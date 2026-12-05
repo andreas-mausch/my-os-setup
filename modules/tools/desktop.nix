@@ -1,0 +1,40 @@
+{ pkgs, ... }:
+{
+  environment.systemPackages = with pkgs; [
+    altair
+    apostrophe
+    audacity
+    avidemux
+    cdrdao
+    cdrtools
+    cpu-x
+    doublecmd
+    dvdplusrwtools
+    freetube
+    glabels-qt
+    gnome-clocks
+    handbrake
+    kdePackages.k3b
+    # Graphical hex editor in place of the unavailable Bless package.
+    okteta
+    kid3
+    kiwix
+    meld
+    otpclient
+    peek
+    python3Packages.qdarkstyle
+    rapidraw
+    rawtherapee
+    scrcpy
+    sqlitebrowser
+    xorg.xfd
+    xorg.xinput
+    yad
+    zeal
+    # cool-retro-term and clipboard integration have their own modules.
+  ];
+  fonts.packages = with pkgs; [
+    source-code-pro
+    noto-fonts-color-emoji
+  ];
+}

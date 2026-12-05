@@ -18,6 +18,7 @@
   generate-password-tests = import ./generate-password.nix { inherit pkgs; };
   zoxide-tests = import ./zoxide.nix { inherit pkgs; };
   helix-tests = import ./helix.nix { inherit pkgs home-manager; };
+  tools-tests = import ./tools.nix { inherit pkgs builds; };
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };

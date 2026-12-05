@@ -1,0 +1,41 @@
+{ pkgs, builds }:
+let
+  lib = pkgs.lib;
+  cli = (import ../modules/tools/default.nix { inherit pkgs; }).environment.systemPackages;
+  desktop = import ../modules/tools/desktop.nix { inherit pkgs; };
+  hasAll = expected: actual: lib.all (package: builtins.elem package actual) expected;
+in
+assert lib.all (
+  name:
+  let
+    config = builds.${name}.target.config;
+  in
+  hasAll cli config.environment.systemPackages
+  && (
+    if name == "base" then
+      !(builtins.elem pkgs.zeal config.environment.systemPackages)
+    else
+      hasAll desktop.environment.systemPackages config.environment.systemPackages
+      && hasAll desktop.fonts.packages config.fonts.packages
+  )
+) (builtins.attrNames builds);
+pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+  python3 - <<'PY'
+  import json
+  from pathlib import Path
+  for package in json.loads(r'${
+    builtins.toJSON (map toString (cli ++ desktop.environment.systemPackages))
+  }'):
+      path = Path(package)
+      # Python helper libraries need not expose a command of their own.
+      assert (path / 'bin').is_dir() or (path / 'lib').is_dir(), package
+  PY
+  printf 'name,value\na,1\nb,2\n' > input.csv
+  test "$(${pkgs.qsv}/bin/qsv count input.csv)" = 2
+  ${pkgs.qsv}/bin/qsv select name input.csv > actual.csv
+  printf 'name\na\nb\n' > expected.csv
+  cmp expected.csv actual.csv
+  test -x ${pkgs.glabels-qt}/bin/glabels-qt
+  test -x ${pkgs.okteta}/bin/okteta
+  touch "$out"
+''

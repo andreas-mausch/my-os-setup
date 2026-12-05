@@ -13,6 +13,7 @@
     ../modules/gajim
     ../modules/mpv
     ../modules/calculator
+    ../modules/tools/desktop.nix
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
   hardware.graphics.enable = true;
