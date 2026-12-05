@@ -95,14 +95,17 @@ or remediation is not a task or completion blocker for this branch.
 
 ### Existing user configuration and Home Manager
 
-- [ ] Review whether existing user configuration (for example Helix and
+- [x] 2026-12-05: Review whether existing user configuration (for example Helix and
   shell/tool settings) can be managed more simply with Home Manager.
   Migrate configurations where it reduces custom infrastructure or complexity,
   preserving intended behavior and user overrides. Do not migrate everything
   solely because Home Manager is available.
   - [x] 2026-12-05: Helix config moved to declarative Home Manager files;
     user approved replacing writable initial defaults with managed config.
-  - [ ] Migrate lazygit, bat and tig configuration.
+  - [x] 2026-12-05: lazygit, bat and tig configs moved to declarative
+    Home Manager files; original contents preserved.
+  - Keep Fish, zoxide, system Git settings and environment variables in their
+    existing native NixOS modules: moving them provides no clear simplification.
 
 ### Firefox privacy configuration
 

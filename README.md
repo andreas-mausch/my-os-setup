@@ -44,7 +44,8 @@ Conflicting unmanaged configuration files are saved with a
 into the declarative profile list. Profile data is not removed, but existing
 users should migrate their profile registration before switching to this setup.
 
-Home Manager also manages Helix configuration in Base and derived profiles.
+Home Manager also manages Helix, lazygit, bat and tig configuration in Base
+and derived profiles.
 Managed configuration files are read-only Nix-store links; change their source
 in this repository or override the Home Manager configuration in Nix. Existing
 unmanaged files are backed up rather than silently discarded.

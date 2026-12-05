@@ -1,22 +1,28 @@
-{ pkgs }:
+{ pkgs, home-manager }:
 pkgs.testers.runNixOSTest {
   name = "git-tools";
+  node.specialArgs.homeManager = home-manager;
   nodes.machine = {
     imports = [ ../modules/git ];
     users.users.test.isNormalUser = true;
+    home-manager.users.test = { };
   };
   testScript = ''
     start_all()
     machine.wait_for_unit("multi-user.target")
-    machine.succeed("loginctl enable-linger test")
-    for directory, filename in [("lazygit", "config.yml"), ("bat", "config"), ("tig", "config")]:
+    machine.wait_for_unit("home-manager-test.service")
+    configurations = [("lazygit", "config.yml", "${../modules/git/lazygit.config.yml}"), ("bat", "config", "${../modules/git/bat.config}"), ("tig", "config", "${../modules/git/tig.config}")]
+    for directory, filename, source in configurations:
         path = f"/home/test/.config/{directory}/{filename}"
-        machine.wait_until_succeeds(f"test -f {path}")
-        machine.succeed(f"runuser -u test -- test -w {path}")
-        machine.succeed(f"runuser -u test -- sh -c 'echo user-config > {path}'")
-    machine.succeed("runuser -u test -- env HOME=/home/test systemd-tmpfiles --user --create")
-    for directory, filename in [("lazygit", "config.yml"), ("bat", "config"), ("tig", "config")]:
-        machine.succeed(f"grep -qx user-config /home/test/.config/{directory}/{filename}")
+        machine.succeed(f"cmp {source} {path}")
+        machine.succeed(f"test -L {path}")
+        machine.succeed(f"runuser -u test -- test ! -w {path}")
+        machine.succeed(f"runuser -u test -- sh -c 'unlink {path}; echo user-config > {path}'")
+    machine.succeed("systemctl restart home-manager-test.service")
+    for directory, filename, source in configurations:
+        path = f"/home/test/.config/{directory}/{filename}"
+        machine.succeed(f"grep -qx user-config {path}.home-manager-backup")
+        machine.succeed(f"cmp {source} {path}")
     for key, value in [("core.pager", "delta"), ("pull.rebase", "true"), ("rebase.autoStash", "true"), ("fetch.prune", "true"), ("delta.side-by-side", "true")]:
         machine.succeed(f"test $(git config --get {key}) = {value}")
     machine.succeed("test -z \"$(git config --get user.email)\"")

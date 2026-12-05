@@ -85,6 +85,14 @@ let
       name == "generative-ai"
       || (
         builtins.elem pkgs.tig config.environment.systemPackages
+        && !(config.environment.etc ? "xdg/user-tmpfiles.d/git-tools.conf")
+        &&
+          config.home-manager.users.consumer.xdg.configFile."lazygit/config.yml".source
+          == ../modules/git/lazygit.config.yml
+        &&
+          config.home-manager.users.consumer.xdg.configFile."bat/config".source == ../modules/git/bat.config
+        &&
+          config.home-manager.users.consumer.xdg.configFile."tig/config".source == ../modules/git/tig.config
         && builtins.elem pkgs.bat config.environment.systemPackages
         && builtins.elem pkgs.delta config.environment.systemPackages
         && builtins.elem pkgs.git-filter-repo config.environment.systemPackages
