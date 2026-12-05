@@ -9,6 +9,7 @@
   fish-tests = import ./fish.nix { inherit pkgs; };
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
   pass-tests = import ./pass.nix { inherit pkgs; };
+  generate-password-tests = import ./generate-password.nix { inherit pkgs; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };
   remote-unlock-vm = import ./remote-unlock-vm.nix { inherit pkgs; };
   remote-unlock-graphical-vm = import ./remote-unlock-vm.nix {
