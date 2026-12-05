@@ -56,6 +56,7 @@
     smartmontools
     sshfs
     step-cli
+    stress-ng
     usql
     visidata
     viu
