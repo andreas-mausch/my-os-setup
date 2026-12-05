@@ -62,6 +62,7 @@
     pgpdump
     pngquant
     procs
+    ptcpdump
     progress
     pv
     python3Packages.eyed3
@@ -74,6 +75,7 @@
     smartmontools
     sshfs
     step-cli
+    strace
     stress-ng
     svgo
     usql
