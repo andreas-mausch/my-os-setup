@@ -30,6 +30,7 @@
     hurl
     hwinfo
     lazydocker
+    libiconv
     lshw
     lychee
     # CLI barcode generator; Nixpkgs names the non-GUI Zint package libzint.
@@ -68,6 +69,8 @@
     step-cli
     stress-ng
     usql
+    # Includes both ascii2uni and uni2ascii.
+    uni2ascii
     visidata
     viu
     wget
