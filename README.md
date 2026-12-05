@@ -25,6 +25,16 @@ local AI inference through Gufo. Install the selected profile offline with user-
 | Full    | Gaming + Gufo                | `iso-full`     | ❌ Steam                  |
 
 Every **live ISO** includes KDE and Calamares; the **installed Base system** does not include KDE or Firefox.
+
+Firefox's uBlock Origin and PassFF packages come from rycee's maintained
+Firefox add-on catalog, pinned by the `firefox-addons` input in `flake.lock`.
+`nix flake update` updates this catalog along with the other inputs; the next
+build fetches the selected XPI versions with SHA256 verification. The ISO and
+installed system include these files for offline installation into Firefox
+profiles. Firefox's own updates are disabled for these two extensions; restart
+Firefox after switching system generations to apply the local policy changes.
+New versions become available when the catalog includes them, not necessarily
+immediately when Mozilla publishes them.
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
 

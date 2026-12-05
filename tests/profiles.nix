@@ -114,6 +114,9 @@ let
           "-${target.boot.plymouth.package}/bin/plymouth quit --retain-splash"
         ];
     assert target.programs.firefox.enable == desktop;
+    assert live.programs.firefox.enable;
+    assert live.programs.firefox.policies.ExtensionSettings."uBlock0@raymondhill.net".updates_disabled;
+    assert live.programs.firefox.policies.ExtensionSettings."passff@invicem.pro".updates_disabled;
     assert !target.programs.kde-pim.enable;
     assert !live.programs.kde-pim.enable;
     assert

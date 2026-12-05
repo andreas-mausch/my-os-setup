@@ -4,6 +4,10 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
+    firefox-addons = {
+      url = "gitlab:rycee/nur-expressions";
+      flake = false;
+    };
     repository = {
       url = "path:./build";
       flake = false;
@@ -19,6 +23,7 @@
       self,
       nixpkgs,
       gufo,
+      firefox-addons,
       ssh-keys,
       repository,
     }:
@@ -29,6 +34,7 @@
         repo = "my-os-setup";
       };
       pkgs = nixpkgs.legacyPackages.${system};
+      firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
       gufoPackage = import ./modules/generative-ai/gufo.nix {
         inherit pkgs gufo;
       };
@@ -58,7 +64,10 @@
         name: profileSpec: sources:
         nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = nixpkgs.lib.optionalAttrs profileSpec.ai { inherit gufoPackage; };
+          specialArgs = {
+            inherit firefoxAddons;
+          }
+          // nixpkgs.lib.optionalAttrs profileSpec.ai { inherit gufoPackage; };
           modules = [
             profileSpec.profile
             ./modules/target-configuration.nix
@@ -73,6 +82,7 @@
             self
             nixpkgs
             gufo
+            firefox-addons
             system
             name
             profileSpec
@@ -130,6 +140,7 @@
           pkgs
           nixpkgs
           gufoPackage
+          firefoxAddons
           builds
           profiles
           ;

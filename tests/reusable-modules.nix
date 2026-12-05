@@ -2,6 +2,7 @@
   pkgs,
   nixpkgs,
   gufoPackage,
+  firefoxAddons,
   profiles,
 }:
 let
@@ -13,7 +14,7 @@ let
     let
       target = nixpkgs.lib.nixosSystem {
         system = pkgs.stdenv.hostPlatform.system;
-        specialArgs = { inherit gufoPackage; };
+        specialArgs = { inherit gufoPackage firefoxAddons; };
         modules = [
           modulePaths.${name}
           {
@@ -50,16 +51,14 @@ let
         &&
           config.programs.firefox.policies.ExtensionSettings."uBlock0@raymondhill.net" == {
             installation_mode = "normal_installed";
-            install_url = "file://${
-              (import ../modules/firefox/addons.nix { inherit pkgs; })."uBlock0@raymondhill.net"
-            }";
+            install_url = "file://${firefoxAddons.ublock-origin}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/uBlock0@raymondhill.net.xpi";
+            updates_disabled = true;
           }
         &&
           config.programs.firefox.policies.ExtensionSettings."passff@invicem.pro" == {
             installation_mode = "normal_installed";
-            install_url = "file://${
-              (import ../modules/firefox/addons.nix { inherit pkgs; })."passff@invicem.pro"
-            }";
+            install_url = "file://${firefoxAddons.passff}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/passff@invicem.pro.xpi";
+            updates_disabled = true;
           }
         && config.programs.firefox.preferences."security.OCSP.enabled" == 0
         && config.programs.firefox.preferences."browser.uidensity" == 1

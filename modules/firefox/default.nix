@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  firefoxAddons,
+  ...
+}:
 {
   imports = [ ../pass ];
   programs.firefox.enable = true;
@@ -7,8 +12,9 @@
   # and installed-system closures. Firefox installs from these local files.
   programs.firefox.policies.ExtensionSettings = lib.mapAttrs (_: addon: {
     installation_mode = "normal_installed";
-    install_url = "file://${addon}";
-  }) (import ./addons.nix { inherit pkgs; });
+    install_url = "file://${addon}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/${addon.addonId}.xpi";
+    updates_disabled = true;
+  }) (import ./addons.nix { inherit firefoxAddons; });
   # Apply personal preferences without locking them in the Firefox UI.
   programs.firefox.preferencesStatus = "user";
   programs.firefox.preferences = {

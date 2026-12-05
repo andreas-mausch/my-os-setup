@@ -147,6 +147,9 @@ let
         });
         target = nixpkgs.lib.nixosSystem {
           system = "${system}";
+          specialArgs.firefoxAddons = (import inputs.firefox-addons {
+            pkgs = nixpkgs.legacyPackages.${system};
+          }).firefox-addons;
           ${lib.optionalString withAI ''
             specialArgs.gufoPackage = import (my-os-setup + "/modules/generative-ai/gufo.nix") {
               pkgs = nixpkgs.legacyPackages.${system};

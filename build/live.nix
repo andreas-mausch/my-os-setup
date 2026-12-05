@@ -17,6 +17,7 @@ in
   imports = [
     ../modules/networking.nix
     ../modules/speech.nix
+    ../modules/firefox
     ../modules/ssh
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
