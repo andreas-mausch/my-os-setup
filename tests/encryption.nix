@@ -7,10 +7,23 @@ pkgs.runCommand "encryption-helper-tests"
     nativeBuildInputs = [
       pkgs.bash
       pkgs.gnugrep
+      pkgs.python3
+      pkgs.openssl
+      pkgs.libargon2
+      pkgs.xxd
+      pkgs.coreutils
+      pkgs.util-linux
+      pkgs.systemd
+      pkgs.gnused
+      pkgs.cryptsetup
+      pkgs.udisks
+      pkgs.shellcheck
     ];
   }
   ''
     bash -n ${../modules/encryption/decrypt-and-mount.sh}
+    shellcheck ${../modules/encryption/decrypt-and-mount.sh}
+    runtime_path="$PATH"
     export PATH=/path-with-no-tools
     ${helper}/bin/decrypt-and-mount status opencode-test-unmapped > status.txt
     ${pkgs.gnugrep}/bin/grep -Fx 'Mapping: opencode-test-unmapped' status.txt
@@ -25,9 +38,8 @@ pkgs.runCommand "encryption-helper-tests"
       exit 1
     fi
     ${pkgs.gnugrep}/bin/grep -Fx 'Usage:' usage.txt
-    ${pkgs.openssl}/bin/openssl kdf -binary -keylen 64 \
-      -kdfopt pass:test-only -kdfopt salt:test-only \
-      -kdfopt iter:4 -kdfopt memcost:262144 -kdfopt lanes:4 Argon2id > key.bin
-    test "$(${pkgs.coreutils}/bin/wc -c < key.bin)" -eq 64
+    export PATH="$runtime_path"
+    export PYTHONDONTWRITEBYTECODE=1
+    python3 ${./test_encryption.py} ${../modules/encryption/decrypt-and-mount.sh}
     ${pkgs.coreutils}/bin/touch "$out"
   ''

@@ -14,7 +14,8 @@ pkgs.symlinkJoin {
         pkgs.gnused
         pkgs.gnugrep
         pkgs.cryptsetup
-        pkgs.openssl
+        pkgs.libargon2
+        pkgs.xxd
         pkgs.udisks
       ]
     }

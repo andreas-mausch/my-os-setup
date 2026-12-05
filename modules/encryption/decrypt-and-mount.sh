@@ -22,7 +22,7 @@ require() {
   }
 }
 
-for cmd in lsblk udevadm sed cryptsetup openssl udisksctl; do
+for cmd in lsblk udevadm sed cryptsetup argon2 xxd udisksctl; do
   require "$cmd"
 done
 
@@ -61,6 +61,22 @@ get_mountpoint() {
   lsblk -no MOUNTPOINT "$1" 2>/dev/null || true
 }
 
+derive_key() {
+  local secret="$1" serial="$2"
+  local LC_ALL=C
+  [[ -n "$secret" ]] || {
+    echo "Error: empty encryption key" >&2
+    return 1
+  }
+  # The reference CLI rejects inputs of 128 bytes or more.
+  [[ ${#secret} -lt 128 ]] || {
+    echo "Error: encryption key exceeds 127 bytes" >&2
+    return 1
+  }
+  printf '%s' "$secret" |
+    argon2 "HDD|Serial:${serial}" -id -t 4 -k 262144 -p 4 -l 64 -v 13 -r
+}
+
 open_device() {
   local dev="$1"
 
@@ -86,9 +102,7 @@ open_device() {
 
   echo "Opening $dev as $mapping..."
 
-  # argon2 "HDD123456789" -id -t 4 -k 262144 -p 4 -l 64 -v 13 -r | xxd -plain -revert -cols 999999
-  # argon2 "HDD123456789" -id -t 4 -k 262144 -p 4 -r -l 64
-  # argon2 "HDD123456789" -id -t 4 -m 18 -p 4 -r -l 64
+  local secret key_hex
   if [[ -t 0 ]]; then
     # Interactive terminal → prompt safely
     read -rsp "Enter encryption key: " secret
@@ -98,18 +112,15 @@ open_device() {
     secret="$(cat)"
   fi
 
-  [[ -n "$secret" ]] || {
-    echo "Error: empty encryption key"
-    exit 1
+  # Complete derivation before opening a mapping; never pass a failed KDF's
+  # partial output to cryptsetup. printf is a Bash builtin, not an argv leak.
+  key_hex="$(derive_key "$secret" "$serial")" || return 1
+  unset secret
+  [[ "$key_hex" =~ ^[[:xdigit:]]{128}$ ]] || {
+    echo "Error: invalid derived key" >&2
+    return 1
   }
-
-  openssl kdf -binary \
-    -keylen 64 \
-    -kdfopt pass:${secret} \
-    -kdfopt salt:"HDD|Serial:${serial}" \
-    -kdfopt iter:4 \
-    -kdfopt memcost:262144 \
-    -kdfopt lanes:4 Argon2id \
+  printf '%s' "$key_hex" | xxd -r -p \
   | sudo cryptsetup open \
       --type=plain \
       --cipher=aes-xts-plain64 \
@@ -120,6 +131,7 @@ open_device() {
       --hash=plain \
       "$dev" \
       "$mapping"
+  unset key_hex
 
   echo "Mounting..."
   udisksctl mount --block-device="$(get_mapper_path "$mapping")"

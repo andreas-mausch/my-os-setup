@@ -58,6 +58,7 @@
     viu
     xan
     xh
+    xxd
     yq-go
     # eza, pass, rclone and btop (instead of Zenith) have their own modules.
   ];
