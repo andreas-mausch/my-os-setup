@@ -46,23 +46,18 @@
           systemTray.items = {
             extra = [
               "org.kde.kscreen"
-              "org.kde.plasma.brightness"
               "org.kde.plasma.cameraindicator"
               "org.kde.plasma.devicenotifier"
-              "org.kde.plasma.keyboardlayout"
               "org.kde.plasma.manage-inputmethod"
               "org.kde.plasma.mediacontroller"
               "org.kde.plasma.networkmanagement"
               "org.kde.plasma.notifications"
               "org.kde.plasma.volume"
-              "org.kde.plasma.keyboardindicator"
               "org.kde.plasma.weather"
-              "org.kde.plasma.clipboard"
               "org.kde.plasma.vault"
               "org.kde.plasma.bluetooth"
               "org.kde.plasma.dwellclicker"
             ];
-            hidden = [ "org.kde.plasma.clipboard" ];
             shown = [ "org.kde.plasma.bluetooth" ];
           };
         }
