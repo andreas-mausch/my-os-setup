@@ -96,6 +96,8 @@
     util-linux
     # Includes both ascii2uni and uni2ascii.
     uni2ascii
+    # Provides v4l2-ctl for video device inspection and control.
+    v4l-utils
     visidata
     viu
     wget
