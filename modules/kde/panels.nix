@@ -1,7 +1,6 @@
 { ... }:
 {
-  # Declarative top panel, mirroring the hand-built PX13 layout of
-  # 2026-12-06: single non-floating top panel, 32px, translucent, widgets
+  # Declarative single non-floating bottom panel, 32px, translucent, widgets
   # left-aligned. Applying this deletes and rebuilds
   # plasma-org.kde.plasma.desktop-appletsrc at the first login, which also
   # drops the local desktop folder views and desktop icon placements.
@@ -10,7 +9,7 @@
   # auto-generated per-core colors and popup FaceGrid state stay runtime.
   programs.plasma.panels = [
     {
-      location = "top";
+      location = "bottom";
       height = 32;
       opacity = "translucent";
       alignment = "left"; # unset locally, which Plasma reads as left
