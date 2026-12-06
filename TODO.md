@@ -1,16 +1,5 @@
 # Preparation
 
-## First priority: reduce the Iosevka Nerd Fonts footprint
-
-- [ ] Investigate the roughly 1.1 GB Iosevka Nerd Fonts package. Identify
-  which Mono styles and weights the Konsole profile and its bold/italic
-  rendering actually need, and package only those fonts where practical.
-- [ ] Verify that the reduced package does not retain the complete upstream
-  font package in the runtime/system/ISO closure. Merely hiding fonts or
-  linking selected files back to the full package does not save that space.
-  Check font discovery, exact family names, Nerd Font glyphs and rendering;
-  measure the resulting closure and ISO size reduction.
-
 ## Priority: streamline checks and VM coverage
 
 - [ ] Separate fast static/script checks, change-specific VM tests and the
