@@ -2,9 +2,21 @@
 {
   imports = [ ./default.nix ];
   security.pam.services = {
-    sddm.gnupg = {
-      enable = true;
-      storeOnly = true;
+    # SDDM disables default PAM rules and delegates to login. Add GPG rules
+    # after that substack so its authenticated password is available, without
+    # changing console logins or replacing SDDM's authentication rules.
+    sddm.rules = {
+      auth.gnupg = {
+        order = 10200;
+        control = "optional";
+        modulePath = "${pkgs.pam_gnupg}/lib/security/pam_gnupg.so";
+        settings.store-only = true;
+      };
+      session.gnupg = {
+        order = 10200;
+        control = "optional";
+        modulePath = "${pkgs.pam_gnupg}/lib/security/pam_gnupg.so";
+      };
     };
     kde.gnupg.enable = true;
   };
