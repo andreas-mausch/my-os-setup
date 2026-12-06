@@ -1,7 +1,7 @@
 # AI: Gufo and model weights
 
-[Project overview](../README.md). AI/Full install a manually started, localhost-only Gufo service; weights are optional
-during installation and are not part of the installed system's package closure.
+[Project overview](../README.md). AI/Full install a manually started, LAN-exposed Gufo service on port 4000;
+weights are optional during installation and are not part of the installed system's package closure.
 
 ## Service
 
@@ -11,11 +11,12 @@ sudo journalctl -u gufo -f
 sudo systemctl stop gufo
 ```
 
-The service does not start at boot and is not exposed on the LAN. Its OpenAI-compatible API is
-`http://127.0.0.1:8080/v1`, with model name `flash-next`. Configuration uses two sessions with the model-native
-262,144-token context each and MTP; reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is
-passed explicitly because the layout places it beside the shard directory rather than beside the model file. Stop the service
-before demanding games to release GPU/model memory. Run `gufo diagnose` on actual target hardware.
+The service does not start at boot. Its OpenAI-compatible API is `http://<host>:4000/v1` (loopback included), with
+model name `flash-next`. Gufo offers no authentication, so the listener is only suitable for trusted LANs; the
+firewall opens port 4000 for it. Configuration uses two sessions with the model-native 262,144-token context each
+and MTP; reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is passed
+explicitly because the layout places it beside the shard directory rather than beside the model file. Stop the
+service before demanding games to release GPU/model memory. Run `gufo diagnose` on actual target hardware.
 
 The lock-selected Gufo build uses a ROCm `gfx1151` backend. Other GPUs need a suitable backend/build, and memory/context settings
 must fit the actual device. Installation or `gufo --version` is not inference evidence; real hardware or passthrough

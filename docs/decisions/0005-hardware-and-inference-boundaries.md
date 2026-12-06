@@ -42,6 +42,12 @@ what that backend supports; do not advertise generic GPU inference support.
 | Forced M5 drivers and limits  | Removed      | Inappropriately constrains other hosts                    |
 | Manual, localhost-only Gufo  | ✅           | Keeps inference access/resource use explicitly controlled |
 
+## Amendment (2026-12-06): LAN exposure
+
+The service now binds `0.0.0.0:4000` and the firewall opens that port. Gufo itself has no authentication options,
+so this trades the localhost boundary for trusted-LAN-only exposure, mirroring the homeserver stack. Manual start
+and explicit resource use remain unchanged.
+
 ## References
 
 - Git `521af73`, `1990ec8`.

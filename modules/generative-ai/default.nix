@@ -43,6 +43,8 @@ in
       }
     ];
     hardware.graphics.enable = true;
+    # Gufo serves inference on the LAN without authentication (trusted LANs only).
+    networking.firewall.allowedTCPPorts = [ 4000 ];
     nix.settings = import ./cache.nix;
     users.groups.gufo = { };
     users.users.gufo = {
@@ -88,7 +90,7 @@ in
         LimitMEMLOCK = "infinity";
         TimeoutStopSec = 60;
         ExecStart = lib.concatStringsSep " " [
-          "${gufoPackage}/bin/gufo serve --host 127.0.0.1 --port 8080 llm"
+          "${gufoPackage}/bin/gufo serve --host 0.0.0.0 --port 4000 llm"
           "--model ${qwen38FlashNextDirectory}/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --served-model-name flash-next"
           "--speculative mtp"
           "--mtp-model ${qwen38FlashNextDirectory}/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
