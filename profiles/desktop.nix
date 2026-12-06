@@ -30,6 +30,7 @@
     ../modules/audacious
     ../modules/katalog
     ../modules/nas
+    ../modules/vpn
     ../modules/keyboard
     ../modules/dolphin
     ../modules/microphone
