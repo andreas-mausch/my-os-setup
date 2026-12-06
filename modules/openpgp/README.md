@@ -68,6 +68,47 @@ gpg-connect-agent --no-autostart "CHECKPASSPHRASE <keygrip>" /bye
 `S Assuming that the passphrase is cached` confirms a live cache entry
 for that keygrip.
 
+## OpenPGP compatibility
+
+| Aspect                                                        | Status                                                   |
+| ------------------------------------------------------------- | -------------------------------------------------------- |
+| GnuPG build: FreePG patches, default compliance mode `openpgp` | ✅ Active through the pinned nixpkgs                      |
+| LibrePGP-only formats (version 5 keys, type 20 AEAD/OCB, post-quantum drafts) | ✅ Never emitted unless `--compliance=gnupg` is requested |
+| GnuPG configuration managed by this repository                | ✅ Nothing that reduces standard compatibility            |
+| Keys carried over from systems with unpatched GnuPG 2.4       | ⚠️ One-time manual preference check, see below           |
+
+Nixpkgs builds GnuPG with the FreePG patches, most notably the default
+compliance mode `openpgp`: GnuPG-specific LibrePGP material (version 5
+keys, type 20 AEAD/OCB packets, post-quantum drafts) is only emitted
+when explicitly requested with `--compliance=gnupg`. Keys and
+self-certifications created by this build therefore omit the AEAD
+feature flag that upstream GnuPG 2.4 adds and stay compatible with
+other OpenPGP implementations. Nothing managed by this repository
+lowers that compatibility; the Home Manager `gpg.conf` only sets
+`personal-digest-preferences SHA256`.
+
+Existing keys generated with an unpatched GnuPG 2.4 (for example on a
+previous system) advertise the GnuPG-specific OCB AEAD mechanism in
+their self-certifications. Check each secret key:
+
+```sh
+gpg --list-secret-keys --list-options=show-pref-verbose FINGERPRINT
+```
+
+If the output lists `AEAD: OCB`, replace the preference self-signature
+once and republish the key (keyserver, WKD or direct export):
+
+```sh
+gpg --expert --edit-key FINGERPRINT
+gpg> setpref AES256 AES192 AES SHA512 SHA384 SHA256 SHA224 ZLIB BZIP2 ZIP
+gpg> save
+```
+
+Self-certifications belong to the personal key, so this repository can
+manage them no more than the keys themselves. Background on the
+LibrePGP divergence: [ArchWiki: GnuPG § OpenPGP
+compatibility](https://wiki.archlinux.org/title/GnuPG#OpenPGP_compatibility).
+
 ## SSH authentication
 
 NixOS enables the GPG SSH socket and sets `SSH_AUTH_SOCK` when it is unset.
