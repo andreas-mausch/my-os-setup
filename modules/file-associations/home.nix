@@ -148,8 +148,4 @@ in
       "open_terminal=Ctrl+Shift+T" \
       "undo_close_tab="
   '';
-  home.activation.gwenviewShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    ${pkgs.python3}/bin/python ${./kde-shortcut.py} "$HOME/.local/share/kxmlgui5/gwenview/gwenviewui.rc" \
-      "file_quit=Ctrl+Q; Ctrl+W"
-  '';
 }

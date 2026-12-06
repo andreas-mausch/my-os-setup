@@ -1,7 +1,12 @@
-{ pkgs, home-manager }:
+{
+  pkgs,
+  home-manager,
+  plasma-manager,
+}:
 pkgs.testers.runNixOSTest {
   name = "desktop-file-associations";
   node.specialArgs.homeManager = home-manager;
+  node.specialArgs.plasmaManager = plasma-manager;
   nodes.machine = {
     imports = [ ../modules/file-associations ];
     users.users.test.isNormalUser = true;
@@ -54,5 +59,14 @@ pkgs.testers.runNixOSTest {
     xml = machine.succeed("cat /home/test/.local/share/kxmlgui5/gwenview/gwenviewui.rc")
     actions = {a.get("name"): a.get("shortcut") for a in ET.fromstring(xml).findall("ActionProperties/Action")}
     assert actions == {"file_quit": "Ctrl+Q; Ctrl+W"}
+    toolbar = ET.fromstring(xml).find("ToolBar")
+    assert toolbar is not None
+    assert toolbar.attrib == {"name": "mainToolBar", "hidden": "true"}
+    import configparser
+    config = configparser.ConfigParser()
+    config.read_string(machine.succeed("cat /home/test/.config/gwenviewrc"))
+    assert config["MainWindow"]["MenuBar"] == "Disabled"
+    assert config["StatusBar"]["IsVisible ViewMode"] == "false"
+    assert "SideBar" not in config
   '';
 }
