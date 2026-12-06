@@ -53,6 +53,6 @@ in
     pkgs.git
   ];
   image.baseName = lib.mkForce "nixos-${variantName}";
-  # Avoid spending CPU compressing the roughly 115 GB of model files.
-  isoImage.squashfsCompression = null;
+  # Fast compression for frequent test builds; see docs/building.md benchmarks.
+  isoImage.squashfsCompression = "zstd -Xcompression-level 3";
 }

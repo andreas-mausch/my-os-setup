@@ -100,15 +100,17 @@ Names below are for `x86_64-linux`; `<profile>` is `base`, `desktop`, `gaming`, 
 
 Installed systems additionally expose their configured hostname as a target for ordinary `nixos-rebuild switch`.
 Artifacts appear through `result/`, not inside `build/`. Check actual image size before choosing/writing a USB drive.
-AI/Full weights alone need roughly 115 GB; store/build requirements exceed image size. SquashFS compression is disabled.
+AI/Full weights alone need roughly 115 GB; store/build requirements exceed image size. SquashFS uses Zstd level 3.
 
 ## SquashFS compression benchmark
 
 Desktop payload benchmark, 2026-12-06, repository revision `9d33485`,
 Nixpkgs revision `c555305170f8bdcc9d420912c04cdf3d6d61d08c`.
 These are **SquashFS payload sizes**, not finished ISO sizes. Boot files and
-ISO filesystem overhead are additional. The project still disables compression
-in `build/live.nix`; the pinned NixOS default is Zstd level 19.
+ISO filesystem overhead are additional. The benchmark revision disables
+compression; the project now selects Zstd level 3 in `build/live.nix` for
+frequent test builds. The pinned NixOS default is Zstd level 19. These Desktop
+measurements do not establish compression costs or savings for AI/Full models.
 
 | Compression | Build time  | SquashFS size |
 | ----------- | ----------- | ------------- |
@@ -117,6 +119,17 @@ in `build/live.nix`; the pinned NixOS default is Zstd level 19.
 | Zstd 5      | 1 min 21 s  | 9.54 GiB      |
 | Zstd 9      | 2 min 6 s   | 9.33 GiB      |
 | Zstd 19     | 22 min 10 s | 8.78 GiB      |
+
+Second round, same payload revision `9d33485`, sequential order 3, 5, 6, 7.
+Distinct derivation names force new builds rather than reusing round-one
+outputs. Levels 3 and 5 produce the same byte sizes as in the first round.
+
+| Compression | Build time | SquashFS size |
+| ----------- | ---------- | ------------- |
+| Zstd 3      | 1 min 10 s | 9.76 GiB      |
+| Zstd 5      | 1 min 25 s | 9.54 GiB      |
+| Zstd 6      | 1 min 39 s | 9.40 GiB      |
+| Zstd 7      | 1 min 55 s | 9.37 GiB      |
 
 Each run uses the pinned NixOS `nixos/lib/make-squashfs.nix` builder and the
 same `nixosConfigurations.installer-desktop.config.isoImage.storeContents`
