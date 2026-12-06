@@ -11,6 +11,7 @@
   programs.plasma = {
     enable = true;
     workspace.theme = "breeze-dark";
+    session.general.askForConfirmationOnLogout = false;
 
     # Device-independent touchpad defaults; KWin reads this group for every
     # touchpad (backends/libinput/connection.cpp: [Libinput][Defaults]).
