@@ -51,16 +51,16 @@ for index in range(1, len(sys.argv), 4):
         assert ("gufo" in inputs) == ai, (name, filename)
         assert "my-os-setup" in inputs and "ssh-keys" not in inputs, (name, filename)
         assert lock["nodes"][inputs["my-os-setup"]]["flake"] is False
-        if not ai:
-            assert set(lock["nodes"]) == {lock["root"], inputs["nixpkgs"], inputs["my-os-setup"]}, (name, filename)
+        assert {"nixpkgs", "my-os-setup", "home-manager", "plasma-manager",
+                "firefox-addons", "vscode-extensions"} <= set(inputs), (name, filename)
     flake = (Path(source) / "flake.nix").read_text()
     project = lock["nodes"][inputs["my-os-setup"]]["original"]
     assert install["repositoryRemote"] == f"https://github.com/{project['owner']}/{project['repo']}.git", name
     assert (Path(source) / "ssh-authorized-keys").is_file(), name
     ssh = json.loads((modules / "desktop-ssh.conf").read_text())
     assert "packagechooser@ssh" in shown, name
-    assert ssh["mode"] == "optional", name
-    assert [item["id"] for item in ssh["items"]] == ["", "ssh"], name
+    assert ssh["mode"] == "optionalmultiple", name
+    assert [item["id"] for item in ssh["items"]] == ["", "ssh", "initramfs"], name
     key_file = (Path(source) / "ssh-authorized-keys").read_text()
     if not any(line.strip() and not line.lstrip().startswith("#") for line in key_file.splitlines()):
         assert "No public keys supplied" in ssh["items"][1]["description"], name

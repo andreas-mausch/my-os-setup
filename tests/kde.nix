@@ -1,4 +1,8 @@
-{ pkgs, home-manager, plasma-manager }:
+{
+  pkgs,
+  home-manager,
+  plasma-manager,
+}:
 pkgs.testers.runNixOSTest {
   name = "kde-config";
   node.specialArgs = {
@@ -16,7 +20,7 @@ pkgs.testers.runNixOSTest {
     import configparser
     def read_cfg(name):
         parser = configparser.ConfigParser(interpolation=None)
-        parser.optionxform = str
+        parser.optionxform = lambda optionstr: optionstr
         parser.read_string(machine.succeed(f"runuser -u test -- cat /home/test/.config/{name}"))
         return parser
     kdeglobals = read_cfg("kdeglobals")
@@ -67,9 +71,9 @@ pkgs.testers.runNixOSTest {
     kwinrulesrc = read_cfg("kwinrulesrc")
     assert kwinrulesrc["General"]["count"] == "2"
     rules = {
-        section["wmclass"]: section
-        for section in (kwinrulesrc[s] for s in kwinrulesrc.sections())
-        if s != "General" and "wmclass" in section
+        kwinrulesrc[name]["wmclass"]: kwinrulesrc[name]
+        for name in kwinrulesrc.sections()
+        if name != "General" and "wmclass" in kwinrulesrc[name]
     }
     assert rules["cool-retro-term"]["decorationpolicy"] == "none"
     assert rules["cool-retro-term"]["decorationpolicyrule"] == "3"

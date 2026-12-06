@@ -180,9 +180,11 @@ let
     assert
       name == "generative-ai"
       || (
-        builtins.elem pkgs.pass config.environment.systemPackages
+        builtins.elem (pkgs.pass.withExtensions (extensions: [
+          extensions.pass-otp
+        ])) config.environment.systemPackages
         && config.programs.gnupg.agent.enable
-        && !config.programs.gnupg.agent.enableSSHSupport
+        && config.programs.gnupg.agent.enableSSHSupport
         && !(config.environment.variables ? PASSWORD_STORE_SIGNING_KEY)
       );
     assert

@@ -151,7 +151,8 @@ let
     assert live.console.keyMap == "us";
     assert live.time.timeZone == "UTC";
     assert live.hardware.bluetooth.enable;
-    assert !live.hardware.bluetooth.powerOnBoot;
+    # The personal power-on preference belongs to the installed target;
+    # the live installer retains upstream Bluetooth defaults.
     assert live.networking.nftables.enable;
     assert
       live.services.openssh.enable == lib.any (
@@ -188,7 +189,8 @@ let
     assert target.services.printing.enable == desktop;
     assert target.hardware.sane.enable == desktop;
     assert target.programs.kdeconnect.enable == desktop;
-    assert !desktop
+    assert
+      !desktop
       || (
         lib.elem build.target.pkgs.kdePackages.plasma-vault target.environment.systemPackages
         && lib.elem build.target.pkgs.gocryptfs target.environment.systemPackages

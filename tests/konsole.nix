@@ -10,7 +10,8 @@ pkgs.testers.runNixOSTest {
   testScript = ''
     start_all()
     machine.wait_for_unit("home-manager-test.service")
-    machine.succeed("ls /run/current-system/sw/share/fonts/truetype/NerdFonts/Iosevka/ | grep -c '^IosevkaNerdFontMono-Regular.ttf$'")
+    families = machine.succeed("fc-match -f '%{family}' 'Iosevka Nerd Font Mono'").strip().split(",")
+    assert "Iosevka Nerd Font Mono" in families, families
     import configparser
     konsolerc = configparser.ConfigParser(interpolation=None)
     konsolerc.read_string(machine.succeed("runuser -u test -- cat /home/test/.config/konsolerc"))

@@ -1,5 +1,83 @@
 # Preparation
 
+## First priority: reduce the Iosevka Nerd Fonts footprint
+
+- [ ] Investigate the roughly 1.1 GB Iosevka Nerd Fonts package. Identify
+  which Mono styles and weights the Konsole profile and its bold/italic
+  rendering actually need, and package only those fonts where practical.
+- [ ] Verify that the reduced package does not retain the complete upstream
+  font package in the runtime/system/ISO closure. Merely hiding fonts or
+  linking selected files back to the full package does not save that space.
+  Check font discovery, exact family names, Nerd Font glyphs and rendering;
+  measure the resulting closure and ISO size reduction.
+
+## Priority: streamline checks and VM coverage
+
+- [ ] Separate fast static/script checks, change-specific VM tests and the
+  complete VM suite. Run relevant checks for small fixes; reserve the full
+  VM suite for broad integration changes or releases.
+- [ ] Audit VM tests: move pure package/configuration assertions to static
+  checks; retain VM coverage for boot, remote unlock, PAM/GPG and actual
+  Home Manager activation, including repeated activation. Avoid redundant
+  coverage without losing behavioral tests.
+- [ ] Document how to run each tier and investigate the SIGKILL during joint
+  check evaluation; do not assume VM count was the cause. Evaluate resource
+  limits and sequential execution where needed.
+
+## Second priority: separate GPG passphrases through KWallet
+
+Goal: allow GPG keys to have strong passphrases different from the user
+login/sudo password, without repeatedly entering them during an unlocked
+desktop session. Require renewed authentication after locking the display.
+This is a proposed change, not implemented or validated behavior.
+
+- [ ] Investigate the chain: password login unlocks a password-based KWallet;
+  KWallet stores individual GPG passphrases; pinentry retrieves them on demand
+  to unlock keys through gpg-agent. Do not encrypt that wallet with the same
+  GPG keys: this would introduce a circular unlock dependency. Verify current
+  kwallet-pam requirements, including wallet name, encryption mode and matching
+  wallet/login passwords, against the pinned KDE packages.
+- [ ] Verify pinentry-qt and KWallet Secret Service integration in the pinned
+  Nixpkgs versions. Prefer supported native integration over custom password
+  forwarding. Keep wallet contents and passphrases local, outside the repository
+  and Nix Store; never embed secrets in configuration, command arguments or logs.
+- [ ] Replace the current direct pam-gnupg password-to-key presetting only after
+  the alternative works. Review `no-allow-external-cache`: the current setting
+  intentionally prevents external passphrase caching and conflicts with the
+  proposed wallet workflow. Review agent TTLs and preset permissions as well.
+- [ ] On display lock, clear GPG agent passphrase caches, including GPG-backed
+  SSH authentication, and close the wallet that supplies the key passphrases.
+  Clearing the agent alone is insufficient if an open wallet can immediately
+  supply the passphrase again. Verify the actual semantics of reloadagent and
+  wallet closure; do not assume the existing lock watcher covers this chain.
+- [ ] Investigate authenticated screen unlock separately from initial SDDM
+  login. PAM wallet autounlock at login does not establish autounlock on the
+  KDE lock screen. Check whether supported screen-unlock PAM integration can
+  safely reopen the wallet after password authentication. Otherwise explicitly
+  require the wallet password at the first subsequent GPG operation.
+- [ ] Define behavior for fingerprint unlock, autologin, SSH/TTY access and
+  sessions without a desktop. Do not silently reopen the wallet without a
+  supported authentication path; retain a usable interactive pinentry fallback.
+- [ ] Define and verify failure handling: unavailable Secret Service, wallet
+  closure failures, unavailable agent, lock/unlock races and repeated cycles.
+  Failures must be visible without exposing secrets or claiming keys are locked
+  when they remain usable. Check whether background requests can reopen the
+  wallet while the screen is locked and prevent unauthenticated reopening.
+- [ ] Add focused behavioral validation with disposable keys and a test wallet:
+  distinct login/key passphrases, login unlock, first-use retrieval, GPG decrypt
+  and sign, and new GPG-backed SSH authentication. After display lock, confirm
+  both cache clearing and wallet closure, and that fresh operations cannot
+  succeed without renewed authentication. Repeat after cache expiry, service
+  restart and several lock/unlock cycles. Use targeted integration tests, not
+  an automatic full VM-suite run for every adjustment.
+- [ ] Document the security boundary: this separates key-file/backup passwords
+  from the frequently typed login password, but the login password still grants
+  indirect access to locally stored key passphrases. An unlocked or compromised
+  session is not protected by this separation. Cache clearing does not revoke
+  keys, cancel already-running operations, terminate existing SSH connections
+  or erase secrets already copied by another process. Token-backed keys may
+  require separate PIN/cache handling; do not claim they are covered untested.
+
 Status: The user confirmed the new Full ISO's GUI startup, model selection, live logging, model-copy progress, new model directory, separate-job behavior, boot without the ISO, Steam/Gufo and online update followed by reboot. Model integrity is accepted based on pinned download checksums during the ISO build and successful copying; no additional target-file checksum pass is required. Evidence covers this VM configuration, not every variant or arbitrary hardware.
 
 ## Completed and accepted

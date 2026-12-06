@@ -30,6 +30,8 @@ pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
       # Python helper libraries need not expose a command of their own.
       assert (path / 'bin').is_dir() or (path / 'lib').is_dir(), package
   PY
+  printf 'Grüße' | ${pkgs.glibc.bin}/bin/iconv -f UTF-8 -t ISO-8859-1 | ${pkgs.glibc.bin}/bin/iconv -f ISO-8859-1 -t UTF-8 > converted.txt
+  test "$(cat converted.txt)" = 'Grüße'
   printf 'name,value\na,1\nb,2\n' > input.csv
   test "$(${pkgs.qsv}/bin/qsv count input.csv)" = 2
   ${pkgs.qsv}/bin/qsv select name input.csv > actual.csv

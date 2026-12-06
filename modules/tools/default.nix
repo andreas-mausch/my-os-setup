@@ -41,7 +41,7 @@
     img2pdf
     kopia
     lazydocker
-    libiconv
+    glibc.bin # The iconv executable; libiconv only provides headers on glibc.
     lshw
     lychee
     # CLI barcode generator; Nixpkgs names the non-GUI Zint package libzint.

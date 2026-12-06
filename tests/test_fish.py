@@ -56,11 +56,18 @@ def git(directory, *args):
     return subprocess.check_output(["git", "-C", str(directory), *args], text=True).strip()
 
 
-def render(directory, status="true", suffix="fish_prompt"):
+def render(directory, status="true", suffix="fish_prompt", duration=0, virtual_env=None, root_user=False, ssh_env=None):
     result = subprocess.check_output(
-        ["fish", "--no-config", "-c", f'source "$argv[3]"; source "$argv[2]"; source "$argv[1]"; {status}; {suffix}', prompt, colors, config],
+        ["fish", "--no-config", "-c",
+         f'source "$argv[3]"; source "$argv[2]"; source "$argv[1]"; '
+         f'function fish_is_root_user; {"true" if root_user else "false"}; end; '
+         f'emit fish_preexec; set -g CMD_DURATION {duration}; {status}; '
+         f'emit fish_postexec; {suffix}', prompt, colors, config],
         cwd=directory,
-        env={**os.environ, "TERM": "xterm-256color"},
+        env={**{key: value for key, value in os.environ.items()
+                if key not in {"VIRTUAL_ENV", "SSH_CONNECTION", "SSH_TTY"}},
+             "TERM": "xterm-256color", **({"VIRTUAL_ENV": virtual_env} if virtual_env else {}),
+             **(ssh_env or {})},
         text=True,
     )
     return re.sub(r"\x1b\[[0-9;]*m", "", result)
@@ -75,22 +82,50 @@ with tempfile.TemporaryDirectory() as tmp:
     git(repo, "init", "--initial-branch=master")
     git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
         "commit", "--allow-empty", "-m", "test")
-    assert render(outside).startswith("✔︎ outside ")
-    assert render(outside, "false").startswith("✗ outside ")
-    assert "(master)" in render(repo)
-    assert " ✗" not in render(repo)
+    output = render(outside)
+    assert re.fullmatch(r"\d{2}:\d{2}:\d{2} \S*outside\s+\$ ", output), repr(output)
+    identity = subprocess.check_output(
+        ["fish", "--no-config", "-c", 'echo -n (whoami)"@"(prompt_hostname)'],
+        text=True,
+    )
+    assert identity not in output
+    for ssh_env in [{"SSH_CONNECTION": "192.0.2.1 12345 192.0.2.2 22"},
+                    {"SSH_TTY": "/dev/pts/1"},
+                    {"SSH_CONNECTION": "192.0.2.1 12345 192.0.2.2 22", "SSH_TTY": "/dev/pts/1"}]:
+        output = render(outside, ssh_env=ssh_env)
+        assert output.count(identity) == 1, output
+        assert re.match(r"\d{2}:\d{2}:\d{2} " + re.escape(identity) + r" ", output), output
+    assert "[1] $ " in render(outside, "false")
+    assert "[7] $ " in render(outside, "sh -c 'exit 7'")
+    assert "[0]" not in render(outside)
+    assert render(outside, root_user=True).endswith("# ")
+    assert "(venv)" in render(outside, virtual_env="/example/venv")
+    assert not re.search(r"\b3(?:\.0)?s\b", render(outside, duration=2999))
+    output = render(outside, duration=3000)
+    assert re.search(r"\b3(?:\.0)?s\b", output), repr(output)
+    assert "12.3s" in render(outside, duration=12345)
+    output = render(outside, "false", duration=3000, suffix="fish_prompt; fish_prompt")
+    assert output.count("[1]") == 1, output
+    assert len(re.findall(r"\b3(?:\.0)?s\b", output)) == 1, output
+    output = render(outside, "false", duration=3000, suffix="emit fish_preexec; fish_prompt")
+    assert "[1]" not in output and not re.search(r"\b3(?:\.0)?s\b", output), output
+    assert render(outside, suffix="fish_right_prompt") == ""
+    clean = render(repo)
+    assert "(master" in clean
+    # Ignore the changing clock; Fish's informative status must change for
+    # untracked, staged and modified files, without pinning upstream glyphs.
+    clean_branch = re.search(r"\(master[^)]*\)", clean).group()
     (repo / "untracked").write_text("test")
-    assert "(master) ✗" in render(repo)
+    assert re.search(r"\(master[^)]*\)", render(repo)).group() != clean_branch
     git(repo, "add", "untracked")
-    assert "(master) ✗" in render(repo)
+    assert re.search(r"\(master[^)]*\)", render(repo)).group() != clean_branch
     git(repo, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
         "commit", "-m", "tracked")
     (repo / "untracked").write_text("modified")
-    assert "(master) ✗" in render(repo)
+    assert re.search(r"\(master[^)]*\)", render(repo)).group() != clean_branch
     git(repo, "switch", "-c", "topic")
-    assert "(topic)" in render(repo)
+    assert "(topic" in render(repo)
     output = render(repo, suffix='fish_prompt; cd ../outside; true; fish_prompt')
-    assert output.count("(topic)") == 1, output
+    assert output.count("(topic") == 1, output
     git(repo, "switch", "--detach")
-    assert f'({git(repo, "rev-parse", "--short", "HEAD")})' in render(repo)
-    assert re.fullmatch(r"\d{2}:\d{2}:\d{2}\n", render(outside, suffix="fish_right_prompt"))
+    assert git(repo, "rev-parse", "--short", "HEAD") in render(repo)
