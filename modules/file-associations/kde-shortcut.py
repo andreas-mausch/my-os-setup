@@ -1,4 +1,4 @@
-"""Update selected Dolphin shortcuts; preserve unrelated UI settings."""
+"""Update selected KDE application shortcuts; preserve unrelated UI settings."""
 
 import os
 import pathlib
@@ -7,23 +7,19 @@ import sys
 import xml.etree.ElementTree as ET
 
 path = pathlib.Path(sys.argv[1])
+shortcuts = dict(argument.split("=", 1) for argument in sys.argv[2:])
 if path.exists():
     tree = ET.parse(path)
     backup = path.with_name(path.name + ".home-manager-backup")
     if not backup.exists():
         shutil.copy2(path, backup)
 else:
-    tree = ET.ElementTree(ET.Element("gui", {"name": "dolphin", "version": "1"}))
+    name = path.name.removesuffix("ui.rc")
+    tree = ET.ElementTree(ET.Element("gui", {"name": name, "version": "1"}))
 root = tree.getroot()
 properties = root.find("ActionProperties")
 if properties is None:
     properties = ET.SubElement(root, "ActionProperties")
-shortcuts = {
-    "servicemenu_geeqie-images.desktop::openGeeqie": "Ctrl+Shift+I",
-    "open_terminal": "Ctrl+Shift+T",
-    # Free the conflicting default; the action remains available in the menu.
-    "undo_close_tab": "",
-}
 for name, shortcut in shortcuts.items():
     action = next((node for node in properties.findall("Action") if node.get("name") == name), None)
     if action is None:

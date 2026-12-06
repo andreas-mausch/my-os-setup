@@ -20,5 +20,10 @@ toolbars. The original file is backed up once. Restart Dolphin after activation.
 "Undo close tab" shortcut is cleared; its menu action remains available.
 The embedded terminal panel's F4 shortcut is unchanged.
 
+Gwenview accepts Ctrl+W for Quit in addition to Ctrl+Q. The same script merges
+the shortcut into Gwenview's `gwenviewui.rc`; a file that does not exist yet is
+created as a minimal override which KDE expands to the full default layout on
+first start. Restart Gwenview after activation.
+
 The VM check covers MIME queries and deployed shortcut configuration, not
 an actual keyboard event in an interactive KDE session.

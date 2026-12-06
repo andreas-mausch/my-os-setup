@@ -139,8 +139,17 @@ in
       Exec=${pkgs.geeqie}/bin/geeqie %F
     '';
   };
-  # Preserve unrelated Dolphin actions/toolbars and a mutable UI config.
+  # Preserve unrelated actions/toolbars and mutable UI configs in the
+  # kxmlgui5 files. New minimal override files are merged into the
+  # application defaults and rewritten as a full layout on first start.
   home.activation.dolphinShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    ${pkgs.python3}/bin/python ${./dolphin-shortcut.py} "$HOME/.local/share/kxmlgui5/dolphin/dolphinui.rc"
+    ${pkgs.python3}/bin/python ${./kde-shortcut.py} "$HOME/.local/share/kxmlgui5/dolphin/dolphinui.rc" \
+      "servicemenu_geeqie-images.desktop::openGeeqie=Ctrl+Shift+I" \
+      "open_terminal=Ctrl+Shift+T" \
+      "undo_close_tab="
+  '';
+  home.activation.gwenviewShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    ${pkgs.python3}/bin/python ${./kde-shortcut.py} "$HOME/.local/share/kxmlgui5/gwenview/gwenviewui.rc" \
+      "quit=Ctrl+Q; Ctrl+W"
   '';
 }

@@ -34,10 +34,10 @@
   keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };
   file-associations-tests = import ./file-associations.nix { inherit pkgs home-manager; };
   dolphin-view-tests = import ./dolphin-view.nix { inherit pkgs home-manager; };
-  dolphin-shortcut-tests =
-    pkgs.runCommand "dolphin-shortcut-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
+  kde-shortcut-tests =
+    pkgs.runCommand "kde-shortcut-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
       ''
-        python3 ${./test_dolphin_shortcuts.py} ${../modules/file-associations/dolphin-shortcut.py}
+        python3 ${./test_kde_shortcuts.py} ${../modules/file-associations/kde-shortcut.py}
         touch "$out"
       '';
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
