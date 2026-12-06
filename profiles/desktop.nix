@@ -33,7 +33,6 @@
     ../modules/vpn
     ../modules/keyboard
     ../modules/dolphin
-    ../modules/kde-connect
     ../modules/vault
     ../modules/microphone
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
@@ -67,6 +66,7 @@
     ];
   };
   services.desktopManager.plasma6.enable = true;
+  programs.kdeconnect.enable = true;
   # Omit KDE's mail/calendar/contact suite and its Akonadi/MariaDB backend.
   programs.kde-pim.enable = false;
   environment.plasma6.excludePackages = [ pkgs.kdePackages.plasma-workspace-wallpapers ];
