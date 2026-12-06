@@ -155,3 +155,87 @@ into a single large VM:
 Further extraction of pure package/configuration assertions is still pending;
 the first consolidation deliberately preserves all existing assertions rather
 than substituting static checks for real activation.
+
+### Package checks without guest boot
+
+`mpv-package-tests` checks the selected mpv executable and thumbfast's expected
+script API without a VM. Use it for package or thumbfast changes. `mpv-tests`
+retains deployed configuration, the user's executable lookup, conflicting-file
+backup and repeated Home Manager activation. Moving the isolated package checks
+does not remove this integration boundary, but avoids a guest boot when only
+the package/script contract changes.
+
+### Bounded parallel VM execution
+
+Independent tests may run concurrently after their drivers and guest systems
+have been prepared **sequentially**. Start with two, not the whole VM tier.
+Encrypted-boot tests have multiple nodes; libvirt additionally starts a nested
+guest. Count all guest RAM and budget host overhead, not just check names.
+
+Use separate working/output directories and service cgroups. For example:
+
+```bash
+development_driver=$(nix build --no-link --print-out-paths --max-jobs 1 \
+  .#checks.x86_64-linux.development-tests.driver)
+qemu_driver=$(nix build --no-link --print-out-paths --max-jobs 1 \
+  .#checks.x86_64-linux.qemu-tests.driver)
+review_dir=$(mktemp -d /tmp/opencode/parallel-checks.XXXXXX)
+
+run_vm() {
+  local name=$1 driver=$2 directory="$review_dir/$1"
+  mkdir -p "$directory/results" "$directory/runtime"
+  chmod 700 "$directory/runtime"
+  systemd-run --user --wait --pipe --unit="checks-$name-$RANDOM" \
+    --working-directory="$directory" \
+    --setenv="XDG_RUNTIME_DIR=$directory/runtime" \
+    --setenv="TMPDIR=$directory/runtime" \
+    -p MemoryAccounting=yes -p MemoryMax=4G -p MemorySwapMax=0 \
+    -p RuntimeMaxSec=5min \
+    "$driver/bin/nixos-test-driver" --no-interactive \
+    -o "$directory/results"
+}
+
+run_vm development "$development_driver" > "$review_dir/development.log" 2>&1 &
+development_pid=$!
+run_vm qemu "$qemu_driver" > "$review_dir/qemu.log" 2>&1 &
+qemu_pid=$!
+status=0
+wait "$development_pid" || status=1
+wait "$qemu_pid" || status=1
+test "$status" -eq 0
+```
+
+These direct driver runs execute the test scripts even if the Flake check's
+result is cached. They are host-side test runs, not sandboxed check builds.
+Each 4-GiB service budget includes the driver and its QEMU descendants; two
+services can therefore consume up to 8 GiB together. This limit does not cover
+the preceding Nix-daemon preparation builds. Inspect the service `MemoryPeak`
+and `Result` with `systemctl --user show <unit>` after a run. Do not increase
+parallelism or limits automatically after an OOM.
+
+Separate output directories alone are insufficient: the pinned driver places
+VDE sockets in `XDG_RUNTIME_DIR`, with fixed names such as `vde1.ctl`. A first
+host-side parallel attempt left the QEMU test waiting during VLAN setup while
+Development passed. That waiting service was stopped; its exit code is not a
+test-pass result. Give each driver its own private runtime directory as above.
+Also verify that the log reaches `test script finished`: a stopped service can
+return success even though no assertions ran. Preserve the service's memory
+summary in the log because `MemoryPeak` may be unavailable after unit cleanup.
+
+With isolated runtime directories, fresh host-side Development and QEMU
+driver runs both passed on 2026-12-07. Parallel wall time was 18.74 seconds;
+Development took 18.74 seconds, QEMU 12.13 seconds. Both logs contain completed
+test scripts and successful service results. Service memory peaks including
+guest processes were 997.6 MiB and 698.7 MiB respectively, with zero swap.
+The sum of individual peaks is an upper bound, not a sampled combined peak.
+Evidence is retained in `/tmp/opencode/pvm3/`. This validates this pair under
+the stated limits, not arbitrary parallel execution of the full suite.
+
+The same prepared drivers also passed sequentially: 16.53 seconds for
+Development and 12.26 seconds for QEMU, 28.79 seconds total. Compared with
+18.74 seconds parallel, this exploratory pair saved 10.05 seconds (about 35%).
+Logs in `/tmp/opencode/svm4/` confirm both test scripts completed. This is one
+comparison on a live workstation, not a controlled benchmark: the targeted
+mpv check build also ran during the sequential measurement. Guest preparation
+was excluded from both timings; cached ordinary check builds may take no
+test time at all. Do not extrapolate this percentage to the full suite.

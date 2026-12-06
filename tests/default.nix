@@ -114,6 +114,7 @@ in
         touch "$out"
       '';
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
+  mpv-package-tests = import ./mpv-package.nix { inherit pkgs; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };
   remote-unlock-vm = import ./remote-unlock-vm.nix { inherit pkgs; };

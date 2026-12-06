@@ -22,6 +22,7 @@ in
     "installer-tests"
     "time-sync-tests"
     "uki-entry-tests"
+    "mpv-package-tests"
   ];
   configuration = [
     "firefox-privacy-tests"

@@ -14,6 +14,15 @@
     check passed in 28.59 seconds including uncached test-system assembly.
     Pure-assertion extraction remains separate work; no comparative speedup
     measurement or full-suite run is claimed.
+  - [x] 2026-12-07: Extracted mpv executable/thumbfast package checks into a
+    non-VM check; package check and adjusted VM check passed. VM retains
+    user-path integration, backup and repeated activation.
+  - [x] 2026-12-07: Development and libvirt/QEMU passed as an independent
+    parallel pair in 18.74 seconds with isolated runtime directories and
+    4-GiB/no-swap service limits covering drivers and guest processes.
+    Service peaks: 997.6/698.7 MiB. Same prepared drivers passed sequentially
+    in 28.79 seconds; exploratory pair timing is about 35% shorter in parallel,
+    not a full-suite benchmark. See `docs/checks.md` for timing limitations.
 - [ ] Document how to run each tier and investigate the SIGKILL during joint
   check evaluation; do not assume VM count was the cause. Evaluate resource
   limits and sequential execution where needed.
