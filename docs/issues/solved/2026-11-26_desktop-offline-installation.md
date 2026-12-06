@@ -1,5 +1,6 @@
 ---
-status: open
+status: solved
+status-description: "Dependency gap addressed; offline installation accepted on 2026-12-05 without a separate observed countercheck"
 ---
 
 # Desktop installation requests unavailable build dependencies offline
@@ -57,15 +58,11 @@ confirming that it failed for exactly the same reason.
 These changes address the observed dependency gap and diagnostic failure,
 not a general guarantee for arbitrary offline configuration rebuilds.
 
-## Next verification
+## Acceptance
 
-- Build and boot the updated Desktop ISO.
-- Repeat installation without network access and confirm completion.
-- If installation fails, verify that the dialog identifies an existing log
-  containing the original subprocess diagnostics.
-- Determine which generated configuration change invalidates the seed's
-  prebuilt nftables rules; do not assume a manually added rule.
-- Close this issue only after the offline installation countercheck passes.
-
-Do not reformat the failed target merely to inspect diagnostics. Temporary
-logs and generated configuration should be preserved before rebooting.
+On 2026-12-05, the user accepted offline installation without requiring a
+separate observed countercheck, as recorded in `TODO.md`. This supersedes
+the earlier requirement for a successful countercheck. Closure records the implemented
+fixes and user acceptance, not a successful rerun of the original failure.
+The seed invalidation trigger remains unconfirmed; arbitrary offline
+configuration rebuilds and hardware are not covered by this acceptance.

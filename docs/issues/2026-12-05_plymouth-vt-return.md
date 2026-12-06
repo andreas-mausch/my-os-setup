@@ -1,6 +1,9 @@
-# Plymouth return from the initramfs log VT
+---
+status: open
+status-description: "Not fixed; further investigation deferred by the user on 2026-12-05"
+---
 
-Status: not fixed; further investigation deferred by the user on 2026-12-05.
+# Plymouth return from the initramfs log VT
 
 The user stopped this investigation because of its time cost. The issue remains
 documented, but is not an active preparation task or completion blocker. No
