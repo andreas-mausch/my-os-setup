@@ -11,6 +11,7 @@ in
     pkgs.stdenv.cc
     pkgs.opencode
     pkgs.android-tools
+    pkgs.vagrant
     packages.node
     packages.python
     packages.maven
