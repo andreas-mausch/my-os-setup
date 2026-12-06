@@ -28,7 +28,7 @@
             # local file additionally had steam.desktop (gaming only).
             launchers = [
               "preferred://browser"
-              "applications:org.mozilla.Thunderbird.desktop"
+              "applications:thunderbird.desktop"
               "applications:org.gajim.Gajim.desktop"
               "applications:org.kde.konsole.desktop"
             ];
