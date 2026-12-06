@@ -7,5 +7,7 @@
     pkgs.pcsc-tools
     pkgs.opensc
     pkgs.global-platform-pro
+    pkgs.lpac
+    pkgs.easylpac
   ];
 }
