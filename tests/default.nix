@@ -31,7 +31,7 @@
   konsole-tests = import ./konsole.nix { inherit pkgs home-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };
-  development-tests = import ./development.nix { inherit pkgs; };
+  development-tests = import ./development.nix { inherit pkgs home-manager; };
   keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };
   file-associations-tests = import ./file-associations.nix { inherit pkgs home-manager; };
   dolphin-view-tests = import ./dolphin-view.nix { inherit pkgs home-manager; };

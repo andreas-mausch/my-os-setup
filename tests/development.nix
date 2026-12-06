@@ -1,14 +1,18 @@
-{ pkgs }:
+{ pkgs, home-manager }:
 pkgs.testers.runNixOSTest {
   name = "development-toolchains";
+  node.specialArgs.homeManager = home-manager;
   nodes.machine = {
     imports = [ ../modules/development ];
     users.users.test.isNormalUser = true;
+    home-manager.users.test = { };
     virtualisation.memorySize = 2048;
   };
   testScript = ''
     start_all()
     machine.wait_for_unit("multi-user.target")
+    machine.wait_for_unit("home-manager-test.service")
+    machine.succeed("cmp ${../modules/development/opencode-cli.json} /home/test/.config/opencode/cli.json")
     machine.succeed("install -d -o test -g users /home/test/work")
     def user(command):
         import shlex

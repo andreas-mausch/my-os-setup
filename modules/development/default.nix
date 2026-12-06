@@ -3,6 +3,8 @@ let
   packages = import ./packages.nix { inherit pkgs; };
 in
 {
+  imports = [ ../home-manager ];
+  home-manager.sharedModules = [ ./home.nix ];
   environment.systemPackages = [
     pkgs.rustc
     pkgs.cargo
