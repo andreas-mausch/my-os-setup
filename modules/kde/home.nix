@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 {
   # Plasma Manager merges these keys into the real files on activation
   # instead of shipping symlinks that KDE rewrites at runtime. Only values
@@ -11,12 +11,107 @@
 
     # Device-independent touchpad defaults; KWin reads this group for every
     # touchpad (backends/libinput/connection.cpp: [Libinput][Defaults]).
-    # The cursor theme stays unmanaged because its package is not part of
-    # the profile.
-    configFile.kcminputrc."Libinput/Defaults/Touchpad" = {
-      ClickMethod = 2;
-      DisableWhileTyping = false;
-      TapToClick = false;
+    # The cursor theme ships via pkgs.capitaine-cursors (see default.nix).
+    configFile.kcminputrc = {
+      "Libinput/Defaults/Touchpad" = {
+        ClickMethod = 2;
+        DisableWhileTyping = false;
+        TapToClick = false;
+      };
+      Mouse.cursorTheme = "capitaine-cursors";
+    };
+
+    # KWin: single desktop, softer blur and hot-corner overview. Device-
+    # specific values stay out entirely: XWayland scaling and HDR panel
+    # luminance ([Windows_HDR]) are per-machine, KWin detects or stores them
+    # itself. Tiling layouts stay unmanaged too; KWin keeps them per desktop
+    # UUID and recreates them on demand.
+    configFile.kwinrc = {
+      Desktops = {
+        Number = 1; # default 4
+        Rows = 1; # default 2
+      };
+      Effect-blur.BlurStrength = 4; # default 6
+      Effect-overview.BorderActivate = 9; # hot-corner bitmask (default -1)
+      Windows.ElectricBorderMaximize = false; # default true
+    };
+
+    # Keep the intended layout list from modules/keyboard inside the Plasma
+    # session as well: eu-caps by default, both Shifts switch to de-caps.
+    # An unmanaged kxkbrc previously overrode this with a stale eu-only list.
+    configFile.kxkbrc.Layout = {
+      LayoutList = "eu-caps,de-caps";
+      Options = "grp:shifts_toggle";
+      Use = true;
+    };
+
+    # File-confirmation dialogs (kiorc defaults differ from these values);
+    # the keys mirror the local [Confirmations] and [Executable scripts] groups.
+    configFile.kiorc = {
+      Confirmations = {
+        ConfirmDelete = true;
+        ConfirmEmptyTrash = true;
+        ConfirmTrash = false;
+      };
+      "Executable scripts".behaviourOnLaunch = "alwaysAsk";
+    };
+
+    # Klipper: small volatile clipboard (Version stays unmanaged runtime state).
+    configFile.klipperrc.General = {
+      KeepClipboardContents = false; # default true
+      MaxClipItems = 5;
+      SaveImages = true;
+    };
+
+    configFile.kscreenlockerrc = {
+      Daemon.LockGrace = 30; # default 0
+      "Greeter/LnF/General".hideClockWhenIdle = true;
+      # The image itself stays a personal file; Plasma falls back to its
+      # default wallpaper if it is missing on a machine.
+      "Greeter/Wallpaper/org.kde.image/General".Image =
+        "file://${config.home.homeDirectory}/Pictures/Wallpapers/System Shock Wallpaper Stock Photos.jpg";
+    };
+
+    window-rules = [
+      {
+        description = "Window settings for cool-retro-term";
+        match = {
+          window-class = {
+            value = "cool-retro-term";
+            match-whole = false; # local file has no wmclasscomplete key
+          };
+          window-types = [ "normal" ];
+        };
+        apply.decorationpolicy = {
+          value = "none";
+          apply = "initially";
+        };
+      }
+      {
+        # fsplevel 2 = medium focus-stealing prevention, forced. The local
+        # rule stored its title without a titlematch key, which KWin reads as
+        # "ignore", so the rule applies to every Konsole window and the title
+        # stays out here as well.
+        description = "Window settings for org.kde.konsole";
+        match = {
+          window-class = "konsole org.kde.konsole"; # match-whole defaults to true
+          window-types = [ "normal" ];
+        };
+        apply.fsplevel = {
+          value = 2;
+          apply = "force";
+        };
+      }
+    ];
+
+    shortcuts = {
+      plasmashell = {
+        "next activity" = "Meta+A"; # defaults are unset
+        "previous activity" = "Meta+Shift+A";
+      };
+      # Meta+W launches Firefox instead of opening the overview.
+      kwin.Overview = "none";
+      "services/firefox.desktop"."_launch" = "Meta+W";
     };
 
     configFile.kdeglobals = {
