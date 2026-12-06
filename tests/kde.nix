@@ -82,5 +82,10 @@ pkgs.testers.runNixOSTest {
     assert kglobalshortcutsrc["kwin"]["Overview"].startswith("none")
     firefox = next(s for s in kglobalshortcutsrc.sections() if s.startswith("services"))
     assert kglobalshortcutsrc[firefox]["_launch"] == "Meta+W"
+    # Activation installs the desktop scripts; they run on first login.
+    scripts = "/home/test/.local/share/plasma-manager/data"
+    machine.succeed(f"runuser -u test -- grep -q org.kde.konsole.desktop {scripts}/desktop_script_panels.js")
+    machine.succeed(f"runuser -u test -- grep -q org.kde.plasma.dwellclicker {scripts}/desktop_script_panels.js")
+    machine.succeed(f"runuser -u test -- grep -q 'Commander Keen' {scripts}/desktop_script_desktop_wallpaper.js")
   '';
 }

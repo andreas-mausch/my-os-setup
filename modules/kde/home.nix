@@ -1,5 +1,7 @@
 { config, ... }:
 {
+  imports = [ ./panels.nix ];
+
   # Plasma Manager merges these keys into the real files on activation
   # instead of shipping symlinks that KDE rewrites at runtime. Only values
   # that differ from verified KDE defaults are declared; defaults fall back
@@ -112,6 +114,28 @@
       # Meta+W launches Firefox instead of opening the overview.
       kwin.Overview = "none";
       "services/firefox.desktop"."_launch" = "Meta+W";
+    };
+
+    # Desktop wallpaper: the image itself stays a personal file outside the
+    # public repository. This uses the same desktop-script mechanism as
+    # programs.plasma.workspace.wallpaper, but points into the home directory
+    # instead of the Nix store; the guard keeps re-running at login until the
+    # file exists, so the wallpaper applies as soon as it is placed there.
+    startup.desktopScript."desktop_wallpaper" = let
+      wallpaper = "${config.home.homeDirectory}/Pictures/Wallpapers/Commander Keen.jpg";
+    in {
+      preCommands = ''
+        [ -f "${wallpaper}" ] || exit 1
+      '';
+      text = ''
+        let allDesktops = desktops();
+        for (const desktop of allDesktops) {
+            desktop.wallpaperPlugin = "org.kde.image";
+            desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+            desktop.writeConfig("Image", "file://${wallpaper}");
+        }
+      '';
+      priority = 3;
     };
 
     configFile.kdeglobals = {
