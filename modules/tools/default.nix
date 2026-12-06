@@ -69,6 +69,8 @@
     pngquant
     procs
     ptcpdump
+    # Provides pactl; does not enable the PulseAudio daemon.
+    pulseaudio
     progress
     pv
     python3Packages.eyed3
