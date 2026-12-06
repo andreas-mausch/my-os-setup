@@ -10,7 +10,8 @@
       enableUpdateCheck = false;
       enableExtensionUpdateCheck = false;
       userSettings = (builtins.fromJSON (builtins.readFile ./settings.json)) // {
-        "extensions.autoUpdate" = false;
+        # The legacy boolean triggers a startup migration that writes settings.
+        "extensions.autoUpdate" = "off";
         "vscode-hurl-runner.hurlPath" = "${pkgs.hurl}/bin/hurl";
       };
     };

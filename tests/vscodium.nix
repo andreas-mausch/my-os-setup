@@ -25,10 +25,11 @@ pkgs.testers.runNixOSTest {
     settings = json.loads(settings)
     assert settings["telemetry.telemetryLevel"] == "off"
     assert settings["gitlens.telemetry.enabled"] is False
-    assert settings["extensions.autoUpdate"] is False
+    assert settings["extensions.autoUpdate"] == "off"
     assert settings["extensions.autoCheckUpdates"] is False
     assert settings["update.mode"] == "none"
     assert settings["workbench.activityBar.location"] == "hidden"
+    assert "workbench.colorTheme" not in settings
     extensions = machine.succeed("runuser -u test -- codium --list-extensions").lower().splitlines()
     expected = {"editorconfig.editorconfig", "dbaeumer.vscode-eslint", "eamodio.gitlens", "vue.volar", "stylelint.vscode-stylelint", "jebbs.plantuml", "patbenatar.advanced-new-file", "jellydn.vscode-hurl-runner"}
     assert set(extensions) == expected, extensions

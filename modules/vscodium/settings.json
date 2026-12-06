@@ -18,7 +18,6 @@
     },
     "window.zoomLevel": 0,
     "workbench.activityBar.location": "hidden",
-    "workbench.colorTheme": "Quiet Light",
     "workbench.editor.enablePreview": false,
     "workbench.startupEditor": "none",
     "[typescript]": {
