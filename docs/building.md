@@ -102,6 +102,36 @@ Installed systems additionally expose their configured hostname as a target for 
 Artifacts appear through `result/`, not inside `build/`. Check actual image size before choosing/writing a USB drive.
 AI/Full weights alone need roughly 115 GB; store/build requirements exceed image size. SquashFS compression is disabled.
 
+## SquashFS compression benchmark
+
+Desktop payload benchmark, 2026-12-06, repository revision `9d33485`,
+Nixpkgs revision `c555305170f8bdcc9d420912c04cdf3d6d61d08c`.
+These are **SquashFS payload sizes**, not finished ISO sizes. Boot files and
+ISO filesystem overhead are additional. The project still disables compression
+in `build/live.nix`; the pinned NixOS default is Zstd level 19.
+
+| Compression | Build time  | SquashFS size |
+| ----------- | ----------- | ------------- |
+| None        | 1 min 30 s  | 24.73 GiB     |
+| Zstd 3      | 1 min 20 s  | 9.76 GiB      |
+| Zstd 5      | 1 min 21 s  | 9.54 GiB      |
+| Zstd 9      | 2 min 6 s   | 9.33 GiB      |
+| Zstd 19     | 22 min 10 s | 8.78 GiB      |
+
+Each run uses the pinned NixOS `nixos/lib/make-squashfs.nix` builder and the
+same `nixosConfigurations.installer-desktop.config.isoImage.storeContents`
+as the previously built Desktop ISO, including its offline repository input.
+Settings: four build cores, 1 MiB blocks, and the builder's standard metadata
+and deduplication settings. Compression is `zstd -Xcompression-level LEVEL`,
+or `null` for the uncompressed reference.
+
+Times are wall-clock durations of `nix build`, including evaluation and
+preparation, not isolated compressor CPU times. Runs are sequential, with one
+measurement per setting and no deliberate cache warm-up. The first compressed
+run also builds `closure-info`; later runs may benefit from filesystem caches.
+Treat timings as indicative, not statistically controlled comparisons.
+No boot, installation or decompression performance is measured here.
+
 ## Gufo binary cache
 
 Gufo follows its default branch through `github:gufo-org/gufo`; `flake.lock` fixes the exact build revision.
