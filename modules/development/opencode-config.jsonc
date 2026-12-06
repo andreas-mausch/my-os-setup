@@ -9,7 +9,7 @@
       "docsets": {
         "type": "local",
         "command": [
-          "/home/neonew/Documents/coding/neonew/generative-ai/docset-mcp/target/release/docset-mcp"
+          "{env:HOME}/Documents/coding/neonew/generative-ai/docset-mcp/target/release/docset-mcp"
         ]
       }
     }
