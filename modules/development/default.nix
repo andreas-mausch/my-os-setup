@@ -11,7 +11,6 @@ in
     pkgs.stdenv.cc
     pkgs.opencode
     pkgs.android-tools
-    pkgs.vagrant
     pkgs.minikube
     pkgs.k3s
     packages.node
