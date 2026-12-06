@@ -69,6 +69,8 @@
     pciutils
     pgpdump
     pngquant
+    # Provides pdfimages and other PDF command-line utilities.
+    poppler-utils
     procs
     ptcpdump
     # Provides pactl; does not enable the PulseAudio daemon.
@@ -85,6 +87,8 @@
     rabbitmqadmin-ng
     ripgrep
     s-tui
+    # Provides scanimage; scanner access is configured separately.
+    sane-backends
     sequoia-sq
     smartmontools
     sshfs
