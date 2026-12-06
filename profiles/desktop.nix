@@ -12,6 +12,7 @@
     ../modules/firefox
     ../modules/gajim
     ../modules/mpv
+    ../modules/obs-studio
     ../modules/calculator
     ../modules/tools/desktop.nix
     ../modules/vscodium
