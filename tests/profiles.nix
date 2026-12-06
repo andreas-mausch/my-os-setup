@@ -187,6 +187,12 @@ let
     );
     assert target.services.printing.enable == desktop;
     assert target.hardware.sane.enable == desktop;
+    assert !desktop || lib.elem build.target.pkgs.kdePackages.kdeconnect target.environment.systemPackages;
+    assert !desktop
+      || (
+        lib.elem { from = 1714; to = 1716; } target.networking.firewall.allowedTCPPortRanges
+        && lib.elem { from = 1714; to = 1716; } target.networking.firewall.allowedUDPPortRanges
+      );
     assert !build.installer.pkgs.espeak.mbrolaSupport;
     assert !build.target.pkgs.espeak.mbrolaSupport;
     assert live.services.speechd.enable;

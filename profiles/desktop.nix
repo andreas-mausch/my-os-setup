@@ -33,6 +33,7 @@
     ../modules/vpn
     ../modules/keyboard
     ../modules/dolphin
+    ../modules/kde-connect
     ../modules/microphone
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
