@@ -33,6 +33,7 @@
     rawtherapee
     scrcpy
     sqlitebrowser
+    thunderbird
     xorg.xfd
     xorg.xinput
     yad
