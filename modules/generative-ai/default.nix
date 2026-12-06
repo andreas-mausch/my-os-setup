@@ -93,6 +93,9 @@ in
           "--speculative mtp"
           "--mtp-model ${qwen38FlashNextDirectory}/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
           "--mmproj ${qwen38FlashNextDirectory}/mmproj-BF16.gguf"
+          "--think on"
+          "--preserve-thinking on"
+          "--reasoning-effort low"
           "--sessions 2"
           "--context 262144"
         ];

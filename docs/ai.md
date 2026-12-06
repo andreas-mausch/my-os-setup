@@ -13,9 +13,9 @@ sudo systemctl stop gufo
 
 The service does not start at boot and is not exposed on the LAN. Its OpenAI-compatible API is
 `http://127.0.0.1:8080/v1`, with model name `flash-next`. Configuration uses two sessions with the model-native
-262,144-token context each and MTP; the BF16 image projector is passed explicitly because the layout places it beside
-the shard directory rather than beside the model file. Stop the service before demanding games to release
-GPU/model memory. Run `gufo diagnose` on actual target hardware.
+262,144-token context each and MTP; reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is
+passed explicitly because the layout places it beside the shard directory rather than beside the model file. Stop the service
+before demanding games to release GPU/model memory. Run `gufo diagnose` on actual target hardware.
 
 The lock-selected Gufo build uses a ROCm `gfx1151` backend. Other GPUs need a suitable backend/build, and memory/context settings
 must fit the actual device. Installation or `gufo --version` is not inference evidence; real hardware or passthrough
