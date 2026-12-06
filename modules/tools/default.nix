@@ -96,6 +96,7 @@
     strace
     stress-ng
     svgo
+    timg
     usql
     # Includes hwclock.
     util-linux
