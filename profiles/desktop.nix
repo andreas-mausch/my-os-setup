@@ -22,6 +22,7 @@
     ../modules/smartcards
     ../modules/qemu
     ../modules/image-viewer
+    ../modules/konsole
     ../modules/ebooks/desktop.nix
     ../modules/wireshark/desktop.nix
     ../modules/file-associations

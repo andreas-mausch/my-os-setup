@@ -28,6 +28,7 @@
   openpgp-tests = import ./openpgp.nix { inherit pkgs home-manager; };
   qemu-tests = import ./qemu.nix { inherit pkgs home-manager; };
   image-viewer-tests = import ./image-viewer.nix { inherit pkgs home-manager; };
+  konsole-tests = import ./konsole.nix { inherit pkgs home-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };
   development-tests = import ./development.nix { inherit pkgs; };
