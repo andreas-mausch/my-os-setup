@@ -3,7 +3,7 @@
     "editor.dragAndDrop": false,
     "editor.fontFamily": "'Source Code Pro', 'DejaVu Sans Mono', Menlo, Monaco, 'Courier New', monospace",
     "editor.fontSize": 12,
-    "editor.hover.enabled": false,
+    "editor.hover.enabled": "off",
     "editor.minimap.enabled": false,
     "eslint.format.enable": true,
     "explorer.confirmDragAndDrop": false,
@@ -16,7 +16,6 @@
     "search.exclude": {
         "package-lock.json": true
     },
-    "window.zoomLevel": 0,
     "workbench.activityBar.location": "hidden",
     "workbench.editor.enablePreview": false,
     "workbench.startupEditor": "none",

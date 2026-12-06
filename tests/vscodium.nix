@@ -30,6 +30,8 @@ pkgs.testers.runNixOSTest {
     assert settings["update.mode"] == "none"
     assert settings["workbench.activityBar.location"] == "hidden"
     assert "workbench.colorTheme" not in settings
+    assert settings["editor.hover.enabled"] == "off"
+    assert "window.zoomLevel" not in settings
     extensions = machine.succeed("runuser -u test -- codium --list-extensions").lower().splitlines()
     expected = {"editorconfig.editorconfig", "dbaeumer.vscode-eslint", "eamodio.gitlens", "vue.volar", "stylelint.vscode-stylelint", "jebbs.plantuml", "patbenatar.advanced-new-file", "jellydn.vscode-hurl-runner"}
     assert set(extensions) == expected, extensions
