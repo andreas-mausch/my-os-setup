@@ -2,11 +2,16 @@
   pkgs,
   builds,
   profiles,
-}:
-let
-  lib = pkgs.lib;
-  cache = import ../modules/generative-ai/cache.nix;
-  modelDirectoryOptions = [
+  checkModelPaths ? true,
+  invalidModelPaths ? [
+    "/"
+    "relative/models"
+    "/srv/models/../etc"
+    "/srv/models/."
+    "/srv//models"
+    "/srv/models/"
+  ],
+  modelDirectoryOptions ? [
     [ "directory" ]
     [
       "text-generation"
@@ -17,38 +22,33 @@ let
       "qwen38FlashNext"
       "directory"
     ]
-  ];
+  ],
+}:
+let
+  lib = pkgs.lib;
+  cache = import ../modules/generative-ai/cache.nix;
   modelPathsValid = lib.all (
     option:
-    lib.all
-      (
-        path:
-        let
-          modified = builds.ai.target.extendModules {
-            modules = [
-              (lib.setAttrByPath (
-                [
-                  "generative-ai"
-                  "models"
-                ]
-                ++ option
-              ) path)
-            ];
-          };
-          result = builtins.tryEval (
-            builtins.deepSeq (lib.getAttrFromPath option modified.config.generative-ai.models) true
-          );
-        in
-        !result.success
-      )
-      [
-        "/"
-        "relative/models"
-        "/srv/models/../etc"
-        "/srv/models/."
-        "/srv//models"
-        "/srv/models/"
-      ]
+    lib.all (
+      path:
+      let
+        modified = builds.ai.target.extendModules {
+          modules = [
+            (lib.setAttrByPath (
+              [
+                "generative-ai"
+                "models"
+              ]
+              ++ option
+            ) path)
+          ];
+        };
+        result = builtins.tryEval (
+          builtins.deepSeq (lib.getAttrFromPath option modified.config.generative-ai.models) true
+        );
+      in
+      !result.success
+    ) invalidModelPaths
   ) modelDirectoryOptions;
   valid = lib.all (
     name:
@@ -233,7 +233,7 @@ let
   ) (builtins.attrNames profiles);
 in
 assert valid;
-assert modelPathsValid;
+assert !checkModelPaths || modelPathsValid;
 assert !((import ../flake.nix) ? nixConfig);
 pkgs.runCommand "installer-profile-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
   python3 ${./test_profiles.py} ${

@@ -1,10 +1,26 @@
 ---
-status: open
+status: closed
+status-description: >-
+  Closed following the user's assessment on 2026-12-07 that this is likely
+  resolved, consistent with the earlier successful wake correction.
+  No confirmed reproducible M5 failure or technical fix established.
 ---
 
 # No image after automatic screen shutdown on the Bosgame M5
 
 ## Observation
+
+### Closure, 2026-12-07
+
+The user considers this issue likely resolved. This is consistent with
+the earlier correction that the M5 responds again and the initial wake
+attempt may have been incorrect. Close the issue without claiming a
+verified technical fix or a new hardware retest. Reopen if the symptom
+recurs reproducibly.
+
+The original report, causal reasoning and proposed diagnostics below are
+historical investigation notes. In particular, they do not establish a
+shared M5/VM failure or rule out specific causes for the corrected report.
 
 ### Later user correction, 2026-11-26
 
@@ -39,7 +55,7 @@ common software layer is Plasma/KWin while the driver layer differs.
 amdgpu ships with the kernel, so the driver version follows the kernel
 version; the DMUB/DC firmware comes from the same pinned nixpkgs.
 
-## Hypotheses
+## Historical hypotheses (unverified)
 
 Given the VM uses QXL, no driver bug can explain both environments; a
 shared cause must live in the layer they share, the Plasma stack from the
@@ -61,7 +77,7 @@ same image.
 3. Combined trigger: Plasma's DPMS off exposes a driver-side wake bug on
    the M5 while the VM variant fails purely in the compositor.
 
-## Next verification
+## Historical verification plan (only if the symptom recurs)
 
 The installed systems do not enable SSH yet (planned separately as TODO
 task 4), so evidence during a future blank needs temporary SSH or the TV

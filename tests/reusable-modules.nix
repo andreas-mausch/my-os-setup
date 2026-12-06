@@ -6,6 +6,7 @@
   home-manager,
   plasma-manager,
   profiles,
+  moduleNames ? null,
 }:
 let
   modulePaths = builtins.mapAttrs (_: spec: spec.profile) profiles // {
@@ -244,7 +245,7 @@ let
         "full"
       ];
     true
-  ) (builtins.attrNames modulePaths);
+  ) (if moduleNames == null then builtins.attrNames modulePaths else moduleNames);
 in
 assert valid;
 pkgs.runCommand "reusable-module-tests" { } ''

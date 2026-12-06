@@ -9,6 +9,69 @@
   builds,
   profiles,
 }:
+let
+  profileChecks = pkgs.lib.mapAttrs' (
+    name: spec:
+    pkgs.lib.nameValuePair "profile-${name}-tests" (
+      import ./profiles.nix {
+        inherit pkgs builds;
+        profiles = {
+          ${name} = spec;
+        };
+        checkModelPaths = false;
+      }
+    )
+  ) profiles;
+  reusableChecks =
+    pkgs.lib.genAttrs
+      (map (name: "reusable-${name}-tests") (builtins.attrNames profiles ++ [ "generative-ai" ]))
+      (
+        check:
+        import ./reusable-modules.nix {
+          inherit
+            pkgs
+            nixpkgs
+            gufoPackage
+            firefoxAddons
+            home-manager
+            plasma-manager
+            profiles
+            ;
+          moduleNames = [ (pkgs.lib.removeSuffix "-tests" (pkgs.lib.removePrefix "reusable-" check)) ];
+        }
+      );
+  modelOptions = [
+    [ "directory" ]
+    [
+      "text-generation"
+      "directory"
+    ]
+    [
+      "text-generation"
+      "qwen38FlashNext"
+      "directory"
+    ]
+  ];
+  invalidPaths = [
+    "/"
+    "relative/models"
+    "/srv/models/../etc"
+    "/srv/models/."
+    "/srv//models"
+    "/srv/models/"
+  ];
+  modelChecks = builtins.listToAttrs (
+    pkgs.lib.imap0 (index: entry: {
+      name = "model-path-${toString index}-tests";
+      value = import ./profiles.nix {
+        inherit pkgs builds;
+        profiles = { };
+        modelDirectoryOptions = [ entry.option ];
+        invalidModelPaths = [ entry.path ];
+      };
+    }) (pkgs.lib.concatMap (option: map (path: { inherit option path; }) invalidPaths) modelOptions)
+  );
+in
 {
   fish-tests = import ./fish.nix { inherit pkgs; };
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
@@ -80,7 +143,6 @@
         python3 ${./test_repository.py} ${../modules/installer/calamares/main.py}
         touch "$out"
       '';
-  profile-tests = import ./profiles.nix { inherit pkgs builds profiles; };
   time-sync-tests =
     pkgs.runCommand "time-sync-tests"
       {
@@ -111,15 +173,7 @@
         python3 ${./test_uki_entries.py} ${../modules/uki/entries.py}
         touch "$out"
       '';
-  reusable-module-tests = import ./reusable-modules.nix {
-    inherit
-      pkgs
-      nixpkgs
-      gufoPackage
-      firefoxAddons
-      home-manager
-      plasma-manager
-      profiles
-      ;
-  };
 }
+// profileChecks
+// reusableChecks
+// modelChecks

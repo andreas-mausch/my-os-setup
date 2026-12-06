@@ -2,9 +2,9 @@
 
 ## Priority: streamline checks and VM coverage
 
-- [ ] Separate fast static/script checks, change-specific VM tests and the
-  complete VM suite. Run relevant checks for small fixes; reserve the full
-  VM suite for broad integration changes or releases.
+- [x] 2026-12-07: Separate fast script/package, broad configuration and VM
+  checks in `tests/tiers.nix`; document focused and agreed sequential tier
+  runs in `docs/checks.md`. Full VM runs remain opt-in.
 - [ ] Audit VM tests: move pure package/configuration assertions to static
   checks; retain VM coverage for boot, remote unlock, PAM/GPG and actual
   Home Manager activation, including repeated activation. Avoid redundant
@@ -12,6 +12,19 @@
 - [ ] Document how to run each tier and investigate the SIGKILL during joint
   check evaluation; do not assume VM count was the cause. Evaluate resource
   limits and sequential execution where needed.
+  - [x] 2026-12-07: Kernel logs distinguish global OOM from the temporary
+    4-GiB evaluator cgroup limit. Current session has no fixed memory cap.
+    Split profile/module matrices and invalid model-path cases into individual
+    checks, preserving assertions; tier inventory completeness checked without
+    evaluating the systems. No successful matrix rerun is claimed yet.
+  - [x] 2026-12-07: User agreed to a 4-GiB evaluator limit without swap.
+    Desktop profile evaluation passed at 1.99 GiB peak RSS; reusable Desktop
+    module evaluation passed at 0.87 GiB. These are targeted evaluation
+    results, not a full matrix or build-time test run.
+  - [x] 2026-12-07: All 29 split profile/module/model-path evaluations passed
+    sequentially with the agreed 4-GiB limit and no swap. Highest peak RSS:
+    2.54 GiB for Full. Build-time tests and the six other configuration checks
+    are not covered by this measurement.
 
 ## Second priority: separate GPG passphrases through KWallet
 

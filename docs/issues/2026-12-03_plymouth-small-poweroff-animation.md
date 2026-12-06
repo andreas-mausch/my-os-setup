@@ -1,8 +1,8 @@
 ---
 status: open
 status-description: >-
-  Plymouth animation appears much smaller during poweroff than during boot
-  on the real Desktop test PC. Root cause unconfirmed.
+  Display-height scaling implemented; user confirmed satisfactory animation
+  size in the VM on 2026-12-07. Original real-PC poweroff case remains unverified.
 ---
 
 # Plymouth animation is too small during poweroff
@@ -33,6 +33,11 @@ unchanged. The theme package builds successfully; real boot/poweroff validation
 is still pending.
 
 ## Remaining investigation
+
+On 2026-12-07, the user confirmed that the animation looks good in the
+installed VM while reviewing this poweroff issue. No resolution measurements
+or boot/poweroff comparison were collected for this confirmation. This is
+positive VM evidence, not verification of the original real-PC report.
 
 1. Compare boot and poweroff photographs on the same display.
 2. Record display resolution, desktop scaling, GPU driver and Plymouth theme.

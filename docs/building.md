@@ -13,9 +13,12 @@ configuration. Do not update dependencies just to repeat a build.
 ```bash
 nix fmt
 nix build .#checks.x86_64-linux.installer-tests
-nix build .#checks.x86_64-linux.profile-tests
-nix build .#checks.x86_64-linux.reusable-module-tests
+nix build --max-jobs 1 .#checks.x86_64-linux.profile-desktop-tests
+nix build --max-jobs 1 .#checks.x86_64-linux.reusable-desktop-tests
 ```
+
+See [check tiers and memory](checks.md) for focused versus full-suite execution,
+the split profile/module matrix and the observed evaluator OOM failures.
 
 Focused tests do not prove a complete installation or boot.
 When verifying offline installation, boot a finished ISO in a UEFI VM **without a network adapter**, choose identity and
