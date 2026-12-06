@@ -193,6 +193,12 @@ let
         lib.elem { from = 1714; to = 1716; } target.networking.firewall.allowedTCPPortRanges
         && lib.elem { from = 1714; to = 1716; } target.networking.firewall.allowedUDPPortRanges
       );
+    assert !desktop
+      || (
+        lib.elem build.target.pkgs.kdePackages.plasma-vault target.environment.systemPackages
+        && lib.elem build.target.pkgs.gocryptfs target.environment.systemPackages
+        && target.programs.fuse.enable
+      );
     assert !build.installer.pkgs.espeak.mbrolaSupport;
     assert !build.target.pkgs.espeak.mbrolaSupport;
     assert live.services.speechd.enable;

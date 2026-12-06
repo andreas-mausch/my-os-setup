@@ -34,6 +34,7 @@
     ../modules/keyboard
     ../modules/dolphin
     ../modules/kde-connect
+    ../modules/vault
     ../modules/microphone
     (import ../modules/spice.nix { inherit pkgs; }).nixosModule
   ];
