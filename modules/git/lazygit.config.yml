@@ -4,4 +4,10 @@ git:
   autoFetch: false
   diffRenderers:
     - colorArg: always
-      command: delta --dark --paging=never
+      # --no-gitconfig keeps delta's global side-by-side=true out of lazygit's
+      # narrow diff panel (the --side-by-side flag takes no value before
+      # delta 0.23, and DELTA_SIDE_BY_SIDE cannot override git config).
+      # Hunk-header and line numbers mirror the global delta settings.
+      # TODO(next flake update, delta >= 0.23): simplify to
+      # `delta --dark --paging=never --side-by-side=false`.
+      command: delta --dark --paging=never --no-gitconfig --hunk-header-style=omit --line-numbers
