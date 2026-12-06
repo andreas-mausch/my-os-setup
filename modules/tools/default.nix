@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
+    _7zz
     # Includes aconnect and aseqdump for ALSA MIDI.
     alsa-utils
     ansifilter
@@ -107,6 +108,6 @@
     yq-go
     # Includes zbarimg for files and zbarcam for camera scanning.
     zbar
-    # eza, pass, rclone and btop (instead of Zenith) have their own modules.
+    zip
   ];
 }
