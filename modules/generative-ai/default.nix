@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   gufoPackage,
   ...
 }:
@@ -61,7 +62,11 @@ in
         value = "unlimited";
       }
     ];
-    environment.systemPackages = [ gufoPackage ];
+    environment.systemPackages = [
+      gufoPackage
+      pkgs.llama-cpp
+      pkgs.stable-diffusion-cpp
+    ];
     environment.variables.GUFO_MODELS_DIR = modelsDirectory;
     systemd.tmpfiles.rules = [
       "d /var/lib/gufo 0755 gufo gufo -"
