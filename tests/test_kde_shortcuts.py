@@ -32,10 +32,10 @@ with tempfile.TemporaryDirectory() as directory:
         "servicemenu_geeqie-images.desktop::openGeeqie": "Ctrl+Shift+I",
     }
     new = pathlib.Path(directory) / "new" / "gwenviewui.rc"
-    subprocess.run([sys.executable, script, str(new), "quit=Ctrl+Q; Ctrl+W"], check=True)
+    subprocess.run([sys.executable, script, str(new), "file_quit=Ctrl+Q; Ctrl+W"], check=True)
     root = ET.parse(new).getroot()
     assert root.get("name") == "gwenview"
     assert root.get("version") == "1"
     actions = {a.get("name"): a.get("shortcut") for a in root.findall("ActionProperties/Action")}
-    assert actions == {"quit": "Ctrl+Q; Ctrl+W"}
+    assert actions == {"file_quit": "Ctrl+Q; Ctrl+W"}
 print("KDE shortcut updates, preservation, backup and repeat execution passed.")

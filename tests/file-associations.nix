@@ -53,6 +53,6 @@ pkgs.testers.runNixOSTest {
     assert actions["undo_close_tab"] == ""
     xml = machine.succeed("cat /home/test/.local/share/kxmlgui5/gwenview/gwenviewui.rc")
     actions = {a.get("name"): a.get("shortcut") for a in ET.fromstring(xml).findall("ActionProperties/Action")}
-    assert actions == {"quit": "Ctrl+Q; Ctrl+W"}
+    assert actions == {"file_quit": "Ctrl+Q; Ctrl+W"}
   '';
 }

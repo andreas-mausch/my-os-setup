@@ -150,6 +150,6 @@ in
   '';
   home.activation.gwenviewShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     ${pkgs.python3}/bin/python ${./kde-shortcut.py} "$HOME/.local/share/kxmlgui5/gwenview/gwenviewui.rc" \
-      "quit=Ctrl+Q; Ctrl+W"
+      "file_quit=Ctrl+Q; Ctrl+W"
   '';
 }
