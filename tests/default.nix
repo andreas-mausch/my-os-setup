@@ -47,6 +47,12 @@
         python3 ${./test_kde_shortcuts.py} ${../modules/file-associations/kde-shortcut.py}
         touch "$out"
       '';
+  audacity-config-tests =
+    pkgs.runCommand "audacity-config-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
+      ''
+        python3 ${./test_audacity_config.py} ${../modules/tools/audacity-config.py}
+        touch "$out"
+      '';
   mpv-tests = import ./mpv.nix { inherit pkgs home-manager; };
   offline-assembly-tests = import ./offline-assembly.nix { inherit pkgs builds; };
   remote-unlock-tests = import ./remote-unlock.nix { inherit pkgs builds; };

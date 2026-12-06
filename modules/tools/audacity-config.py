@@ -4,10 +4,11 @@ import configparser
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 
 
-def configure(path):
+def configure(path, version):
     config = configparser.ConfigParser(interpolation=None)
     config.optionxform = str
     if path.exists():
@@ -18,6 +19,9 @@ def configure(path):
         "application": {
             "hasCompletedFirstLaunchSetup": "true",
             "welcomeDialogShowOnStartup": "false",
+            # Audacity overrides suppression when this is older than its
+            # version + "." + build string (empty in the Nixpkgs release).
+            "welcomeDialogLastShownVersion": version + ".",
             "checkForUpdate": "false",
             "sendAnonymousUsageInfo": "false",
             "instanceId": "",
@@ -45,4 +49,4 @@ def configure(path):
 
 if __name__ == "__main__":
     config_home = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
-    configure(config_home / "Audacity" / "Audacity4.ini")
+    configure(config_home / "Audacity" / "Audacity4.ini", sys.argv[1])
