@@ -30,6 +30,44 @@ pre-lock guarantee. It runs only during a graphical session. Successful
 password unlock repopulates the cache. Same-user processes can request
 private-key operations while credentials are cached.
 
+## Debugging passphrase presetting
+
+The nixpkgs PAM module offers no `debug` option for `gnupg`. Success is
+otherwise silent: only failures reach the journal. To watch presetting
+temporarily, convert the generated PAM files for the two configured
+services into writable copies and append the module's `debug` option:
+
+```bash
+for service in sddm kde; do
+  sudo cp --remove-destination "$(readlink -f "/etc/pam.d/$service")" "/etc/pam.d/$service"
+  sudo sed -i '/pam_gnupg\.so/ s/$/ debug/' "/etc/pam.d/$service"
+done
+journalctl -f | grep pam_gnupg
+```
+
+PAM reads its configuration on every authentication, so no service restart
+is needed. Trigger an SDDM login and a KDE lock/unlock. Expect
+`stored passphrase` when the password is captured and
+`presetting succeeded` when `gpg-agent` accepted it: during session open
+for SDDM (`store-only`) and directly in the auth phase for the `kde`
+unlock service. `presetting failed` means the agent rejected the
+passphrase; separate `pam_gnupg_helper` entries name I/O problems such as
+a missing or unreadable `~/.config/pam-gnupg`. Messages never contain the
+passphrase itself, but unlock events become visible in the journal, so
+remove the override afterwards. `sudo` prompts use the `sudo` PAM service
+and are not preset or affected.
+
+These two files are transient overrides outside the declarative system;
+`sudo nixos-rebuild switch` restores the generated symlinks. A
+non-invasive check after login or unlock (no debug needed):
+
+```bash
+gpg-connect-agent --no-autostart "CHECKPASSPHRASE <keygrip>" /bye
+```
+
+`S Assuming that the passphrase is cached` confirms a live cache entry
+for that keygrip.
+
 ## SSH authentication
 
 NixOS enables the GPG SSH socket and sets `SSH_AUTH_SOCK` when it is unset.
