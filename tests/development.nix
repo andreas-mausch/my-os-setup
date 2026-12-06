@@ -13,6 +13,7 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("multi-user.target")
     machine.wait_for_unit("home-manager-test.service")
     machine.succeed("cmp ${../modules/development/opencode-cli.json} /home/test/.config/opencode/cli.json")
+    machine.succeed("cmp ${../modules/development/opencode-config.jsonc} /home/test/.config/opencode/opencode.jsonc")
     machine.succeed("install -d -o test -g users /home/test/work")
     def user(command):
         import shlex
