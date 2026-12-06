@@ -116,5 +116,42 @@ capture permissions, libvirt and encrypted boot. Static assertions alone cannot
 replace these behaviors. Keep those tests available but out of the routine
 fast tier. Move isolated package/configuration assertions to non-VM checks only
 where doing so removes real duplication without losing integration coverage.
-This tier split does not claim that the full VM audit or a fresh full suite has
-been completed.
+This tier split does not claim a fresh full-suite run.
+
+### First consolidation: small application homes
+
+`application-home-tests` replaces the four separate `yt-dlp-tests`,
+`gnucash-tests`, `image-viewer-tests` and `konsole-tests` VMs. One node imports
+all four modules and activates their Home Manager configuration once. Named
+subtests preserve the original application startup, argument parsing, upstream
+accelerator compatibility, immutable deployed files, font matching and Konsole
+configuration assertions. This removes three guest boots and three separate
+test-system assemblies from a full run; it does not imply a measured percentage
+speedup. For changes to any of these modules, run this one shared check.
+
+The targeted combined integration check passed on 2026-12-07 in 28.59 seconds
+including test-system assembly (21 derivations built). Client peak RSS was
+695,212 KiB (about 0.66 GiB), under the 4-GiB/no-swap scope. This measures
+the Nix client, not the daemon's VM/build memory. The four old checks were not
+rerun for a timing comparison, so no measured speedup ratio is claimed.
+
+These applications share a user and home, so this check additionally exercises
+coexistence. It no longer proves isolated activation of each module. The
+reusable-profile checks remain separate, as do activation conflict/backup and
+restart tests in Firefox and Helix.
+
+Keep the following behavioral boundaries rather than collapsing every test
+into a single large VM:
+
+- Remote/local encrypted boot, graphical unlock and stale-alias storage cases:
+  distinct boot and device paths.
+- OpenPGP: PAM, agent and authentication/security behavior.
+- Wireshark and libvirt: privileged capture/service/group boundaries.
+- Firefox and Helix: conflicting files and actual repeated activation.
+- VSCodium, KDE, file associations and Dolphin: application-specific writable
+  state, immutable settings or activation scripts.
+- GPX and e-books: actual format conversion/OCR, not just package existence.
+
+Further extraction of pure package/configuration assertions is still pending;
+the first consolidation deliberately preserves all existing assertions rather
+than substituting static checks for real activation.

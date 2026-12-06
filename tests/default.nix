@@ -86,13 +86,10 @@ in
   tools-tests = import ./tools.nix { inherit pkgs builds; };
   vscodium-tests = import ./vscodium.nix { inherit pkgs home-manager vscodeExtensions; };
   gpx-tests = import ./gpx.nix { inherit pkgs home-manager; };
-  yt-dlp-tests = import ./yt-dlp.nix { inherit pkgs home-manager; };
-  gnucash-tests = import ./gnucash.nix { inherit pkgs home-manager; };
+  application-home-tests = import ./application-home.nix { inherit pkgs home-manager; };
   encryption-tests = import ./encryption.nix { inherit pkgs; };
   openpgp-tests = import ./openpgp.nix { inherit pkgs home-manager; };
   qemu-tests = import ./qemu.nix { inherit pkgs home-manager; };
-  image-viewer-tests = import ./image-viewer.nix { inherit pkgs home-manager; };
-  konsole-tests = import ./konsole.nix { inherit pkgs home-manager; };
   kde-tests = import ./kde.nix { inherit pkgs home-manager plasma-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };

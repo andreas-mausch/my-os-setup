@@ -9,6 +9,11 @@
   checks; retain VM coverage for boot, remote unlock, PAM/GPG and actual
   Home Manager activation, including repeated activation. Avoid redundant
   coverage without losing behavioral tests.
+  - [x] 2026-12-07: Four small application-home VMs replaced by one shared
+    node with named subtests and all original assertions. Targeted integration
+    check passed in 28.59 seconds including uncached test-system assembly.
+    Pure-assertion extraction remains separate work; no comparative speedup
+    measurement or full-suite run is claimed.
 - [ ] Document how to run each tier and investigate the SIGKILL during joint
   check evaluation; do not assume VM count was the cause. Evaluate resource
   limits and sequential execution where needed.
