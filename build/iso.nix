@@ -6,6 +6,7 @@
   firefox-addons,
   vscode-extensions,
   home-manager,
+  plasma-manager,
   system,
   name,
   profileSpec,
@@ -32,6 +33,7 @@ let
         nixpkgs
         firefox-addons
         home-manager
+        plasma-manager
         vscode-extensions
         ;
     }

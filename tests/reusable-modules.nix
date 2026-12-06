@@ -4,6 +4,7 @@
   gufoPackage,
   firefoxAddons,
   home-manager,
+  plasma-manager,
   profiles,
 }:
 let
@@ -18,6 +19,7 @@ let
         specialArgs = {
           inherit gufoPackage firefoxAddons;
           homeManager = home-manager;
+          plasmaManager = plasma-manager;
         };
         modules = [
           home-manager.nixosModules.home-manager

@@ -5,6 +5,7 @@
   firefoxAddons,
   vscodeExtensions,
   home-manager,
+  plasma-manager,
   builds,
   profiles,
 }:
@@ -29,7 +30,7 @@
   qemu-tests = import ./qemu.nix { inherit pkgs home-manager; };
   image-viewer-tests = import ./image-viewer.nix { inherit pkgs home-manager; };
   konsole-tests = import ./konsole.nix { inherit pkgs home-manager; };
-  kde-tests = import ./kde.nix { inherit pkgs home-manager; };
+  kde-tests = import ./kde.nix { inherit pkgs home-manager plasma-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };
   development-tests = import ./development.nix { inherit pkgs home-manager; };
@@ -107,6 +108,7 @@
       gufoPackage
       firefoxAddons
       home-manager
+      plasma-manager
       profiles
       ;
   };

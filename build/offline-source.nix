@@ -151,6 +151,7 @@ let
             pkgs = nixpkgs.legacyPackages.${system};
           }).firefox-addons;
           specialArgs.homeManager = inputs.home-manager;
+          specialArgs.plasmaManager = inputs.plasma-manager;
           specialArgs.vscodeExtensions = (inputs.vscode-extensions.extensions.${system}.forVSCodeVersion nixpkgs.legacyPackages.${system}.vscodium.version).open-vsx-release;
           ${lib.optionalString withAI ''
             specialArgs.gufoPackage = import (my-os-setup + "/modules/generative-ai/gufo.nix") {

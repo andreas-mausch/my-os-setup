@@ -8,6 +8,11 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    plasma-manager = {
+      url = "github:nix-community/plasma-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions";
       flake = false;
@@ -34,6 +39,7 @@
       firefox-addons,
       vscode-extensions,
       home-manager,
+      plasma-manager,
       ssh-keys,
       repository,
     }:
@@ -79,6 +85,7 @@
           specialArgs = {
             inherit firefoxAddons vscodeExtensions;
             homeManager = home-manager;
+            plasmaManager = plasma-manager;
           }
           // nixpkgs.lib.optionalAttrs profileSpec.ai { inherit gufoPackage; };
           modules = [
@@ -98,6 +105,7 @@
             firefox-addons
             vscode-extensions
             home-manager
+            plasma-manager
             system
             name
             profileSpec
@@ -159,6 +167,7 @@
           firefoxAddons
           vscodeExtensions
           home-manager
+          plasma-manager
           builds
           profiles
           ;
