@@ -23,6 +23,7 @@
     ../modules/qemu
     ../modules/image-viewer
     ../modules/konsole
+    ../modules/kde
     ../modules/ebooks/desktop.nix
     ../modules/wireshark/desktop.nix
     ../modules/file-associations

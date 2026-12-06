@@ -1,0 +1,4 @@
+[Libinput][Defaults][Touchpad]
+ClickMethod=2
+DisableWhileTyping=false
+TapToClick=false
