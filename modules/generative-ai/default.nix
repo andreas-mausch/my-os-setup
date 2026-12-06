@@ -92,6 +92,7 @@ in
           "--model ${qwen38FlashNextDirectory}/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --served-model-name flash-next"
           "--speculative mtp"
           "--mtp-model ${qwen38FlashNextDirectory}/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+          "--mmproj ${qwen38FlashNextDirectory}/mmproj-BF16.gguf"
           "--sessions 2"
           "--context 262144"
         ];
