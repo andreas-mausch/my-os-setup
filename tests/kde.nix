@@ -25,6 +25,7 @@ pkgs.testers.runNixOSTest {
         return parser
     kdeglobals = read_cfg("kdeglobals")
     assert kdeglobals["General"]["AccentColor"] == "134,93,255"
+    assert kdeglobals["General"]["ColorScheme"] == "BreezeDark"
     assert kdeglobals["KDE"]["AnimationDurationFactor"] == "0.25"
     assert kdeglobals["KDE"]["contrast"] == "4"
     assert kdeglobals["Icons"]["Theme"] == "breeze-dark"

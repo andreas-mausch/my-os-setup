@@ -10,6 +10,7 @@
   # (default 7) and [WM] carries the Sweet title bar colors.
   programs.plasma = {
     enable = true;
+    workspace.theme = "breeze-dark";
 
     # Device-independent touchpad defaults; KWin reads this group for every
     # touchpad (backends/libinput/connection.cpp: [Libinput][Defaults]).
@@ -121,22 +122,24 @@
     # programs.plasma.workspace.wallpaper, but points into the home directory
     # instead of the Nix store; the guard keeps re-running at login until the
     # file exists, so the wallpaper applies as soon as it is placed there.
-    startup.desktopScript."desktop_wallpaper" = let
-      wallpaper = "${config.home.homeDirectory}/Pictures/Wallpapers/Commander Keen.jpg";
-    in {
-      preCommands = ''
-        [ -f "${wallpaper}" ] || exit 1
-      '';
-      text = ''
-        let allDesktops = desktops();
-        for (const desktop of allDesktops) {
-            desktop.wallpaperPlugin = "org.kde.image";
-            desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
-            desktop.writeConfig("Image", "file://${wallpaper}");
-        }
-      '';
-      priority = 3;
-    };
+    startup.desktopScript."desktop_wallpaper" =
+      let
+        wallpaper = "${config.home.homeDirectory}/Pictures/Wallpapers/Commander Keen.jpg";
+      in
+      {
+        preCommands = ''
+          [ -f "${wallpaper}" ] || exit 1
+        '';
+        text = ''
+          let allDesktops = desktops();
+          for (const desktop of allDesktops) {
+              desktop.wallpaperPlugin = "org.kde.image";
+              desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+              desktop.writeConfig("Image", "file://${wallpaper}");
+          }
+        '';
+        priority = 3;
+      };
 
     configFile.kdeglobals = {
       "Colors:Button" = {
@@ -253,6 +256,7 @@
       };
       "General" = {
         "AccentColor" = "134,93,255";
+        "ColorScheme" = "BreezeDark";
         "ColorSchemeHash" = "27363f5706202c1c8261fbda7381ddaab8ad48f3";
         "LastUsedCustomAccentColor" = "134,93,255";
       };
