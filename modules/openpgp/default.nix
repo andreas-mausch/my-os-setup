@@ -8,8 +8,11 @@
       allow-preset-passphrase = "";
       # Keep passphrase caching in the agent so the lock watcher can clear it.
       no-allow-external-cache = "";
+      # 2 h after last use.
       default-cache-ttl = 7200;
+      # 4 h absolute maximum.
       max-cache-ttl = 14400;
+      # Same, for SSH agent emulation.
       default-cache-ttl-ssh = 7200;
       max-cache-ttl-ssh = 14400;
     };
