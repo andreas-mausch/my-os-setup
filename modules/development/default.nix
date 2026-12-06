@@ -8,6 +8,7 @@ in
     pkgs.cargo
     pkgs.rustfmt
     pkgs.clippy
+    pkgs.fish-lsp
     pkgs.stdenv.cc
     pkgs.opencode
     pkgs.android-tools
