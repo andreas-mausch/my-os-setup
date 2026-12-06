@@ -2,7 +2,7 @@
 
 Base-derived profiles use the native NixOS GnuPG agent. Manjaro's cache
 settings are retained: two-hour default and four-hour maximum TTLs, also
-for SSH cache entries. SSH-agent emulation is not enabled implicitly.
+for SSH cache entries. GnuPG SSH-agent emulation is enabled.
 Home Manager manages `gpg.conf` with `personal-digest-preferences SHA256`,
 preserving the Manjaro workaround for TPMs unable to sign SHA512 digests.
 
@@ -11,6 +11,9 @@ and KDE screen unlock. SDDM stores the password during authentication and
 presets it during session opening; KDE presets it after authentication.
 The native PAM options preserve the remaining distribution PAM stack.
 `allow-preset-passphrase` is configured in the system agent defaults.
+`no-allow-external-cache` tells Pinentry not to use an external desktop
+passphrase cache, leaving cache management to the agent and lock watcher.
+PAM passphrase presetting remains enabled.
 Existing personal `gpg-agent.conf` settings can override system defaults.
 
 GnuPG has no single keyring password: each selected secret key must have
@@ -26,6 +29,53 @@ cache on `ActiveChanged(true)`; this is asynchronous, not a blocking
 pre-lock guarantee. It runs only during a graphical session. Successful
 password unlock repopulates the cache. Same-user processes can request
 private-key operations while credentials are cached.
+
+## SSH authentication
+
+NixOS enables the GPG SSH socket and sets `SSH_AUTH_SOCK` when it is unset.
+Existing sockets (including SSH agent forwarding) are preserved. Do not store
+the socket path in Fish universal variables or start a competing ssh-agent.
+Fish sets `GPG_TTY` for interactive terminals; the native NixOS SSH integration
+refreshes the agent's terminal binding before SSH calls.
+
+After rebuilding, start a fresh login session. Select an authentication-capable
+secret subkey with `gpg -K --with-subkey-fingerprint --with-keygrip`. Enable it
+for SSH using the modern GnuPG key attribute:
+
+```sh
+gpg-connect-agent 'KEYATTR AUTH_SUBKEY_KEYGRIP Use-for-ssh: true' /bye
+```
+
+Replace the placeholder with the authentication subkey's keygrip. Existing
+`~/.gnupg/sshcontrol` entries still work, but that file is deprecated in favor
+of `Use-for-ssh`. Active OpenPGP cards are offered automatically. Keys and
+keygrips are not deployed by this module.
+
+Export the public SSH key using the authentication subkey fingerprint:
+
+```sh
+gpg --export-ssh-key 'AUTH_SUBKEY_FINGERPRINT!'
+ssh-add -L
+```
+
+Install the exported public key in the target account's `authorized_keys`.
+`ssh-add -L` should list it; test login with `ssh -v user@host`. For automatic
+passphrase presetting at login/unlock, add the authentication subkey's keygrip
+to `~/.config/pam-gnupg` as described above. The lock watcher clears the same
+agent cache, including SSH credentials; smartcard PIN caching is separate.
+
+If an old Fish setup used universal variables, remove those overrides once:
+
+```fish
+set --erase --universal SSH_AUTH_SOCK
+set --erase --universal SSH_AGENT_PID
+```
+
+Then start a fresh login session. Do not erase a forwarded socket in an active
+SSH session. Personal `gpg-agent.conf` or SSH `IdentityAgent` overrides may
+take precedence over the system defaults.
+
+Reference: [GnuPG agent manual](https://www.gnupg.org/documentation/manuals/gnupg24/gpg-agent.1.html).
 
 ## TPM
 
