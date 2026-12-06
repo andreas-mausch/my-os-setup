@@ -12,6 +12,11 @@ pkgs.testers.runNixOSTest {
     machine.wait_for_unit("home-manager-test.service")
     families = machine.succeed("fc-match -f '%{family}' 'Iosevka Nerd Font Mono'").strip().split(",")
     assert "Iosevka Nerd Font Mono" in families, families
+    import xml.etree.ElementTree as ET
+    for filename, toolbar in [("konsoleui.rc", "mainToolBar"), ("sessionui.rc", "sessionToolbar")]:
+        xml = machine.succeed(f"runuser -u test -- cat /home/test/.local/share/kxmlgui5/konsole/{filename}")
+        node = ET.fromstring(xml).find(f"ToolBar[@name='{toolbar}']")
+        assert node is not None and node.get("hidden") == "true", xml
     import configparser
     konsolerc = configparser.ConfigParser(interpolation=None)
     konsolerc.read_string(machine.succeed("runuser -u test -- cat /home/test/.config/konsolerc"))
