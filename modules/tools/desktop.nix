@@ -25,6 +25,7 @@
     kiwix
     # Provides notify-send for desktop notifications.
     libnotify
+    libreoffice-stable
     meld
     otpclient
     peek

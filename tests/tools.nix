@@ -40,5 +40,6 @@ pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
   cmp expected.csv xan-actual.csv
   test -x ${pkgs.glabels-qt}/bin/glabels-qt
   test -x ${pkgs.okteta}/bin/okteta
+  test -x ${pkgs.libreoffice-stable}/bin/libreoffice
   touch "$out"
 ''
