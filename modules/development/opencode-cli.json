@@ -1,13 +1,4 @@
 {
   "$schema": "https://opencode.ai/v2/cli.json",
-  "mouse": false,
-  "keybinds": {
-    "session.line.up": "up",
-    "session.line.down": "down",
-    "session.child.first": "alt+c",
-    "prompt.history.previous": "alt+p",
-    "prompt.history.next": "alt+n",
-    "input.move.up": "ctrl+up",
-    "input.move.down": "ctrl+down"
-  }
+  "mouse": true
 }
