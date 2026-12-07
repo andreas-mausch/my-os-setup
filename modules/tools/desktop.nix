@@ -35,8 +35,8 @@
     scrcpy
     sqlitebrowser
     thunderbird
-    xorg.xfd
-    xorg.xinput
+    xfd
+    xinput
     yad
     zeal
     # cool-retro-term and clipboard integration have their own modules.
