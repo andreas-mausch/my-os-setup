@@ -7,10 +7,14 @@ exec 9>/run/timesyncd-dhcp.lock
 flock 9
 changed=false
 
+valid_interface() {
+    case "$1" in ''|*[!a-zA-Z0-9_.:-]*) return 1 ;; esac
+}
+
 update() {
     interface=$1
     shift
-    case "$interface" in ''|*[!a-zA-Z0-9_.:-]*) return 1 ;; esac
+    valid_interface "$interface" || return 1
     file=$dir/50-dhcp-$interface.conf
     if [ "$#" -eq 0 ]; then
         if [ -e "$file" ]; then rm -f "$file"; changed=true; fi
@@ -28,6 +32,7 @@ update() {
 
 if [ "${1-}" = --refresh ]; then
     for interface in $(nmcli -g DEVICE device status); do
+        valid_interface "$interface" || continue
         servers=$(LC_ALL=C nmcli --escape no -g DHCP4.OPTION,DHCP6.OPTION device show "$interface" |
             sed 's/ | /\n/g' | sed -n -E 's/^(ntp_servers|dhcp6_ntp_servers) = //p')
         # DHCP lists are deliberately split into individual server arguments.
