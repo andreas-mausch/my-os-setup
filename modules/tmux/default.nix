@@ -11,6 +11,21 @@
     extraConfig = ''
       set -g mouse on
       set -g renumber-windows on
+
+      # Keep the standard split bindings and open new panes in the same directory.
+      bind -N 'Split into side-by-side panes' | split-window -h -c '#{pane_current_path}'
+      bind -N 'Split into stacked panes' - split-window -v -c '#{pane_current_path}'
+
+      bind -r h select-pane -L
+      bind -r j select-pane -D
+      bind -r k select-pane -U
+      bind -r l select-pane -R
+      bind -r H resize-pane -L 5
+      bind -r J resize-pane -D 5
+      bind -r K resize-pane -U 5
+      bind -r L resize-pane -R 5
+
+      bind -N 'Reload system tmux configuration' r source-file /etc/tmux.conf \; display-message 'tmux configuration reloaded'
     ''
     + builtins.readFile ./theme.conf;
   };
