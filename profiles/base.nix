@@ -13,6 +13,7 @@
     ../modules/less
     ../modules/pass
     ../modules/rclone
+    ../modules/tmux
     ../modules/zoxide
     ../modules/tools
     ../modules/yt-dlp
