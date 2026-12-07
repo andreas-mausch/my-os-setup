@@ -40,6 +40,11 @@ pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
   test "$(${pkgs.xan}/bin/xan count input.csv)" = 2
   ${pkgs.xan}/bin/xan select name input.csv > xan-actual.csv
   cmp expected.csv xan-actual.csv
+  # The 7-Zip ZS codec set must compress and extract a real Zstd 7z archive.
+  printf 'zstd-codec-check' > payload.bin
+  ${pkgs."_7zip-zstd"}/bin/7z a -t7z -m0=zstd -mx=1 -y zstd.7z payload.bin > /dev/null
+  ${pkgs."_7zip-zstd"}/bin/7z x -y -ozstd-out zstd.7z > /dev/null
+  test "$(cat zstd-out/payload.bin)" = 'zstd-codec-check'
   test -x ${pkgs.glabels-qt}/bin/glabels-qt
   test -x ${pkgs.okteta}/bin/okteta
   test -x ${pkgs.libreoffice-stable}/bin/libreoffice

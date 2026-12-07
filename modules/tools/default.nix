@@ -1,7 +1,9 @@
 { pkgs, ... }:
 {
   environment.systemPackages = with pkgs; [
-    _7zz
+    # 7-Zip ZS fork with Zstd, Brotli, LZ4, LZ5, Lizard and Fast-LZMA2 codecs;
+    # provides 7z, 7za, 7zr and 7zz. Replaces the codec-restricted upstream _7zz.
+    pkgs."_7zip-zstd"
     # Includes aconnect and aseqdump for ALSA MIDI.
     alsa-utils
     ansifilter
