@@ -30,6 +30,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0015 | [Initramfs networking and remote unlock](0015-initramfs-networking-and-remote-unlock.md) | iwd + networkd; installer opt-in replaced by ADR-0017  | ⚠️ `partially-superseded` | 2026-12-03 | none       |
 | 0016 | [Initramfs network driver inclusion](0016-initramfs-network-driver-inclusion.md) | Generated local settings, native NixOS module closure | ✅ `accepted` | 2026-12-03 | none       |
 | 0017 | [Installer SSH opt-in](0017-installer-ssh-opt-in.md) | Independent OS and initramfs choices                  | ✅ `accepted` | 2026-12-03 | ADR-0015   |
+| 0018 | [Terminal emulator](0018-terminal-emulator.md) | Ghostty replaces Konsole; dedicated module, KDE retarget | ✅ `accepted` | 2026-12-07 | none       |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence

@@ -92,13 +92,13 @@
         };
       }
       {
-        # fsplevel 2 = medium focus-stealing prevention, forced. The local
-        # rule stored its title without a titlematch key, which KWin reads as
-        # "ignore", so the rule applies to every Konsole window and the title
-        # stays out here as well.
-        description = "Window settings for org.kde.konsole";
+        # fsplevel 2 = medium focus-stealing prevention, forced. This replaces
+        # the removed Konsole rule and keys on Ghostty's Wayland app_id / X11
+        # class, so neither a new terminal window nor the single-instance
+        # raise (--gtk-single-instance) grabs focus unasked.
+        description = "Window settings for com.mitchellh.ghostty";
         match = {
-          window-class = "konsole org.kde.konsole"; # match-whole defaults to true
+          window-class = "com.mitchellh.ghostty"; # match-whole defaults to true
           window-types = [ "normal" ];
         };
         apply.fsplevel = {

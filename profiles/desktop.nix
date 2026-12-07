@@ -22,7 +22,7 @@
     ../modules/smartcards
     ../modules/qemu
     ../modules/image-viewer
-    ../modules/konsole
+    ../modules/ghostty
     ../modules/kde
     ../modules/ebooks/desktop.nix
     ../modules/wireshark/desktop.nix

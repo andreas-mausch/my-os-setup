@@ -121,10 +121,10 @@ This tier split does not claim a fresh full-suite run.
 ### First consolidation: small application homes
 
 `application-home-tests` replaces the four separate `yt-dlp-tests`,
-`gnucash-tests`, `image-viewer-tests` and `konsole-tests` VMs. One node imports
+`gnucash-tests`, `image-viewer-tests` and `ghostty-tests` VMs. One node imports
 all four modules and activates their Home Manager configuration once. Named
 subtests preserve the original application startup, argument parsing, upstream
-accelerator compatibility, immutable deployed files, font matching and Konsole
+accelerator compatibility, immutable deployed files, font matching and Ghostty
 configuration assertions. This removes three guest boots and three separate
 test-system assemblies from a full run; it does not imply a measured percentage
 speedup. For changes to any of these modules, run this one shared check.

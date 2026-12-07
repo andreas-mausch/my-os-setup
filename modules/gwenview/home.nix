@@ -9,7 +9,7 @@
       StatusBar."IsVisible ViewMode" = false;
     };
   };
-  # Merge with Gwenview's application-provided layout, as with Konsole.
+  # Merge with Gwenview's application-provided layout.
   # Gwenview may replace the symlink at runtime; activation restores it.
   xdg.dataFile."kxmlgui5/gwenview/gwenviewui.rc".text = ''
     <?xml version="1.0"?>

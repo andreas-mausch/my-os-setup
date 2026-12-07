@@ -12,10 +12,10 @@ with Shift it toggles normal Caps Lock. Press Shift+Caps Lock again to disable
 it. Plain Caps Lock still sends `û` while Lock is active. No Xmodmap, daemon
 or application patch is needed.
 
-Home Manager registers Caps Lock's `û` as a native Plasma Konsole launch
+Home Manager registers Caps Lock's `û` as a native Plasma Ghostty launch
 shortcut; `Ctrl+Alt+T` is not assigned. Qt writes this key as
 uppercase `Û`; that does not mean Shift must be pressed. KDE's native key
-writer updates only `[services][org.kde.konsole.desktop]` in
+writer updates only `[services][com.mitchellh.ghostty.desktop]` in
 `kglobalshortcutsrc`, leaving other shortcuts and the file mutable. Activation
 reapplies this binding. Start a new Plasma session after activation; no daemon
 restart or runtime D-Bus modification is performed. Shift+Caps Lock still

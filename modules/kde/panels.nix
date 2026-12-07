@@ -30,7 +30,7 @@
               "preferred://browser"
               "applications:thunderbird.desktop"
               "applications:org.gajim.Gajim.desktop"
-              "applications:org.kde.konsole.desktop"
+              "applications:com.mitchellh.ghostty.desktop"
             ];
             showToolTips = false;
             taskMaxWidth = "Narrow";

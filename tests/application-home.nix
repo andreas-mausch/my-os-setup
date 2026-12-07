@@ -7,7 +7,7 @@ pkgs.testers.runNixOSTest {
       ../modules/yt-dlp
       ../modules/gnucash
       ../modules/image-viewer
-      ../modules/konsole
+      ../modules/ghostty
     ];
     users.users.test.isNormalUser = true;
     home-manager.users.test = { };
@@ -63,29 +63,33 @@ pkgs.testers.runNixOSTest {
             group = "win.main-win-" + action
             assert overrides[group]["accels"].split(";")[1:] == defaults[group]["accels"].split(";")[1:]
 
-    with subtest("Konsole fonts and deployed configuration"):
+    with subtest("Ghostty font and deployed configuration"):
         families = machine.succeed("fc-match -f '%{family}' 'Iosevka Nerd Font Mono'").strip().split(",")
         assert "Iosevka Nerd Font Mono" in families, families
-        import xml.etree.ElementTree as ET
-        for filename, toolbar in [("konsoleui.rc", "mainToolBar"), ("sessionui.rc", "sessionToolbar")]:
-            xml = machine.succeed(f"runuser -u test -- cat /home/test/.local/share/kxmlgui5/konsole/{filename}")
-            node = ET.fromstring(xml).find(f"ToolBar[@name='{toolbar}']")
-            assert node is not None and node.get("hidden") == "true", xml
-        konsolerc = configparser.ConfigParser(interpolation=None)
-        konsolerc.read_string(machine.succeed("runuser -u test -- cat /home/test/.config/konsolerc"))
-        assert konsolerc["Desktop Entry"]["DefaultProfile"] == "Profile 1.profile"
-        assert konsolerc["KonsoleWindow"].getboolean("RemoveWindowTitleBarAndFrame")
-        assert konsolerc["General"]["MenuBar"] == "Disabled"
-        profile = configparser.ConfigParser(interpolation=None)
-        profile.read_string(machine.succeed("runuser -u test -- cat '/home/test/.local/share/konsole/Profile 1.profile'"))
-        assert profile["General"]["Name"] == "Profile 1"
-        assert profile["General"]["Parent"] == "FALLBACK/"
-        assert profile["Appearance"]["ColorScheme"] == "Sweet-Mars"
-        assert profile["Appearance"]["Font"].startswith("Iosevka Nerd Font Mono,11")
-        assert profile["Scrolling"].getint("HistorySize") == 2000
-        scheme = configparser.ConfigParser(interpolation=None, comment_prefixes="#")
-        scheme.read_string(machine.succeed("runuser -u test -- cat /home/test/.local/share/konsole/Sweet-Mars.colorscheme"))
-        assert scheme["General"]["Description"] == "Sweet-Mars"
-        assert scheme["Background"]["Color"] == "26,30,33"
+        config = machine.succeed("runuser -u test -- cat /home/test/.config/ghostty/config")
+        # Home Manager deploys the file as a read-only link into the Nix store.
+        machine.succeed("runuser -u test -- test ! -w /home/test/.config/ghostty/config")
+        for option in [
+            "font-family = Iosevka Nerd Font Mono",
+            "font-size = 11",
+            "scrollback-limit-lines = 2000",
+            "background-opacity = 0.85",
+            "background-blur = true",
+            "window-decoration = false",
+            "background = #1a1e21",
+            "foreground = #c3c7d1",
+            "palette = 0=#282c34",
+            "palette = 15=#dcdfe4",
+        ]:
+            assert option in config, option
+        # Ghostty parses the deployed config and reports the same effective values.
+        _, effective = machine.execute("runuser -u test -- env HOME=/home/test ghostty +show-config")
+        for line in [
+            "background-opacity = 0.85",
+            "scrollback-limit-lines = 2000",
+            "window-decoration = none",
+            "palette = 0=#282c34",
+        ]:
+            assert line in effective, line
   '';
 }

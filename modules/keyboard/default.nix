@@ -14,7 +14,7 @@ let
 in
 {
   imports = [ ../home-manager ];
-  environment.systemPackages = [ pkgs.kdePackages.konsole ];
+  environment.systemPackages = [ pkgs.ghostty ];
   home-manager.sharedModules = [ ./home.nix ];
   services.xserver.xkb = {
     # Override Base's German default; explicit local settings still win.
