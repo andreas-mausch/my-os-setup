@@ -113,13 +113,12 @@
     { "action": "shell", "resource": "find * -ok*",     "effect": "ask"   }, // -ok and -okdir
     { "action": "shell", "resource": "find * -fprint*", "effect": "ask"   }, // -fprint / -fprint0 / -fprintf
     { "action": "shell", "resource": "find * -fls*",    "effect": "ask"   }, // -fls
-    // Nix read-only queries. nix eval --impure prompts, because impure eval can
-    // read arbitrary files/env via builtins.readFile / getEnv (secret-exfil risk).
-    { "action": "shell", "resource": "nix path-info *",     "effect": "allow" },
-    { "action": "shell", "resource": "nix flake show *",    "effect": "allow" },
-    { "action": "shell", "resource": "nix eval *",          "effect": "allow" },
-    { "action": "shell", "resource": "nix-store -q *",      "effect": "allow" },
-    { "action": "shell", "resource": "nix eval *--impure*", "effect": "ask"   }, // guard: reads env/files
+    // Nix read-only store/path metadata. 'nix eval' is intentionally NOT allowed
+    // and prompts: impurity (via --impure, -f/--file, --option impure, or nix.conf
+    // / NIX_CONFIG) lets evaluation read arbitrary files/env via builtins.readFile.
+    { "action": "shell", "resource": "nix path-info *",  "effect": "allow" },
+    { "action": "shell", "resource": "nix flake show *", "effect": "allow" },
+    { "action": "shell", "resource": "nix-store -q *",   "effect": "allow" },
 
     // --- (accepted) write commands ---
     // Deliberately allowed because they fit the workflow, but they do have filesystem/code effects:
