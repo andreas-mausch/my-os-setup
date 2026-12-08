@@ -34,20 +34,50 @@
 
     // --- read-only (safe) commands ---
     // Files & text reading
-    { "action": "shell", "resource": "ls *",    "effect": "allow" },
-    { "action": "shell", "resource": "head *",  "effect": "allow" },
-    { "action": "shell", "resource": "tail *",  "effect": "allow" },
-    { "action": "shell", "resource": "grep *",  "effect": "allow" },
-    { "action": "shell", "resource": "rg *",    "effect": "allow" },
-    { "action": "shell", "resource": "wc *",    "effect": "allow" },
-    { "action": "shell", "resource": "cat *",   "effect": "allow" },
-    { "action": "shell", "resource": "javap *", "effect": "allow" },
+    { "action": "shell", "resource": "ls *",        "effect": "allow" },
+    { "action": "shell", "resource": "head *",      "effect": "allow" },
+    { "action": "shell", "resource": "tail *",      "effect": "allow" },
+    { "action": "shell", "resource": "cat *",       "effect": "allow" },
+    { "action": "shell", "resource": "grep *",      "effect": "allow" },
+    { "action": "shell", "resource": "rg *",        "effect": "allow" },
+    { "action": "shell", "resource": "wc *",        "effect": "allow" },
+    { "action": "shell", "resource": "javap *",     "effect": "allow" },
+    // Text processing (stdin/args -> stdout only)
+    { "action": "shell", "resource": "sort *",      "effect": "allow" },
+    { "action": "shell", "resource": "uniq *",      "effect": "allow" },
+    { "action": "shell", "resource": "cut *",       "effect": "allow" },
+    { "action": "shell", "resource": "tr *",        "effect": "allow" },
+    { "action": "shell", "resource": "column *",    "effect": "allow" },
+    { "action": "shell", "resource": "tac *",       "effect": "allow" },
+    { "action": "shell", "resource": "nl *",        "effect": "allow" },
+    // Comparing
+    { "action": "shell", "resource": "diff *",      "effect": "allow" },
+    { "action": "shell", "resource": "cmp *",       "effect": "allow" },
+    // File, path, tree & disk info
+    { "action": "shell", "resource": "file *",      "effect": "allow" },
+    { "action": "shell", "resource": "stat *",      "effect": "allow" },
+    { "action": "shell", "resource": "du *",        "effect": "allow" },
+    { "action": "shell", "resource": "df *",        "effect": "allow" },
+    { "action": "shell", "resource": "realpath *",  "effect": "allow" },
+    { "action": "shell", "resource": "readlink *",  "effect": "allow" },
+    { "action": "shell", "resource": "basename *",  "effect": "allow" },
+    { "action": "shell", "resource": "dirname *",   "effect": "allow" },
+    { "action": "shell", "resource": "tree *",      "effect": "allow" },
+    // Locating commands
+    { "action": "shell", "resource": "which *",     "effect": "allow" },
+    { "action": "shell", "resource": "command -v *","effect": "allow" },
+    // Checksums & structured data
+    { "action": "shell", "resource": "md5sum *",    "effect": "allow" },
+    { "action": "shell", "resource": "sha256sum *", "effect": "allow" },
+    { "action": "shell", "resource": "cksum *",     "effect": "allow" },
+    { "action": "shell", "resource": "jq *",        "effect": "allow" },
+    { "action": "shell", "resource": "yq *",        "effect": "allow" },
     // System / shell info (no-arg or harmless)
-    { "action": "shell", "resource": "pwd",     "effect": "allow" },
-    { "action": "shell", "resource": "whoami",  "effect": "allow" },
-    { "action": "shell", "resource": "echo *",  "effect": "allow" },
-    { "action": "shell", "resource": "date",    "effect": "allow" },
-    { "action": "shell", "resource": "test *",  "effect": "allow" },
+    { "action": "shell", "resource": "pwd",         "effect": "allow" },
+    { "action": "shell", "resource": "whoami",      "effect": "allow" },
+    { "action": "shell", "resource": "echo *",      "effect": "allow" },
+    { "action": "shell", "resource": "date",        "effect": "allow" },
+    { "action": "shell", "resource": "test *",      "effect": "allow" },
 
     // --- compound: mostly read-only, but guarded by their own extra rules (deny / ask) ---
     // Git: inspection allowed; its only mutating form (push) is denied right here.
@@ -64,6 +94,16 @@
     { "action": "shell", "resource": "git stash list *",   "effect": "allow" },
     { "action": "shell", "resource": "git for-each-ref *", "effect": "allow" },
     { "action": "shell", "resource": "git worktree list *","effect": "allow" },
+    // Git inspection (read-only plumbing)
+    { "action": "shell", "resource": "git blame *",        "effect": "allow" },
+    { "action": "shell", "resource": "git grep *",         "effect": "allow" },
+    { "action": "shell", "resource": "git shortlog *",     "effect": "allow" },
+    { "action": "shell", "resource": "git ls-tree *",      "effect": "allow" },
+    { "action": "shell", "resource": "git cat-file *",     "effect": "allow" },
+    { "action": "shell", "resource": "git rev-list *",     "effect": "allow" },
+    { "action": "shell", "resource": "git merge-base *",   "effect": "allow" },
+    { "action": "shell", "resource": "git config --get *", "effect": "allow" },
+    { "action": "shell", "resource": "git config --list *","effect": "allow" },
     { "action": "shell", "resource": "git push *",         "effect": "deny"  },
     // find: allowed (handy for piping); mutating/exec predicates ask for confirmation right here.
     // Space-anchored so paths like ./logs-deleted or ./my-ok-dir are not falsely prompted.
