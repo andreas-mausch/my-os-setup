@@ -49,7 +49,7 @@
     { "action": "shell", "resource": "date",    "effect": "allow" },
     { "action": "shell", "resource": "test *",  "effect": "allow" },
 
-    // --- compound: mostly read-only, but guarded by their own denial rules ---
+    // --- compound: mostly read-only, but guarded by their own extra rules (deny / ask) ---
     // Git: inspection allowed; its only mutating form (push) is denied right here.
     { "action": "shell", "resource": "git status *",       "effect": "allow" },
     { "action": "shell", "resource": "git diff *",         "effect": "allow" },
@@ -65,14 +65,14 @@
     { "action": "shell", "resource": "git for-each-ref *", "effect": "allow" },
     { "action": "shell", "resource": "git worktree list *","effect": "allow" },
     { "action": "shell", "resource": "git push *",         "effect": "deny"  },
-    // find: allowed (handy for piping); mutating/exec predicates denied right here.
-    // Space-anchored so paths like ./logs-deleted or ./my-ok-dir are not falsely denied.
+    // find: allowed (handy for piping); mutating/exec predicates ask for confirmation right here.
+    // Space-anchored so paths like ./logs-deleted or ./my-ok-dir are not falsely prompted.
     { "action": "shell", "resource": "find *",          "effect": "allow" },
-    { "action": "shell", "resource": "find * -delete*", "effect": "deny"  }, // -delete
-    { "action": "shell", "resource": "find * -exec*",   "effect": "deny"  }, // -exec and -execdir
-    { "action": "shell", "resource": "find * -ok*",     "effect": "deny"  }, // -ok and -okdir
-    { "action": "shell", "resource": "find * -fprint*", "effect": "deny"  }, // -fprint / -fprint0 / -fprintf
-    { "action": "shell", "resource": "find * -fls*",    "effect": "deny"  }, // -fls
+    { "action": "shell", "resource": "find * -delete*", "effect": "ask"   }, // -delete
+    { "action": "shell", "resource": "find * -exec*",   "effect": "ask"   }, // -exec and -execdir
+    { "action": "shell", "resource": "find * -ok*",     "effect": "ask"   }, // -ok and -okdir
+    { "action": "shell", "resource": "find * -fprint*", "effect": "ask"   }, // -fprint / -fprint0 / -fprintf
+    { "action": "shell", "resource": "find * -fls*",    "effect": "ask"   }, // -fls
 
     // --- (accepted) write commands ---
     // Deliberately allowed because they fit the workflow, but they do have filesystem/code effects:
