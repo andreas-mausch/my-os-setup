@@ -75,6 +75,11 @@ let
     ) (builtins.attrNames rootInputs)
   );
   inputSources = lib.unique (builtins.attrValues inputNodes);
+  # Relative inputs belong to the original flake, not the generated one.
+  relocatedInput = nodeName: {
+    type = "path";
+    path = inputNodes.${nodeName};
+  };
   localLock = originalLock // {
     nodes = builtins.mapAttrs (
       nodeName: node:
@@ -89,6 +94,7 @@ let
             narHash = node.locked.narHash;
           };
         }
+        // lib.optionalAttrs (node ? parent) { original = relocatedInput nodeName; }
       else
         node
     ) originalLock.nodes;
@@ -133,8 +139,21 @@ let
     };
   }
   //
-    lib.filterAttrs (inputName: _: builtins.hasAttr inputName rootInputs)
-      (import (self + "/flake.nix")).inputs;
+    lib.mapAttrs
+      (
+        inputName: spec:
+        let
+          nodeName = projectLock.nodes.${projectLock.root}.inputs.${inputName};
+        in
+        if projectLock.nodes.${nodeName} ? parent then
+          spec // { url = "path:${inputNodes.${nodeName}}"; }
+        else
+          spec
+      )
+      (
+        lib.filterAttrs (inputName: _: builtins.hasAttr inputName rootInputs)
+          (import (self + "/flake.nix")).inputs
+      );
   targetFlake = pkgs.writeText "${name}-flake.nix" ''
     {
       inputs = ${lib.generators.toPretty { } sourceInputs};
@@ -151,6 +170,7 @@ let
             pkgs = nixpkgs.legacyPackages.${system};
           }).firefox-addons;
           specialArgs.homeManager = inputs.home-manager;
+          specialArgs.docsets = inputs.docsets or null;
           specialArgs.plasmaManager = inputs.plasma-manager;
           specialArgs.vscodeExtensions = (inputs.vscode-extensions.extensions.${system}.forVSCodeVersion nixpkgs.legacyPackages.${system}.vscodium.version).open-vsx-release;
           ${lib.optionalString withAI ''

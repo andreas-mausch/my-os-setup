@@ -12,6 +12,7 @@
   profileSpec,
   ssh-keys,
   repository,
+  docsets,
   projectSource,
   mkTarget,
 }:
@@ -37,7 +38,8 @@ let
         vscode-extensions
         ;
     }
-    // lib.optionalAttrs profileSpec.ai { inherit gufo; };
+    // lib.optionalAttrs profileSpec.ai { inherit gufo; }
+    // lib.optionalAttrs (name != "base") { inherit docsets; };
     targetProfile = profileSpec.profile;
     withAI = profileSpec.ai;
   };

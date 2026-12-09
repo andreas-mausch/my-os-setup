@@ -2,6 +2,7 @@
   description = "Reproducible NixOS KDE desktop with Steam, Gufo and a graphical installer";
 
   inputs = {
+    docsets.url = "path:./modules/development/docsets";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
     home-manager = {
@@ -42,6 +43,7 @@
       plasma-manager,
       ssh-keys,
       repository,
+      docsets,
     }:
     let
       system = "x86_64-linux";
@@ -83,7 +85,11 @@
         nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit firefoxAddons vscodeExtensions;
+            inherit
+              firefoxAddons
+              vscodeExtensions
+              docsets
+              ;
             homeManager = home-manager;
             plasmaManager = plasma-manager;
           }
@@ -111,6 +117,7 @@
             profileSpec
             ssh-keys
             repository
+            docsets
             projectSource
             ;
           mkTarget = mkTarget name profileSpec;
@@ -170,6 +177,7 @@
           plasma-manager
           builds
           profiles
+          docsets
           ;
       };
       formatter.${system} = pkgs.nixfmt-tree;

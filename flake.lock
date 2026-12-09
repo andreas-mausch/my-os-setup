@@ -21,6 +21,21 @@
         "type": "github"
       }
     },
+    "docsets": {
+      "inputs": {
+        "python": "python",
+        "rust": "rust"
+      },
+      "locked": {
+        "path": "./modules/development/docsets",
+        "type": "path"
+      },
+      "original": {
+        "path": "./modules/development/docsets",
+        "type": "path"
+      },
+      "parent": []
+    },
     "firefox-addons": {
       "flake": false,
       "locked": {
@@ -149,6 +164,18 @@
         "type": "github"
       }
     },
+    "python": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-dAwGpWnZVW5hO2fgNIUFuV5kLZD8TIdOE9vrO7TyTwY=",
+        "type": "file",
+        "url": "https://go.zealdocs.org/d/com.kapeli/Python_3/latest"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://go.zealdocs.org/d/com.kapeli/Python_3/latest"
+      }
+    },
     "repository": {
       "flake": false,
       "locked": {
@@ -163,6 +190,7 @@
     },
     "root": {
       "inputs": {
+        "docsets": "docsets",
         "firefox-addons": "firefox-addons",
         "gufo": "gufo",
         "home-manager": "home-manager",
@@ -171,6 +199,18 @@
         "repository": "repository",
         "ssh-keys": "ssh-keys",
         "vscode-extensions": "vscode-extensions"
+      }
+    },
+    "rust": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-vdkBnaGLiIDEGPRLCEh25v+quOMXFZ33Sn423R3vzQU=",
+        "type": "file",
+        "url": "https://go.zealdocs.org/d/com.kapeli/Rust/latest"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://go.zealdocs.org/d/com.kapeli/Rust/latest"
       }
     },
     "rust-overlay": {

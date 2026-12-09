@@ -20,3 +20,5 @@ remains available; create an environment without bootstrapping pip with
 
 Project-specific Nix development shells can select other toolchain versions.
 Language servers with their own JDK/Python dependencies are not overridden.
+
+See [Offline documentation in Zeal](docsets/README.md) for docset setup and updates.

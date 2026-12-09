@@ -8,6 +8,7 @@
   plasma-manager,
   builds,
   profiles,
+  docsets,
 }:
 let
   profileChecks = pkgs.lib.mapAttrs' (
@@ -36,6 +37,7 @@ let
             home-manager
             plasma-manager
             profiles
+            docsets
             ;
           moduleNames = [ (pkgs.lib.removeSuffix "-tests" (pkgs.lib.removePrefix "reusable-" check)) ];
         }
@@ -93,7 +95,13 @@ in
   kde-tests = import ./kde.nix { inherit pkgs home-manager plasma-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
   wireshark-tests = import ./wireshark.nix { inherit pkgs; };
-  development-tests = import ./development.nix { inherit pkgs home-manager; };
+  development-tests = import ./development.nix {
+    inherit
+      pkgs
+      home-manager
+      docsets
+      ;
+  };
   keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };
   file-associations-tests = import ./file-associations.nix {
     inherit pkgs home-manager plasma-manager;

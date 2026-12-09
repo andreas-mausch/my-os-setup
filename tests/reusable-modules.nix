@@ -6,6 +6,7 @@
   home-manager,
   plasma-manager,
   profiles,
+  docsets,
   moduleNames ? null,
 }:
 let
@@ -18,7 +19,11 @@ let
       target = nixpkgs.lib.nixosSystem {
         system = pkgs.stdenv.hostPlatform.system;
         specialArgs = {
-          inherit gufoPackage firefoxAddons;
+          inherit
+            gufoPackage
+            firefoxAddons
+            docsets
+            ;
           homeManager = home-manager;
           plasmaManager = plasma-manager;
         };

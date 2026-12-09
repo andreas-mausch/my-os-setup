@@ -1,10 +1,17 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  docsets,
+  ...
+}:
 let
   packages = import ./packages.nix { inherit pkgs; };
 in
 {
   imports = [ ../home-manager ];
-  home-manager.sharedModules = [ ./home.nix ];
+  home-manager.sharedModules = [
+    ./home.nix
+    docsets.homeManagerModules.default
+  ];
   environment.systemPackages = [
     pkgs.rustc
     pkgs.cargo
