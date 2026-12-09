@@ -26,6 +26,7 @@
       bind -r K resize-pane -U 5
       bind -r L resize-pane -R 5
       bind -N 'Close entire window' X kill-window
+      bind -N 'Close entire session' Q kill-session
 
       bind -N 'Reload system tmux configuration' r source-file /etc/tmux.conf \; display-message 'tmux configuration reloaded'
     ''
