@@ -171,6 +171,7 @@ let
           }).firefox-addons;
           specialArgs.homeManager = inputs.home-manager;
           specialArgs.docsets = inputs.docsets or null;
+          specialArgs."docset-mcp" = inputs."docset-mcp" or null;
           specialArgs.plasmaManager = inputs.plasma-manager;
           specialArgs.vscodeExtensions = (inputs.vscode-extensions.extensions.${system}.forVSCodeVersion nixpkgs.legacyPackages.${system}.vscodium.version).open-vsx-release;
           ${lib.optionalString withAI ''

@@ -1,10 +1,19 @@
 {
   pkgs,
   docsets,
+  docset-mcp ? null,
   ...
 }:
 let
   packages = import ./packages.nix { inherit pkgs; };
+  docsetMcp =
+    if docset-mcp == null then
+      null
+    else
+      import ./docset-mcp/package.nix {
+        inherit pkgs;
+        src = docset-mcp;
+      };
 in
 {
   imports = [ ../home-manager ];
@@ -28,7 +37,8 @@ in
     packages.node
     packages.python
     packages.maven
-  ];
+  ]
+  ++ pkgs.lib.optionals (docsetMcp != null) [ docsetMcp ];
   programs.java = {
     enable = true;
     package = packages.jdk;

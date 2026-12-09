@@ -3,6 +3,10 @@
 
   inputs = {
     docsets.url = "path:./modules/development/docsets";
+    docset-mcp = {
+      url = "github:andreas-mausch/docset-mcp";
+      flake = false;
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
     home-manager = {
@@ -44,6 +48,7 @@
       ssh-keys,
       repository,
       docsets,
+      docset-mcp,
     }:
     let
       system = "x86_64-linux";
@@ -89,6 +94,7 @@
               firefoxAddons
               vscodeExtensions
               docsets
+              docset-mcp
               ;
             homeManager = home-manager;
             plasmaManager = plasma-manager;
@@ -118,6 +124,7 @@
             ssh-keys
             repository
             docsets
+            docset-mcp
             projectSource
             ;
           mkTarget = mkTarget name profileSpec;
@@ -160,6 +167,10 @@
           calamares-extensions = builds.full.calamaresExtensions;
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
+          docset-mcp = import ./modules/development/docset-mcp/package.nix {
+            inherit pkgs;
+            src = docset-mcp;
+          };
           katalog = import ./modules/katalog/package.nix { inherit pkgs; };
           offline-source = builds.full.offlineSource;
           offline-system = builds.full.offlineSystem;

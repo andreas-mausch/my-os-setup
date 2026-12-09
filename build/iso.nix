@@ -13,6 +13,7 @@
   ssh-keys,
   repository,
   docsets,
+  docset-mcp,
   projectSource,
   mkTarget,
 }:
@@ -39,7 +40,9 @@ let
         ;
     }
     // lib.optionalAttrs profileSpec.ai { inherit gufo; }
-    // lib.optionalAttrs (name != "base") { inherit docsets; };
+    // lib.optionalAttrs (name != "base") {
+      inherit docsets docset-mcp;
+    };
     targetProfile = profileSpec.profile;
     withAI = profileSpec.ai;
   };
