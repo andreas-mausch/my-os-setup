@@ -111,6 +111,24 @@ let
   );
 in
 {
+  programs.plasma = {
+    enable = true;
+    configFile.kwriterc = {
+      General."Show welcome view for new window" = false;
+      "KTextEditor Document" = {
+        "Auto Detect Indent" = false;
+        "Indentation Width" = 2;
+        "Tab Width" = 2;
+        ReplaceTabsDyn = true;
+        "Use Editor Config" = true;
+      };
+      "KTextEditor View" = {
+        "Line Numbers" = true;
+        "Scroll Bar MiniMap" = false;
+      };
+      "KTextEditor Renderer"."Text Font" = "Iosevka Nerd Font Mono,11,-1,7,400,0,0,0,0,0,0,0,0,0,0,1";
+    };
+  };
   xdg.mimeApps = {
     enable = true;
     defaultApplications = defaults;

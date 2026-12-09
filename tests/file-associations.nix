@@ -68,5 +68,17 @@ pkgs.testers.runNixOSTest {
     assert config["MainWindow"]["MenuBar"] == "Disabled"
     assert config["StatusBar"]["IsVisible ViewMode"] == "false"
     assert "SideBar" not in config
+    config = configparser.ConfigParser()
+    config.read_string(machine.succeed("cat /home/test/.config/kwriterc"))
+    assert config["General"]["Show welcome view for new window"] == "false"
+    document = config["KTextEditor Document"]
+    assert document["Auto Detect Indent"] == "false"
+    assert document["Indentation Width"] == "2"
+    assert document["Tab Width"] == "2"
+    assert document["ReplaceTabsDyn"] == "true"
+    assert document["Use Editor Config"] == "true"
+    assert config["KTextEditor View"]["Line Numbers"] == "true"
+    assert config["KTextEditor View"]["Scroll Bar MiniMap"] == "false"
+    assert config["KTextEditor Renderer"]["Text Font"].startswith("Iosevka Nerd Font Mono,11,")
   '';
 }
