@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # YACReader stores its preferences as a Qt QSettings INI file under
   # XDG_DATA_HOME (not XDG_CONFIG_HOME): getSettingsPath() resolves to

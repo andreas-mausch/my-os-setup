@@ -1,4 +1,8 @@
-{ pkgs, home-manager, plasma-manager }:
+{
+  pkgs,
+  home-manager,
+  plasma-manager,
+}:
 let
   home =
     (home-manager.lib.homeManagerConfiguration {
