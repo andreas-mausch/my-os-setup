@@ -1,0 +1,6 @@
+- user: andreas
+  host: example-server
+  key: e
+- user: admin
+  host: another-server
+  key: b

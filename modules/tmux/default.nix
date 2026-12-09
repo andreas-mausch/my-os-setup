@@ -1,5 +1,17 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
+let
+  sshMenu = pkgs.writeShellApplication {
+    name = "tmux-ssh-menu";
+    runtimeInputs = [
+      pkgs.yq-go
+      pkgs.tmux
+      pkgs.openssh
+    ];
+    text = builtins.readFile ./ssh-menu.sh;
+  };
+in
 {
+  environment.systemPackages = [ sshMenu ];
   programs.fish.shellAliases.mux = "tmux new-session -A -s work";
 
   programs.tmux = {
@@ -32,6 +44,10 @@
 
       bind -N 'Reload system tmux configuration' r source-file /etc/tmux.conf \; display-message 'tmux configuration reloaded'
     ''
-    + builtins.readFile ./theme.conf;
+    + builtins.readFile ./theme.conf
+    + ''
+
+      run-shell '${sshMenu}/bin/tmux-ssh-menu'
+    '';
   };
 }
