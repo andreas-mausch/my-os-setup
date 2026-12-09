@@ -17,6 +17,7 @@ in
     pkgs.ansible
     pkgs.minikube
     pkgs.k3s
+    pkgs.zeal
     packages.node
     packages.python
     packages.maven

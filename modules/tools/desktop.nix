@@ -38,7 +38,6 @@
     xfd
     xinput
     yad
-    zeal
     # cool-retro-term and clipboard integration have their own modules.
   ];
   fonts.packages = with pkgs; [

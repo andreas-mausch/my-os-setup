@@ -11,6 +11,7 @@ pkgs.testers.runNixOSTest {
   testScript = ''
     start_all()
     machine.wait_for_unit("multi-user.target")
+    machine.succeed("command -v zeal")
     machine.wait_for_unit("home-manager-test.service")
     machine.succeed("cmp ${../modules/development/opencode-cli.json} /home/test/.config/opencode/cli.json")
     machine.succeed("cmp ${../modules/development/opencode-config.jsonc} /home/test/.config/opencode/opencode.jsonc")
