@@ -1,5 +1,7 @@
 { lib, ... }:
 {
+  programs.fish.shellAliases.mux = "tmux new-session -A -s work";
+
   programs.tmux = {
     enable = true;
     baseIndex = lib.mkDefault 1;
