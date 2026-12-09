@@ -232,6 +232,7 @@ Contents:
 6. [Favorite programs and configuration](#6-favorite-programs)
 7. [Manual partitioning](#7-manual-partitioning)
 8. [Verified Git source fetching](#8-verified-fetches)
+9. [Pin upstream dependencies to release tags](#9-pin-upstream-dependencies-to-release-tags)
 
 Reusable libvirt images remain additional work after these priorities.
 
@@ -316,6 +317,43 @@ Reusable libvirt images remain additional work after these priorities.
   of harmless code, and GitHub-generated signatures, lock hashes and binary-cache
   signatures provide different assurances. Update the supported update workflow
   only after verifying the behavior with the actual Nix version.
+
+### 9. Pin upstream dependencies to release tags
+
+- [ ] Prefer building upstream Flake inputs from their **release tags** instead of a
+  moving default branch (2026-12-09). Inputs such as `github:gufo-org/gufo` track
+  `main` HEAD and are frozen only by `flake.lock`, so a `nix flake update` can move
+  to an unreleased, untested commit past the last tag. Evaluate `npins` (Rust; no
+  Node, no server) in a manual run-on-the-dev-machine workflow (prototype entry
+  point: `scripts/npins-gufo.sh`) to select the latest SemVer tag (`--release-prefix v`,
+  optional `--upper-bound`, `--pre-releases`). Keep advancing deliberate: run the
+  update, review the `npins/sources.json` version + `narHash` diff, verify the build,
+  then commit. Do not treat the resolved commit as a security guarantee.
+
+  - Advantages: build the actual official release rather than an arbitrary `main`
+    commit; SemVer-aware selection with explicit version bounds; each bump is a small
+    reviewable diff carrying the resolved commit and hash; reproducible; Node-free and
+    local, with no daemon or CI runner required.
+  - Problems and limits:
+    - `npins` keeps its own `npins/sources.json` (Niv-style), parallel to `flake.lock`;
+      mixing Flakes with `npins` is awkward and it is not a drop-in `flake.lock`
+      updater. Decide per input which mechanism owns it.
+    - `npins` pins the **source tree**, not a Flake output. Gufo is consumed as
+      `gufo.packages.<system>.default`; using an `npins` pin would mean building Gufo
+      from source (its package expression) instead of its Flake — non-trivial and not
+      yet validated. Plain source crates such as `docset-mcp` fit this cleanly.
+    - Requires upstream to tag at all. `docset-mcp` currently publishes no tags, so
+      only default-branch tracking works there until it releases; Gufo tags well
+      (`v0.40.0`, …). Confirm each upstream's tagging practice before switching.
+    - Resolution and fetching need network plus `nix` on the machine running the tool.
+    - Do not apply release-tag mode to inputs intentionally tracked as channels or
+      branches (for example `nixpkgs`); scope it to application-level upstreams.
+    - Keep the resolved sources carried into the ISO/offline source as other inputs
+      are; re-check offline behavior after switching an input to `npins`.
+    - No pull-request automation (unlike Renovate); staying current means scheduling
+      the update script and committing the resulting pin change.
+  - Relates to item 2 (this project's own release tags) and item 8 (verified fetches):
+    release-tag pinning is orthogonal to, and complements, commit signing.
 
 ### Additional work: reusable libvirt images
 
