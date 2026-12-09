@@ -10,6 +10,7 @@
     escapeTime = lib.mkDefault 50;
     extraConfig = ''
       set -g mouse on
+      setw -g mode-keys vi
       set -g renumber-windows on
 
       # Keep the standard split bindings and open new panes in the same directory.
