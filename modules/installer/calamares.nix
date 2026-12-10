@@ -6,6 +6,7 @@
   offlineSource,
   modelFiles,
   modelsDirectory,
+  modelCatalog,
   sshKeysFile,
   repositoryRemote,
   installerCli,
@@ -159,28 +160,18 @@ let
     settings = calamaresConfig;
   };
   modelSettings = yaml "desktop-models.conf" {
-    mode = "required";
+    mode = "optionalmultiple";
     method = "legacy";
-    default = "qwen";
     labels.step = "Model Weights";
     labels."step[de]" = "Modellgewichte";
     items = [
       {
-        id = "qwen";
+        id = "qwen38-flash-next";
         name = "Qwen3.8-Flash-Next (GGUF, UD-Q4_K_XL)";
         "name[de]" = "Qwen3.8-Flash-Next (GGUF, UD-Q4_K_XL)";
         description = "Unsloth weights including MTP (Q8_0) and the multimodal projector (BF16): copy all six files to the target system offline. Requires about 107 GiB of additional storage.";
         "description[de]" =
           "Unsloth-Gewichte inklusive MTP (Q8_0) und multimodalem Projektor (BF16): alle sechs Dateien offline auf das Zielsystem kopieren. Benötigt etwa 107 GiB zusätzlichen Speicherplatz.";
-        screenshot = "";
-      }
-      {
-        id = "without-models";
-        name = "Without model weights";
-        "name[de]" = "Ohne Modellgewichte";
-        description = "Install the selected system with Gufo without copying weights. To use the model, provide its weights later.";
-        "description[de]" =
-          "Das gewählte System mit Gufo installieren, ohne Gewichte zu kopieren. Für die Modellnutzung müssen die Gewichte später bereitgestellt werden.";
         screenshot = "";
       }
     ];
@@ -312,11 +303,11 @@ let
     storePathCount = toString (pkgs.runCommand "installer-store-path-count" { } ''
       wc -l < ${pkgs.closureInfo { rootPaths = [ offlineSystem ]; }}/store-paths > "$out"
     '');
-    inherit withModels repositoryRemote;
+    inherit withModels repositoryRemote modelCatalog;
   };
   validateSettings = yaml "desktop-validate.conf" {
     stage = "validate";
-    inherit withModels;
+    inherit withModels modelCatalog;
   };
   welcomeModule = pkgs.stdenv.mkDerivation {
     pname = "calamares-uefi-welcome";

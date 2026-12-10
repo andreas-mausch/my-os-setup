@@ -140,10 +140,11 @@ class AdapterTests(unittest.TestCase):
     def test_install_job_passes_model_choice_and_password_to_cli(self):
         import io
 
-        for choice, code in [("without-models", 0), ("qwen", 20)]:
+        catalog = {"qwen38-flash-next": "flash-next-q4", "second-model": "second-model"}
+        for choice, code in [("", 0), ("qwen38-flash-next", 0), ("second-model,qwen38-flash-next", 20)]:
             with self.subTest(choice=choice):
                 context = {}
-                spice = "spice" if choice == "qwen" else None
+                spice = "spice" if choice else None
                 gs = self.storage(packagechooser_models=choice, packagechooser_ssh="ssh",
                                   packagechooser_spice=spice)
 
@@ -151,7 +152,7 @@ class AdapterTests(unittest.TestCase):
                     self.assertEqual(command[0], "pkexec")
                     self.assertIn("--progress-events", command)
                     plan = json.loads(Path(command[command.index("--plan") + 1]).read_text())
-                    self.assertEqual(plan["copyAiModelWeights"], choice == "qwen")
+                    self.assertEqual(plan["aiModels"], sorted(choice.split(",")) if choice else [])
                     self.assertEqual(plan["ssh"], ["ssh"])
                     self.assertEqual(plan["guestIntegration"], spice)
                     self.assertNotIn("spice", plan)
@@ -168,10 +169,10 @@ class AdapterTests(unittest.TestCase):
                 with patch.object(adapter, "host"), patch.object(adapter.subprocess, "Popen", side_effect=start):
                     if code:
                         with self.assertRaises(subprocess.CalledProcessError):
-                            adapter.deploy(gs, {"withModels": True}, context)
+                            adapter.deploy(gs, {"modelCatalog": catalog}, context)
                         self.assertTrue(context["modelsFailed"])
                     else:
-                        adapter.deploy(gs, {"withModels": True}, context)
+                        adapter.deploy(gs, {"modelCatalog": catalog}, context)
                     child.__enter__.return_value.stdin.write.assert_called_once_with(gs.value("password") + "\n")
 
     def deploy_system(self, gs, config):
@@ -195,7 +196,7 @@ class AdapterTests(unittest.TestCase):
                 {"mountPoint": "/boot", "fsName": "fat32", "fs": "fat32"},
             ],
             "rootMountPoint": "/tmp/calamares-root-test",
-            "packagechooser_models": "qwen",
+            "packagechooser_models": "",
         } | changes
         return SimpleNamespace(value=values.get)
 
@@ -306,7 +307,7 @@ class AdapterTests(unittest.TestCase):
             self.assertIsNone(adapter.run())
         host.assert_not_called()
         with self.assertRaises(ValueError):
-            adapter.validate_selection(self.storage(firmwareType="bios"), with_models=False)
+            adapter.validate_selection(self.storage(firmwareType="bios"))
 
     def test_each_variant_deploys_hostname_target_and_records_variant(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -345,7 +346,7 @@ class AdapterTests(unittest.TestCase):
 
     def test_preflight_rejects_unsafe_or_unsupported_choices(self):
         for changes in [
-            {"packagechooser_models": None}, {"packagechooser_models": "unexpected"},
+            {"packagechooser_models": "unexpected"},
             {"firmwareType": "bios"},
             {"username": "gufo"}, {"username": "x\ny"},
             {"username": "root"}, {"autoLoginUser": "testuser"},
@@ -483,8 +484,9 @@ class AdapterTests(unittest.TestCase):
             models = Path(temporary) / "models"
             (models / "flash-next-q4").mkdir(parents=True)
             (models / "flash-next-q4/weights.gguf").write_bytes(b"weights")
-            calamares.globalstorage = self.storage()
+            calamares.globalstorage = self.storage(packagechooser_models="qwen38-flash-next")
             calamares.job.configuration = {"stage": "models", "models": str(models),
+                                           "modelCatalog": {"qwen38-flash-next": "flash-next-q4"},
                                            "modelsDirectory": "/var/lib/generative-ai/models"}
             with patch.object(adapter, "host") as host, patch.object(adapter, "deploy") as deploy, \
                     patch.object(adapter.installer, "copy_model_file") as copy, \
@@ -557,7 +559,8 @@ class AdapterTests(unittest.TestCase):
             with patch.object(adapter, "host") as host, \
                     patch.object(adapter.installer, "copy_model_file") as copy, \
                     patch.object(calamares.utils, "debug") as debug:
-                adapter.copy_models(self.storage(), {"models": temporary,
+                adapter.copy_models(self.storage(packagechooser_models="qwen38-flash-next"), {"models": temporary,
+                                    "modelCatalog": {"qwen38-flash-next": "flash-next-q4"},
                                     "modelsDirectory": "/srv/ai/models"}, {})
             self.assertEqual(copy.call_args.args[1],
                              Path("/tmp/calamares-root-test/srv/ai/models/flash-next-q4/weights.gguf"))
@@ -575,14 +578,15 @@ class AdapterTests(unittest.TestCase):
             qwen.mkdir(parents=True)
             (qwen / "UD-Q4_K_XL").symlink_to(weights, target_is_directory=True)
             with patch.object(adapter, "host"), patch.object(adapter.installer, "copy_model_file") as copy:
-                adapter.copy_models(self.storage(), {"models": str(models),
+                adapter.copy_models(self.storage(packagechooser_models="qwen38-flash-next"), {"models": str(models),
+                                    "modelCatalog": {"qwen38-flash-next": "text-generation/Qwen3.8-Flash-Next"},
                                     "modelsDirectory": "/var/lib/generative-ai/models"}, {})
             self.assertEqual(copy.call_args.args[1], Path(
                 "/tmp/calamares-root-test/var/lib/generative-ai/models/"
                 "text-generation/Qwen3.8-Flash-Next/UD-Q4_K_XL/shard.gguf"))
 
     def test_model_job_without_weights_does_nothing(self):
-        calamares.globalstorage = self.storage(packagechooser_models="without-models")
+        calamares.globalstorage = self.storage()
         calamares.job.configuration = {"stage": "models"}
         with patch.object(adapter, "host") as host, patch.object(adapter, "deploy") as deploy:
             self.assertIsNone(adapter.run())
@@ -602,7 +606,8 @@ class AdapterTests(unittest.TestCase):
     def test_model_job_rejects_missing_weights_before_copying(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(adapter, "host") as host:
             with self.assertRaisesRegex(ValueError, "Model weights are missing"):
-                adapter.copy_models(self.storage(), {"models": temporary,
+                adapter.copy_models(self.storage(packagechooser_models="qwen38-flash-next"), {"models": temporary,
+                                    "modelCatalog": {"qwen38-flash-next": "flash-next-q4"},
                                     "modelsDirectory": "/var/lib/generative-ai/models"}, {})
         self.assertFalse(any(call.args[0] == "cp" for call in host.call_args_list))
 

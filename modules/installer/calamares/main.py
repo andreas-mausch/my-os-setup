@@ -143,10 +143,16 @@ def ssh_choices(gs):
     return selected
 
 
-def validate_selection(gs, with_models=True):
+def model_choices(gs, catalog):
+    selected = {item.strip() for item in (gs.value("packagechooser_models") or "").split(",") if item.strip()}
+    if not selected <= catalog.keys():
+        raise ValueError(_("Invalid model selection."))
+    return sorted(selected)
+
+
+def validate_selection(gs, model_catalog=None):
     ssh_choices(gs)
-    if with_models and gs.value("packagechooser_models") not in {"qwen", "without-models"}:
-        raise ValueError(_("Choose whether to copy model weights."))
+    model_choices(gs, model_catalog or {})
     if gs.value("firmwareType") != "efi":
         raise ValueError(_("Boot the USB drive in UEFI mode; disable Secure Boot."))
     choices = gs.value("partitionChoices") or {}
@@ -216,7 +222,7 @@ def deploy(gs, config, context=None):
         "version": 1,
         "guestIntegration": "spice" if gs.value("packagechooser_spice") == "spice" else None,
         "ssh": sorted(ssh_choices(gs)),
-        "copyAiModelWeights": config.get("withModels", False) and gs.value("packagechooser_models") == "qwen",
+        "aiModels": model_choices(gs, config.get("modelCatalog", {})),
     }
     context["phase"] = _("System installation")
     try:
@@ -224,7 +230,7 @@ def deploy(gs, config, context=None):
     except (KeyError, OSError, ValueError):
         estimated_total = 0
     phases = dict.fromkeys(("prepare", "install", "finalize"), 0)
-    if plan["copyAiModelWeights"]:
+    if plan["aiModels"]:
         phases["models"] = 0
     store_copy = StoreCopyProgress(lambda fraction: phase_progress(phases, "install", fraction),
                                    estimated_total)
@@ -265,12 +271,14 @@ def deploy(gs, config, context=None):
 
 
 def copy_models(gs, config, context):
-    if gs.value("packagechooser_models") == "without-models":
+    catalog = config.get("modelCatalog", {})
+    selected = model_choices(gs, catalog)
+    if not selected:
         libcalamares.job.setprogress(1.0)
         return
     context["phase"] = _("Checking target mounts")
     root = validate_mounts(gs)
-    return installer.copy_model_weights(root, config, context)
+    return installer.copy_model_weights(root, config, context, [catalog[item] for item in selected])
 
 
 def pretty_name():
@@ -320,7 +328,7 @@ def run():
     installation_started = stage in {"install", "models"}
     try:
         gs = libcalamares.globalstorage
-        validate_selection(gs, libcalamares.job.configuration.get("withModels", True))
+        validate_selection(gs, libcalamares.job.configuration.get("modelCatalog", {}))
         if stage == "validate" and "initramfs" in ssh_choices(gs):
             host(REMOTE_UNLOCK_HARDWARE, "--help", capture=True)
             host(REMOTE_UNLOCK_PROVISION, "--help", capture=True)
