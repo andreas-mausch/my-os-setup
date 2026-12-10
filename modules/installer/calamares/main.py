@@ -163,7 +163,8 @@ def deploy(gs, config, context=None):
     }
     context["phase"] = _("System installation")
     with tempfile.TemporaryDirectory(prefix="installer-plan-") as directory:
-        path = Path(directory) / "plan.json"
+        path = Path(directory) / "plan.yaml"
+        # JSON flow syntax is valid YAML; keep the YAML dependency in the CLI.
         path.write_text(json.dumps(plan), encoding="utf-8")
         command = ["pkexec", "@installerCommand@", "--root", str(root), "--plan", str(path)]
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", prefix="desktop-install-",

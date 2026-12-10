@@ -351,11 +351,19 @@ def cli():
         except OSError:
             raise InstallerInputError("Cannot resolve --root. Check that the target is mounted and accessible.") from None
         try:
-            plan = json.loads(args.plan.read_text())
+            text = args.plan.read_text(encoding="utf-8")
         except OSError:
             raise InstallerInputError("Cannot read --plan. Check the path and read permissions.") from None
-        except (json.JSONDecodeError, UnicodeError):
-            raise InstallerInputError("--plan must contain valid UTF-8 JSON. See the README for an example.") from None
+        except UnicodeError:
+            raise InstallerInputError("--plan must be encoded as UTF-8.") from None
+        if args.plan.suffix.lower() not in {".yaml", ".yml"}:
+            raise InstallerInputError("--plan requires a .yaml or .yml file.")
+        import yaml
+
+        try:
+            plan = yaml.safe_load(text)
+        except yaml.YAMLError:
+            raise InstallerInputError("--plan must contain valid YAML. See the README for an example.") from None
         try:
             config = json.loads(Path(__file__).with_name("image.json").read_text())
         except (OSError, ValueError):

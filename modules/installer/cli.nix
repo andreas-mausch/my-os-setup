@@ -44,7 +44,7 @@ pkgs.runCommand "my-os-install" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
     --replace-fail '@remoteUnlockHardware@' '${remoteUnlockHardware}/bin/remote-unlock-hardware' \
     --replace-fail '@hardwareGenerator@' '${hardwareGenerator}/bin/nixos-generate-config' \
     --replace-fail '@remoteUnlockProvision@' '${remoteUnlockProvision}/bin/remote-unlock-provision'
-  makeWrapper ${pkgs.python3}/bin/python3 "$out/bin/my-os-install" \
+  makeWrapper ${pkgs.python3.withPackages (ps: [ ps.pyyaml ])}/bin/python3 "$out/bin/my-os-install" \
     --set PYTHONTZPATH '${pkgs.tzdata}/share/zoneinfo' \
     --prefix PATH : '${
       lib.makeBinPath [

@@ -132,28 +132,26 @@ Run this on the booted live system, locally or over SSH. Prepare the disk
 separately and verify that `/mnt` is the intended target and `/mnt/boot` is its
 mounted EFI partition. The command does not partition or unmount the disk.
 
-Save the following as `/run/install-plan.json`:
+Save the following as `/run/install-plan.yaml`:
 
-```json
-{
-  "version": 1,
-  "username": "vmuser",
-  "fullname": "VM User",
-  "hostname": "workstation",
-  "timezone": "Europe/Berlin",
-  "locale": "de_DE.UTF-8",
-  "keyboardLayouts": ["eu", "de"],
-  "ssh": [],
-  "guestIntegration": null,
-  "copyAiModelWeights": false
-}
+```yaml
+version: 1
+username: vmuser
+fullname: VM User
+hostname: workstation
+timezone: Europe/Berlin
+locale: de_DE.UTF-8
+keyboardLayouts: [eu, de]
+ssh: []
+guestIntegration: null
+copyAiModelWeights: false
 ```
 
 Supply the new user's password as one line on stdin from a protected file
 created outside the repository. Do not put it in the plan or command arguments.
 
 ```sh
-sudo -n my-os-install --root /mnt --plan /run/install-plan.json </run/install-password
+sudo -n my-os-install --root /mnt --plan /run/install-plan.yaml </run/install-password
 ```
 
 The invoking shell must be able to read the password file. Remove that file
