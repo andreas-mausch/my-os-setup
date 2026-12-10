@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-10
 deciders: []
 supersedes: []
@@ -23,7 +23,7 @@ not depend on either frontend or on an operating system already installed on
 the target. PXE boot and deployment to existing remote systems (e.g. VPSs) are
 outside the current scope.
 
-## Proposed decision
+## Decision
 
 Keep partitioning, mounting and unmounting with the caller. Extract the existing
 deployment logic into a standalone CLI that validates the mounted target, writes
@@ -96,12 +96,22 @@ The previous Disko implementation used `--extra-files`
 
 - The CLI owns the install-plan contract, validation, progress and partial
   failure reporting. It must not format or unmount the target.
-- Validate an end-to-end headless installation over SSH without a TTY or
-  Calamares: prepare and mount the target with CLI tools, run the installer,
-  and boot the installed system. Test Calamares integration separately, with
-  and without models, including non-default keyboard layouts and failures.
-  Validate Wi-Fi reconnection after reboot separately. No implementation or
-  end-to-end validation is claimed by this proposal.
+
+## Validation
+
+- [x] Unattended CLI installation over SSH without a TTY or Calamares, using a
+  mounted encrypted target and no model weights. The system booted from disk
+  without the ISO; OS SSH and graphical login worked. Initramfs SSH unlock
+  was verified after enabling it in a separate generation.
+- [x] Calamares installation without model weights on Desktop ISO `4277257`.
+  Calamares invoked `my-os-install` with a YAML plan, which invoked native
+  `nixos-install`. Disk boot without the ISO, initramfs SSH unlock, OS SSH,
+  graphical login and SPICE worked.
+- [x] Keyboard layout setup accepted as working by the tester. The recorded
+  Calamares run used US only; it did not exercise multi-layout switching or
+  distinguish layouts at the local LUKS prompt.
+
+Model-weight copying and live Wi-Fi reconnection were not part of these runs.
 
 ## References
 

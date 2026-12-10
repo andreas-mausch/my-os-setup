@@ -32,7 +32,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0017 | [Installer SSH opt-in](0017-installer-ssh-opt-in.md) | Independent OS and initramfs choices                  | ✅ `accepted` | 2026-12-03 | ADR-0015   |
 | 0018 | [Terminal emulator](0018-terminal-emulator.md) | Ghostty replaces Konsole; dedicated module, KDE retarget | ✅ `accepted` | 2026-12-07 | none       |
 | 0019 | [7z archive tool](0019-7z-archive-tool.md) | 7-Zip ZS fork replaces upstream 7zz; adds Zstd and friends | ✅ `accepted` | 2026-12-07 | none       |
-| 0020 | [Frontend-independent NixOS installation and provisioning](0020-frontend-independent-installation.md) | Shared CLI around native `nixos-install` | 🕐 `proposed` | 2026-12-10 | none       |
+| 0020 | [Frontend-independent NixOS installation and provisioning](0020-frontend-independent-installation.md) | Shared CLI around native `nixos-install` | ✅ `accepted` | 2026-12-10 | none       |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence
