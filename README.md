@@ -143,6 +143,8 @@ Save the following as `/run/install-plan.json`:
   "timezone": "Europe/Berlin",
   "locale": "de_DE.UTF-8",
   "keyboardLayouts": ["eu", "de"],
+  "ssh": [],
+  "spice": false,
   "copyAiModelWeights": false
 }
 ```
@@ -156,8 +158,15 @@ sudo -n my-os-install --root /mnt --plan /run/install-plan.json </run/install-pa
 
 The invoking shell must be able to read the password file. Remove that file
 after use. `sudo -n` requires privileges to have been arranged beforehand and
-fails instead of prompting. Set `copyAiModelWeights` to `true` only on an ISO that
-includes the weights. The ISO determines the installed profile.
+fails instead of prompting. The ISO determines the installed profile.
+
+- `ssh`: `[]` leaves both SSH services disabled. Add `"ssh"` to enable OpenSSH
+  in the installed OS, `"initramfs"` to enable early LUKS unlock over SSH on
+  port 2222, or both. Both use the public keys bundled in the ISO. Initramfs
+  SSH requires encrypted root. Neither option controls SSH in the live system.
+- `spice`: Set to `true` to enable guest integration when a SPICE channel is
+  present.
+- `copyAiModelWeights`: Set to `true` only on an ISO that includes the weights.
 
 ### Disk layout and security
 
