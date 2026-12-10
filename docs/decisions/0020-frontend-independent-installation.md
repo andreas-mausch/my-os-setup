@@ -59,6 +59,17 @@ Storage wholesale. Set console and graphical keyboard layouts explicitly.
 | NixOS activation scripts    | Not selected | Also run on boot and system switches                            |
 | First boot (e.g. cloud-init) | Not selected | Cannot finish provisioning before reboot                        |
 | Disko / `disko-install`     | Optional     | Can prepare the target before the shared CLI runs               |
+| `nixos-wizard`              | Not selected | Reviewed TUI did not install the selected source flake         |
+
+[`nixos-wizard` was reviewed in ADR-0001](0001-installation-interface.md#candidate-investigation-nixos-wizard).
+Upstream HEAD was rechecked on 2026-12-10 and still matched the reviewed
+commit `386def227ec27ea61bdfd9c3e7afeab7da39102a`. The Source Flake field
+stores the selection in `_flake_path`, but the installer writes its generated
+`configuration.nix` and runs `nixos-install --root /mnt` without `--flake`.
+It therefore installs the generated configuration rather than the selected
+project flake. This finding applies to the checked revision.
+Reconsider it as an optional TUI frontend if it can delegate to the shared CLI;
+the unattended SSH path must not depend on it.
 
 `nixos-install --no-root-passwd` can install a prepared configuration unattended,
 but does not coordinate model copying, live Wi-Fi profile transfer or preservation
