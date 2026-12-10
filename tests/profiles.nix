@@ -140,15 +140,9 @@ let
     assert !ai || live.nix.settings.extra-trusted-public-keys == cache.extra-trusted-public-keys;
     assert !ai || target.generative-ai.models.directory == "/var/lib/generative-ai/models";
     assert !ai || customAI.config.systemd.services.gufo.environment.GUFO_MODELS_DIR == "/srv/ai/models";
-    assert
-      !ai
-      || lib.hasInfix "--model /srv/ai/models/text-generation/Qwen3.8-Flash-Next/UD-Q4_K_XL/" customAI.config.systemd.services.gufo.serviceConfig.ExecStart;
-    assert
-      !ai
-      || lib.hasInfix "--dflash-model /srv/ai/models/text-generation/Qwen3.8-Flash-Next/Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf" customAI.config.systemd.services.gufo.serviceConfig.ExecStart;
-    assert
-      !ai || lib.hasInfix "--speculative dflash2" target.systemd.services.gufo.serviceConfig.ExecStart;
-    assert !ai || !(lib.hasInfix "--mtp-model" target.systemd.services.gufo.serviceConfig.ExecStart);
+    assert !ai || lib.hasSuffix "/bin/start-gufo-router" target.systemd.services.gufo.serviceConfig.ExecStart;
+    assert !ai || target.systemd.services.gufo.serviceConfig.RuntimeDirectory == "gufo-router";
+    assert !ai || target.systemd.services.gufo.wantedBy == [ ];
     assert !(target.nix.settings ? always-allow-substitutes);
     assert live.services.desktopManager.plasma6.enable;
     assert live.console.keyMap == "us";

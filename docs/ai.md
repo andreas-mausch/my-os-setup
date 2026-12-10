@@ -11,10 +11,12 @@ sudo journalctl -u gufo -f
 sudo systemctl stop gufo
 ```
 
-The service does not start at boot. Its OpenAI-compatible API is `http://<host>:4000/v1` (loopback included), with
-model name `flash-next`. Gufo offers no authentication, so the listener is only suitable for trusted LANs; the
-firewall opens port 4000 for it. Configuration uses two sessions with the model-native 262,144-token context each
-and MTP; reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is passed
+The service does not start at boot. llama-swap exposes the OpenAI-compatible API at `http://<host>:4000/v1`
+and starts Gufo on loopback when a request selects `Qwen3.8 Flash Next`. The model name matches the GGUF metadata.
+The router only lists models whose required files are readable and match the pinned sizes when the service starts.
+Restart `gufo` after adding weights. The listener has no authentication and port 4000 is open, so use it only on
+trusted LANs. Configuration uses two sessions with the model-native 262,144-token context each and DFlash2;
+reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is passed
 explicitly because the layout places it beside the shard directory rather than beside the model file. Stop the
 service before demanding games to release GPU/model memory. Run `gufo diagnose` on actual target hardware.
 
@@ -48,7 +50,7 @@ installer copying. Original Hugging Face filenames are preserved:
 
 `generative-ai.models.text-generation.directory` derives from the model root;
 `generative-ai.models.text-generation.qwen38FlashNext.directory` derives from it. Paths must be canonical absolute
-paths without spaces, with each child inside its parent. Gufo uses the explicit first GGUF shard and MTP file paths,
+paths without spaces, with each child inside its parent. Gufo uses the explicit first GGUF shard and DFlash2 draft paths,
 not a model alias. Changing options does **not** move existing weights; relocate them and preserve permissions.
 
 If copying was declined, provide the pinned file set in this layout before starting inference. Downloading the six
