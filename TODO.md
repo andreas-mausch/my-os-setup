@@ -15,6 +15,7 @@
 - [Accept model files from alternative sources](#accept-model-files-from-alternative-sources)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
 - [Identify missing workstation modules and tools](#identify-missing-workstation-modules-and-tools)
+- [Add AMD monitoring tools for Strix Halo](#add-amd-monitoring-tools-for-strix-halo)
 - [Measure VM test bottlenecks before optimizing](#measure-vm-test-bottlenecks-before-optimizing)
 - [Revisit Plymouth password-label redraw if prioritized](#revisit-plymouth-password-label-redraw-if-prioritized)
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
@@ -152,6 +153,11 @@ in an unlocked desktop session. Require renewed authentication after locking.
   secrets out of shared configuration. Retain variants as presets; consider
   installer selection of Desktop + Development + Virtualization with optional
   Gaming and AI instead of separate ISOs for each combination.
+
+## Add AMD monitoring tools for Strix Halo
+
+- [ ] Provide `amd_gputop` and sensor tooling for Strix Halo. Verify GPU
+  utilization and available temperature, power and fan readings on the hardware.
 
 ## Measure VM test bottlenecks before optimizing
 
