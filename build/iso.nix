@@ -68,6 +68,8 @@ let
     modelCatalog = lib.optionalAttrs profileSpec.ai {
       "qwen38-flash-next" = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
         offlineSeed.config.generative-ai.models.text-generation.qwen38FlashNext.directory;
+      "qwen4-35b-a3b" = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
+        offlineSeed.config.generative-ai.models.text-generation.qwen4.directory;
     };
   };
   installerCli = import ../modules/installer/cli.nix installerInputs;

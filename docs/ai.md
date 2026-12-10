@@ -24,12 +24,20 @@ The lock-selected Gufo build uses a ROCm `gfx1151` backend. Other GPUs need a su
 must fit the actual device. Installation or `gufo --version` is not inference evidence; real hardware or passthrough
 testing remains [open](issues/2026-11-25_gufo-hardware-backend-validation.md).
 
+Calamares also offers **Qwen4-35B-A3B** (UD-Q4_K_XL, DFlash2 and BF16 projector),
+which adds about 35 GiB. In a CLI install plan, select it with
+`aiModels: [qwen4-35b-a3b]`; add `qwen38-flash-next` to install both. Its API
+model ID is `Qwen4-35B-A3B`, configured for two sessions with up to 1,048,576 tokens each. The
+router loads one model at a time.
+
 ## Files and integrity
 
 [`modules/generative-ai/models.lock.json`](../modules/generative-ai/models.lock.json) pins six Qwen3.8-Flash-Next files,
 including the Q8_0 MTP sidecar and BF16 image projector. The Flake checks exact equality with the lock-selected Gufo
 manifest. AI/Full ISO builds download roughly 115 GB (107 GiB) and verify pinned SHA-256 checksums; copying needs no
-network. No automatic model-update timer exists. Flake/package updates do not update the manifest or installed weights.
+network. That figure is for Flash Next alone; AI/Full ISOs also bundle the
+Qwen4 files pinned under `qwen4-35b-a3b-q4` in the same manifest.
+No automatic model-update timer exists. Flake/package updates do not update the manifest or installed weights.
 
 The accepted strategy is pinned download checksums plus successful copying, without another checksum pass on the target.
 Copy progress measures bytes, not checksums or durable writes. Manifest trust and model licenses are separate concerns.

@@ -174,6 +174,13 @@ let
           "Unsloth-Gewichte inklusive MTP (Q8_0) und multimodalem Projektor (BF16): alle sechs Dateien offline auf das Zielsystem kopieren. Benötigt etwa 107 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
+      {
+        id = "qwen4-35b-a3b";
+        name = "Qwen4-35B-A3B (GGUF, UD-Q4_K_XL + DFlash2)";
+        description = "Copy the model, DFlash2 draft and BF16 projector offline. Requires about 35 GiB of additional storage.";
+        "description[de]" = "Modell, DFlash2-Draft und BF16-Projektor offline kopieren. Benötigt etwa 35 GiB zusätzlichen Speicherplatz.";
+        screenshot = "";
+      }
     ];
   };
   partitionSettings = yaml "partition.conf" {

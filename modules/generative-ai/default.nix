@@ -16,7 +16,9 @@ let
   modelsDirectory = config.generative-ai.models.directory;
   textGenerationDirectory = config.generative-ai.models.text-generation.directory;
   qwen38FlashNextDirectory = config.generative-ai.models.text-generation.qwen38FlashNext.directory;
+  qwen4Directory = config.generative-ai.models.text-generation.qwen4.directory;
   manifest = builtins.fromJSON (builtins.readFile ./models.lock.json);
+  qwen4Files = lib.concatMap (component: component.files) (builtins.attrValues manifest.models.qwen4-35b-a3b-q4);
   flashNextFiles = lib.concatMap (component: component.files) (
     builtins.attrValues manifest.models.flash-next-q4
   );
@@ -34,21 +36,37 @@ let
       cmd = flashNextCommand;
       checkEndpoint = "/ready";
     };
+    models."Qwen4-35B-A3B" = {
+      checkEndpoint = "/ready";
+      cmd = lib.concatStringsSep " " [
+        "${gufoPackage}/bin/gufo serve --host 127.0.0.1 --port \${PORT} llm"
+        "--model ${qwen4Directory}/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+        "--speculative dflash2 --dflash-model ${qwen4Directory}/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
+        "--mmproj ${qwen4Directory}/mmproj-BF16.gguf --sessions 2 --context 1048576"
+      ];
+    };
     # llama-swap's default group swaps models instead of keeping them loaded together.
   });
   startRouter = pkgs.writeShellApplication {
     name = "start-gufo-router";
     runtimeInputs = [ pkgs.coreutils pkgs.jq ];
     text = ''
-      available=true
-      ${lib.concatMapStringsSep "\n" (file: ''
-        path=${lib.escapeShellArg "${qwen38FlashNextDirectory}/${file.path}"}
+      ${lib.concatMapStringsSep "\n" (model: ''
+        ${model.flag}=true
+        ${lib.concatMapStringsSep "\n" (file: ''
+        path=${lib.escapeShellArg "${model.directory}/${file.path}"}
         if [[ ! -f "$path" || ! -r "$path" ]] || [[ "$(stat -Lc %s -- "$path")" != ${toString file.size} ]]; then
-          echo "Qwen3.8 Flash Next unavailable: missing, unreadable or incomplete file $path" >&2
-          available=false
+          echo "Model unavailable: missing, unreadable or incomplete file $path" >&2
+          ${model.flag}=false
         fi
-      '') (lib.filter (file: !(lib.hasPrefix "MTP/" file.path)) flashNextFiles)}
-      jq --argjson available "$available" 'if $available then . else .models = {} end' \
+        '') model.files}
+      '') [
+        { flag = "flashNext"; directory = qwen38FlashNextDirectory; files = lib.filter (file: !(lib.hasPrefix "MTP/" file.path)) flashNextFiles; }
+        { flag = "qwen4"; directory = qwen4Directory; files = qwen4Files; }
+      ]}
+      jq --argjson flashNext "$flashNext" --argjson qwen4 "$qwen4" \
+        'if $flashNext then . else del(.models["Qwen3.8 Flash Next"]) end |
+         if $qwen4 then . else del(.models["Qwen4-35B-A3B"]) end' \
         ${routerConfig} > /run/gufo-router/config.yaml
       exec ${pkgs.llama-swap}/bin/llama-swap -listen 0.0.0.0:4000 -config /run/gufo-router/config.yaml
     '';
@@ -70,13 +88,20 @@ in
     default = "${textGenerationDirectory}/Qwen3.8-Flash-Next";
     description = "Directory for Qwen3.8-Flash-Next weights and sidecars.";
   };
+  options.generative-ai.models.text-generation.qwen4.directory = lib.mkOption {
+    type = modelDirectoryType;
+    default = "${textGenerationDirectory}/Qwen4-35B-A3B";
+    description = "Directory for Qwen4-35B-A3B weights and sidecars.";
+  };
   config = {
     assertions = [
       {
         assertion =
           lib.hasPrefix "${modelsDirectory}/" textGenerationDirectory
-          && lib.hasPrefix "${textGenerationDirectory}/" qwen38FlashNextDirectory;
-        message = "Text-generation and Qwen3.8-Flash-Next directories must remain below their parent model directories.";
+          && lib.hasPrefix "${textGenerationDirectory}/" qwen38FlashNextDirectory
+          && lib.hasPrefix "${textGenerationDirectory}/" qwen4Directory
+          && qwen4Directory != qwen38FlashNextDirectory;
+        message = "Text-generation and Qwen model directories must remain below their parent directories and model directories must differ.";
       }
     ];
     hardware.graphics.enable = true;
