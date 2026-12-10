@@ -347,14 +347,17 @@ def cli():
         except ZoneInfoNotFoundError:
             raise ValueError("Invalid installation timezone") from None
         ssh = plan.get("ssh", [])
-        spice = plan.get("spice", False)
+        guest_integration = plan.get("guestIntegration")
+        if "spice" in plan or guest_integration not in (None, "spice"):
+            raise ValueError("guestIntegration must be null or 'spice'")
+        spice = guest_integration == "spice"
         if not isinstance(ssh, list) or any(choice not in ("ssh", "initramfs") for choice in ssh):
             raise ValueError
         validate_target(installer.host, root, "initramfs" in ssh)
         for layout, variant in keyboard_layouts(plan.get("keyboardLayouts")):
             flags = ["-variant", variant] if variant else []
             installer.host("ckbcomp", "-layout", layout, *flags, capture=True)
-        if type(spice) is not bool or (spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists()):
+        if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():
             raise ValueError
         models = plan.get("copyAiModelWeights", False)
         if type(models) is not bool or (models and not Path(config["models"]).is_dir()):

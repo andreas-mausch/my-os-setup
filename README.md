@@ -144,7 +144,7 @@ Save the following as `/run/install-plan.json`:
   "locale": "de_DE.UTF-8",
   "keyboardLayouts": ["eu", "de"],
   "ssh": [],
-  "spice": false,
+  "guestIntegration": null,
   "copyAiModelWeights": false
 }
 ```
@@ -164,8 +164,8 @@ fails instead of prompting. The ISO determines the installed profile.
   in the installed OS, `"initramfs"` to enable early LUKS unlock over SSH on
   port 2222, or both. Both use the public keys bundled in the ISO. Initramfs
   SSH requires encrypted root. Neither option controls SSH in the live system.
-- `spice`: Set to `true` to enable guest integration when a SPICE channel is
-  present.
+- `guestIntegration`: `null` or an omitted field disables guest integration.
+  Set to `"spice"` to enable it when a SPICE channel is present.
 - `copyAiModelWeights`: Set to `true` only on an ISO that includes the weights.
 
 ### Disk layout and security

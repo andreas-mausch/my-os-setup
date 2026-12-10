@@ -157,7 +157,7 @@ def deploy(gs, config, context=None):
     root = validate_mounts(gs)
     plan = identity(gs) | {
         "version": 1,
-        "spice": gs.value("packagechooser_spice") == "spice",
+        "guestIntegration": "spice" if gs.value("packagechooser_spice") == "spice" else None,
         "ssh": sorted(ssh_choices(gs)),
         "copyAiModelWeights": config.get("withModels", False) and gs.value("packagechooser_models") == "qwen",
     }

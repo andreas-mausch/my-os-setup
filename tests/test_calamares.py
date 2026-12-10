@@ -62,13 +62,17 @@ class AdapterTests(unittest.TestCase):
         for choice, code in [("without-models", 0), ("qwen", 20)]:
             with self.subTest(choice=choice):
                 context = {}
-                gs = self.storage(packagechooser_models=choice, packagechooser_ssh="ssh")
+                spice = "spice" if choice == "qwen" else None
+                gs = self.storage(packagechooser_models=choice, packagechooser_ssh="ssh",
+                                  packagechooser_spice=spice)
 
                 def start(command, **kwargs):
                     self.assertEqual(command[0], "pkexec")
                     plan = json.loads(Path(command[-1]).read_text())
                     self.assertEqual(plan["copyAiModelWeights"], choice == "qwen")
                     self.assertEqual(plan["ssh"], ["ssh"])
+                    self.assertEqual(plan["guestIntegration"], spice)
+                    self.assertNotIn("spice", plan)
                     self.assertNotIn(gs.value("password"), json.dumps(plan))
                     process = Mock()
                     process.stdin = MagicMock()
