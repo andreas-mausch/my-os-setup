@@ -186,11 +186,12 @@ if findmnt --mountpoint /mnt; then exit 1; fi
 read -r -p 'Type /dev/vda to erase the VM disk: ' confirmed
 test "$confirmed" = /dev/vda
 
-sfdisk --wipe always --wipe-partitions always /dev/vda <<'PARTITIONS'
-label: gpt
-size=1GiB, type=U
-type=L
-PARTITIONS
+wipefs --all --types gpt,dos /dev/vda
+
+parted --script /dev/vda mklabel gpt
+parted --script /dev/vda mkpart ESP fat32 1MiB 1025MiB
+parted --script /dev/vda set 1 esp on
+parted --script /dev/vda mkpart cryptroot 1025MiB 100%
 udevadm settle
 mkfs.vfat -F 32 /dev/vda1
 cryptsetup luksFormat --type luks2 /dev/vda2
@@ -202,6 +203,7 @@ mount /dev/vda1 /mnt/boot
 findmnt -R /mnt
 ```
 
+`wipefs` removes GPT and MBR partition table signatures, not the data itself.
 Keep the LUKS passphrase for the first boot. The prompts above are only for
 disk preparation. Once mounted, run `my-os-install` as shown above; it does
 not need a TTY. After successful installation, unmount `/mnt/boot` and `/mnt`,
