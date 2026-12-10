@@ -195,6 +195,7 @@ parted --script /dev/vda mkpart cryptroot 1025MiB 100%
 udevadm settle
 mkfs.vfat -F 32 /dev/vda1
 cryptsetup luksFormat --type luks2 /dev/vda2
+cryptsetup open --test-passphrase /dev/vda2
 cryptsetup open /dev/vda2 cryptroot
 mkfs.btrfs /dev/mapper/cryptroot
 mount -o compress=zstd,noatime /dev/mapper/cryptroot /mnt
@@ -205,7 +206,12 @@ findmnt -R /mnt
 
 `wipefs` removes GPT and MBR partition table signatures, not the data itself.
 Keep the LUKS passphrase for the first boot. The prompts above are only for
-disk preparation. Once mounted, run `my-os-install` as shown above; it does
+disk preparation. A fresh `luksFormat` enrolls only the passphrase you enter;
+no separate key file or token is enrolled. For a scripted SSH test without a
+TTY, the same passphrase can be streamed to each of the three commands using
+`--key-file -` (and `--batch-mode` for `luksFormat` after confirming the disk).
+Send the exact passphrase bytes **without a trailing newline**, and keep them
+out of command arguments and logs. Once mounted, run `my-os-install` as shown above; it does
 not need a TTY. After successful installation, unmount `/mnt/boot` and `/mnt`,
 close `cryptroot` with `cryptsetup close cryptroot`, and boot without the ISO.
 
