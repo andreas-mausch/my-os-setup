@@ -324,7 +324,7 @@ class Installer:
         return report
 
 
-    def copy_model_weights(self, root, config, context):
+    def copy_model_weights(self, root, config, context, directories=None):
         models = Path(config["models"])
         if not models.is_dir():
             raise ValueError(self.translate("Model weights are missing from the image."))
@@ -334,7 +334,9 @@ class Installer:
             raise ValueError(self.translate("Invalid model directory."))
         target_models = root / models_directory.relative_to("/")
         # The image uses symlinked Store files/directories; enumerate their contents.
-        files = sorted(Path(folder) / name for folder, dirs, names in os.walk(models, followlinks=True)
+        sources = [models] if directories is None else [models / directory for directory in directories]
+        files = sorted(Path(folder) / name for source in sources
+                       for folder, dirs, names in os.walk(source, followlinks=True)
                        for name in names)
         total = sum(path.stat().st_size for path in files)
         if not files or total == 0:
@@ -490,6 +492,21 @@ def cli():
         models = plan.get("copyAiModelWeights", False)
         if type(models) is not bool:
             raise InstallerInputError('"copyAiModelWeights" must be true or false.')
+        directories = None
+        if "aiModels" in plan:
+            if "copyAiModelWeights" in plan:
+                raise InstallerInputError('Use either "aiModels" or "copyAiModelWeights", not both.')
+            selection = plan["aiModels"]
+            catalog = config.get("modelCatalog", {})
+            if not isinstance(selection, list) or any(type(item) is not str for item in selection):
+                raise InstallerInputError('"aiModels" must be an array of model IDs.')
+            if len(set(selection)) != len(selection):
+                raise InstallerInputError('"aiModels" must not contain duplicate model IDs.')
+            for item in selection:
+                if item not in catalog or not (Path(config["models"]) / catalog[item]).is_dir():
+                    raise InstallerInputError(f'Model {item!r} is not available on this ISO.')
+            directories = [catalog[item] for item in selection]
+            models = bool(directories)
         if models and (not config.get("models") or not Path(config["models"]).is_dir()):
             raise InstallerInputError('This ISO has no model weights. Use an ISO with weights or set "copyAiModelWeights" to false.')
         if sys.stdin.isatty():
@@ -509,7 +526,7 @@ def cli():
         if models:
             installer.phase("models", 0)
             installer.progress = lambda fraction: event(phase="models", fraction=fraction)
-            installer.copy_model_weights(root, config, context)
+            installer.copy_model_weights(root, config, context, directories)
         return 0
     except InstallerInputError as error:
         print(f"Installation failed: {error}", file=sys.stderr)

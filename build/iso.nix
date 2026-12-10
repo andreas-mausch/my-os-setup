@@ -66,7 +66,12 @@ let
     modelsDirectory =
       if profileSpec.ai then offlineSeed.config.generative-ai.models.directory else null;
   };
-  installerCli = import ../modules/installer/cli.nix installerInputs;
+  installerCli = import ../modules/installer/cli.nix (installerInputs // {
+    modelCatalog = lib.optionalAttrs profileSpec.ai {
+      "qwen38-flash-next" = lib.removePrefix "${installerInputs.modelsDirectory}/"
+        offlineSeed.config.generative-ai.models.text-generation.qwen38FlashNext.directory;
+    };
+  });
   calamares = import ../modules/installer/calamares.nix (
     installerInputs
     // {

@@ -6,6 +6,7 @@
   repositoryRemote,
   modelFiles,
   modelsDirectory,
+  modelCatalog,
 }:
 let
   hardwareGenerator = import ./hardware-generator.nix { inherit pkgs; };
@@ -31,7 +32,7 @@ let
       }
       // lib.optionalAttrs (modelFiles != null) {
         models = "${modelFiles}";
-        inherit modelsDirectory;
+        inherit modelsDirectory modelCatalog;
       }
     )
   );
