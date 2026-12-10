@@ -23,6 +23,7 @@ in
     "time-sync-tests"
     "uki-entry-tests"
     "mpv-package-tests"
+    "gnucash-accelerator-map-tests"
   ];
   configuration = [
     "firefox-privacy-tests"

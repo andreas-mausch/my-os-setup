@@ -17,6 +17,9 @@
   - [x] 2026-12-07: Extracted mpv executable/thumbfast package checks into a
     non-VM check; package check and adjusted VM check passed. VM retains
     user-path integration, backup and repeated activation.
+  - [x] 2026-12-10: Moved GnuCash accelerator-map content assertions to a
+    non-VM check. The VM still checks startup and read-only deployment of
+    the generated map for the user. Both targeted checks passed.
   - [x] 2026-12-07: Development and libvirt/QEMU passed as an independent
     parallel pair in 18.74 seconds with isolated runtime directories and
     4-GiB/no-swap service limits covering drivers and guest processes.
