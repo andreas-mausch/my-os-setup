@@ -75,7 +75,7 @@ let
     name = "manage-uki-entries";
     runtimeInputs = [
       builder
-      config.systemd.package
+      pkgs.util-linux
     ];
     text = ''
       exec ${pkgs.python3.withPackages (packages: [ packages.virt-firmware ])}/bin/python3 \

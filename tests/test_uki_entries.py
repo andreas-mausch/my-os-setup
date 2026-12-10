@@ -25,6 +25,33 @@ def devicepath(file, guid="12345678-1234-1234-1234-123456789abc"):
     return path
 
 
+class PartitionTests(unittest.TestCase):
+    def test_reads_exact_partition_without_udev(self):
+        guid = '12345678-1234-1234-1234-123456789abc'
+        with tempfile.TemporaryDirectory() as directory:
+            disk = Path(directory) / 'vda'
+            partition = disk / 'vda1'
+            partition.mkdir(parents=True)
+            (partition / 'partition').write_text('1\n')
+            device = Path(directory) / '253:1'
+            device.symlink_to(partition)
+            image = roles.LinuxEfiFile.__new__(roles.LinuxEfiFile)
+            image.device = str(device)
+            image.filename = '/boot/EFI/nixos.efi'
+            image.udevenv = {}
+            table = dict(label='gpt', unit='sectors', sectorsize=4096, partitions=[
+                dict(node='/dev/vda2'),
+                dict(node='/dev/vda1', start=2048, size=100000, uuid=guid),
+            ])
+            with patch.object(roles.subprocess, 'run', return_value=Mock(
+                stdout=json.dumps(dict(partitiontable=table)),
+            )) as run:
+                image.device_info()
+                run.assert_called_once_with(['sfdisk', '--json', '/dev/vda'],
+                                            capture_output=True, text=True, check=True)
+            self.assertEqual(bytes(image.dev_path_elem_gpt()), bytes(devicepath('')[0]))
+
+
 class RoleTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()

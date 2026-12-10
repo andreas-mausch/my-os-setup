@@ -47,20 +47,27 @@ def save_state(path, roles):
 
 class LinuxEfiFile(linuxcfg.LinuxEfiFile):
     def device_info(self):
-        super().device_info()
-        if 'ID_PART_ENTRY_SCHEME' in self.udevenv:
-            return
-        # nixos-enter shares the kernel's devices, but not the live /run.
-        # Read the live udev record for this exact block device if available.
-        record = Path('/proc/1/root/run/udev/data') / f'b{Path(self.device).name}'
+        # Read the on-disk table, not the live system's udev database.
+        partition = Path(self.device).resolve()
+        node = Path('/dev') / partition.name
+        disk = Path('/dev') / partition.parent.name
         try:
-            properties = record.read_text().splitlines()
-        except FileNotFoundError:
-            return
-        for line in properties:
-            key, separator, value = line.removeprefix('E:').partition('=')
-            if line.startswith('E:ID_PART_ENTRY_') and separator:
-                self.udevenv.setdefault(key, value)
+            number = int((partition / 'partition').read_text())
+            result = subprocess.run(['sfdisk', '--json', str(disk)],
+                                    capture_output=True, text=True, check=True)
+            table = json.loads(result.stdout)['partitiontable']
+            if table['label'] != 'gpt' or table['unit'] != 'sectors':
+                raise ValueError('expected a GPT partition table in sectors')
+            entry = next(item for item in table['partitions'] if item['node'] == str(node))
+            self.udevenv.update(ID_PART_ENTRY_SCHEME='gpt',
+                                ID_PART_ENTRY_NUMBER=str(number),
+                                ID_PART_ENTRY_OFFSET=str(entry['start']),
+                                ID_PART_ENTRY_SIZE=str(entry['size']),
+                                ID_PART_ENTRY_UUID=entry['uuid'])
+        except (OSError, subprocess.CalledProcessError, ValueError, KeyError, StopIteration) as error:
+            detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
+            raise SystemExit(f'Cannot register {self.filename}: cannot read GPT metadata for {node} on {disk}: '
+                             f'{detail or "partition not found"}') from None
 
 
 def register_roles(cfg, images):
