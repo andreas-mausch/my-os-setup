@@ -9,7 +9,7 @@
       "docsets": {
         "type": "local",
         "command": [
-          "docset-mcp"
+          "@docsetMcpExecutable@"
         ]
       }
     }

@@ -14,7 +14,7 @@ in
 {
   imports = [ ../home-manager ];
   home-manager.sharedModules = [
-    ./home.nix
+    (import ./home.nix { docsetMcpExecutable = pkgs.lib.getExe docsetMcp; })
     docsets.homeManagerModules.default
   ];
   environment.systemPackages = [

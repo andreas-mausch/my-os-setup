@@ -34,12 +34,12 @@ pkgs.testers.runNixOSTest {
           index = "/home/test/.local/share/" + path + "/Contents/Resources/docSet.dsidx"
           machine.succeed("test -s " + shlex.quote(index))
       machine.succeed("cmp ${../modules/development/opencode-cli.json} /home/test/.config/opencode/cli.json")
-      machine.succeed("cmp ${../modules/development/opencode-config.jsonc} /home/test/.config/opencode/opencode.jsonc")
       machine.succeed("install -d -o test -g users /home/test/work")
       def user(command):
           return machine.succeed("runuser -l test -c " + shlex.quote("cd ~/work && " + command))
       user("rustc --version && cargo --version && rustfmt --version && cargo clippy --version")
       user("docset-mcp --version")
+      user('grep -F -- "$(readlink -f "$(command -v docset-mcp)")" ~/.config/opencode/opencode.jsonc')
       user("test -f \"$RUST_SRC_PATH/core/src/lib.rs\"")
       user("cargo new --vcs none hello")
       user("cd hello && cargo run --offline | grep 'Hello, world!' && cargo fmt --check && cargo clippy --offline -- -D warnings")
