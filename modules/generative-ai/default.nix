@@ -91,7 +91,7 @@ in
         TimeoutStopSec = 60;
         ExecStart = lib.concatStringsSep " " [
           "${gufoPackage}/bin/gufo serve --host 0.0.0.0 --port 4000 llm"
-          "--model ${qwen38FlashNextDirectory}/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --served-model-name flash-next"
+          "--model ${qwen38FlashNextDirectory}/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf"
           "--speculative dflash2"
           "--dflash-model ${qwen38FlashNextDirectory}/Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
           "--mmproj ${qwen38FlashNextDirectory}/mmproj-BF16.gguf"
