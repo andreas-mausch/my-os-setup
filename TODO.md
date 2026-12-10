@@ -5,10 +5,12 @@
 - [Separate GPG passphrases through KWallet](#separate-gpg-passphrases-through-kwallet)
 - [Design UI-independent post-install hooks](#design-ui-independent-post-install-hooks)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
+- [Install from a host over SSH](#install-from-a-host-over-ssh)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
 - [Make installation progress more visible in Calamares](#make-installation-progress-more-visible-in-calamares)
 - [Carry live-session Wi-Fi credentials into the installed system](#carry-live-session-wi-fi-credentials-into-the-installed-system)
 - [Tag joint flake and module releases](#tag-joint-flake-and-module-releases)
+- [Record the project commit in ISO version.txt](#record-the-project-commit-in-iso-versiontxt)
 - [Generate separate SBOMs for target systems and live ISOs](#generate-separate-sboms-for-target-systems-and-live-isos)
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
@@ -71,6 +73,16 @@ in an unlocked desktop session. Require renewed authentication after locking.
   confirmation. Keep target modules UI-independent. Reassess flake support in
   candidates such as nixos-wizard; see [ADR 0001](docs/decisions/0001-installation-interface.md).
 
+## Install from a host over SSH
+
+- [ ] Support installation from a host onto a target booted into a minimal
+  live or rescue system with SSH, without the Desktop ISO or Calamares.
+- [ ] Have the host prepare and mount the explicitly selected target disk
+  over SSH as a separate step, build and transfer the NixOS system closure,
+  and invoke `my-os-install` on the target to finish installation.
+- [ ] Verify installation and boot from the target disk without the target
+  needing internet access.
+
 ## Validate manual partitioning in Calamares
 
 - [ ] Audit hidden and disabled Calamares options. Review the pinned
@@ -97,6 +109,13 @@ in an unlocked desktop session. Require renewed authentication after locking.
 - [ ] Tag joint releases of the flake and Base/Desktop/Gaming/AI modules, e.g.
   `v0.1.0`. Optionally reuse the explicit version in ISO filenames; do not use
   automatic build dates or change `system.stateVersion` for versioning.
+
+## Record the project commit in ISO version.txt
+
+- [ ] Keep the NixOS version on the first line and append the full
+  `my-os-setup` commit hash from the embedded Git repository at build time.
+  Verify that `version.txt` can be read directly from the ISO without booting
+  it or opening the SquashFS, and that the hash matches the embedded repository.
 
 ## Generate separate SBOMs for target systems and live ISOs
 
