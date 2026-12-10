@@ -45,13 +45,31 @@ def save_state(path, roles):
             os.unlink(temporary)
 
 
+class LinuxEfiFile(linuxcfg.LinuxEfiFile):
+    def device_info(self):
+        super().device_info()
+        if 'ID_PART_ENTRY_SCHEME' in self.udevenv:
+            return
+        # nixos-enter shares the kernel's devices, but not the live /run.
+        # Read the live udev record for this exact block device if available.
+        record = Path('/proc/1/root/run/udev/data') / f'b{Path(self.device).name}'
+        try:
+            properties = record.read_text().splitlines()
+        except FileNotFoundError:
+            return
+        for line in properties:
+            key, separator, value = line.removeprefix('E:').partition('=')
+            if line.startswith('E:ID_PART_ENTRY_') and separator:
+                self.udevenv.setdefault(key, value)
+
+
 def register_roles(cfg, images):
     keep = set()
     partition = None
     current = None
     order = list(cfg.blist)
     for role, image in images.items():
-        efifile = linuxcfg.LinuxEfiFile(str(image))
+        efifile = LinuxEfiFile(str(image))
         devicepath = efifile.dev_path_file()
         partition = bytes(devicepath[0])
         title = LABELS[role]

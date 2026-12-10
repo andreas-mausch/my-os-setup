@@ -44,7 +44,7 @@ class RoleTests(unittest.TestCase):
         self.cfg.set_boot_order(self.foreign, 0)
 
     def apply(self, desired):
-        with patch.object(roles.linuxcfg, "LinuxEfiFile") as efifile:
+        with patch.object(roles, "LinuxEfiFile") as efifile:
             efifile.side_effect = lambda image: Mock(dev_path_file=lambda: devicepath("\\EFI\\my-os-setup\\" + Path(image).name))
             images = {role: self.directory / roles.FILENAMES[role] for role in desired}
             for image in images.values():
@@ -101,7 +101,7 @@ class RoleTests(unittest.TestCase):
         other = self.cfg.add_entry(bootentry.BootEntry(
             title=ucs16.from_string("Other disk"),
             devicepath=devicepath("\\EFI\\my-os-setup\\old.efi", "aaaaaaaa-1234-1234-1234-123456789abc")))
-        with patch.object(roles.linuxcfg, "LinuxEfiFile", return_value=Mock(dev_path_file=lambda: devicepath("\\EFI\\my-os-setup\\b.efi"))):
+        with patch.object(roles, "LinuxEfiFile", return_value=Mock(dev_path_file=lambda: devicepath("\\EFI\\my-os-setup\\b.efi"))):
             keep, partition = roles.register_roles(self.cfg, {"current": self.images["b"]})
         roles.remove_superseded(self.cfg, keep, partition)
         self.assertNotIn(legacy, self.cfg.bentr)
@@ -110,7 +110,7 @@ class RoleTests(unittest.TestCase):
 
     def test_registration_failure_does_not_remove_old_entries(self):
         self.cfg.linux_write_entry.side_effect = OSError("NVRAM full")
-        with patch.object(roles.linuxcfg, "LinuxEfiFile", return_value=Mock(dev_path_file=lambda: devicepath("\\EFI\\my-os-setup\\b.efi"))):
+        with patch.object(roles, "LinuxEfiFile", return_value=Mock(dev_path_file=lambda: devicepath("\\EFI\\my-os-setup\\b.efi"))):
             with self.assertRaises(OSError):
                 roles.register_roles(self.cfg, {"current": self.images["b"]})
         self.cfg.linux_remove_entry.assert_not_called()
