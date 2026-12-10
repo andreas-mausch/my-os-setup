@@ -20,12 +20,16 @@ def nix_string(value):
 
 
 
+class InstallerInputError(ValueError):
+    """An actionable message that contains no user-supplied values."""
+
+
 def keyboard_layouts(value):
     if not isinstance(value, list) or not 1 <= len(value) <= 4 or any(
         not isinstance(item, str) or not re.fullmatch(r"[a-z0-9_]+(?::[a-zA-Z0-9_-]+)?", item)
         for item in value
     ) or len(set(value)) != len(value):
-        raise ValueError("Provide one to four distinct keyboard layouts (layout or layout:variant)")
+        raise InstallerInputError('"keyboardLayouts" must contain one to four distinct entries (layout or layout:variant).')
     return [item.partition(":")[::2] for item in value]
 
 
@@ -292,34 +296,41 @@ class Installer:
 
 def validate_target(host, root, remote_unlock):
     if root == Path("/") or (root / "boot").resolve() != root / "boot":
-        raise ValueError("Invalid installation target")
-    host("mountpoint", "-q", root)
-    boot_fs = host("findmnt", "--noheadings", "--output", "FSTYPE",
-                   "--mountpoint", root / "boot", capture=True).stdout.strip()
+        raise InstallerInputError("Use a separate target root, with /boot mounted directly below it.")
+    try:
+        host("mountpoint", "-q", root)
+    except subprocess.CalledProcessError:
+        raise InstallerInputError("Mount the target root filesystem at --root before installing.") from None
+    try:
+        boot_fs = host("findmnt", "--noheadings", "--output", "FSTYPE",
+                       "--mountpoint", root / "boot", capture=True).stdout.strip()
+    except subprocess.CalledProcessError:
+        raise InstallerInputError("Mount the EFI partition at /boot under the target root.") from None
     if boot_fs != "vfat":
-        raise ValueError("The target /boot must be a mounted VFAT filesystem")
+        raise InstallerInputError("The target /boot must be a mounted VFAT filesystem.")
     if remote_unlock:
-        device = host("findmnt", "--noheadings", "--output", "MAJ:MIN",
-                      "--mountpoint", root, capture=True).stdout.strip()
-        if not re.fullmatch(r"[0-9]+:[0-9]+", device):
-            raise ValueError("Cannot identify the target root block device")
-        types = host("lsblk", "--inverse", "--noheadings", "--raw", "--output", "TYPE",
-                     f"/dev/block/{device}", capture=True).stdout.splitlines()
+        try:
+            device = host("findmnt", "--noheadings", "--output", "MAJ:MIN",
+                          "--mountpoint", root, capture=True).stdout.strip()
+            types = (host("lsblk", "--inverse", "--noheadings", "--raw", "--output", "TYPE",
+                          f"/dev/block/{device}", capture=True).stdout.splitlines()
+                     if re.fullmatch(r"[0-9]+:[0-9]+", device) else [])
+        except subprocess.CalledProcessError:
+            types = []
+        if not types:
+            raise InstallerInputError('Cannot verify root encryption. Check the mounts or remove "initramfs" from "ssh".')
         if "crypt" not in types:
-            raise ValueError("Initramfs SSH requires an encrypted target root")
-
-
-class GuestIntegrationError(ValueError):
-    """A guest integration error whose message is safe to display."""
+            raise InstallerInputError('Initramfs SSH requires an encrypted target root. Remove "initramfs" from "ssh" to install without it.')
 
 
 def cli():
     import argparse
 
-    def host(*args, input=None, capture=False, stream=False):
+    def host(*args, input=None, capture=False, stream=False, quiet=False):
         return subprocess.run(list(map(str, args)), input=input, text=True, check=True,
                               stdin=subprocess.DEVNULL if input is None else None,
-                              stdout=subprocess.PIPE if capture else None)
+                              stdout=subprocess.PIPE if capture else None,
+                              stderr=subprocess.DEVNULL if quiet else None)
 
     installer = Installer(host, lambda value: None, lambda message: print(message, flush=True),
                           gettext.gettext)
@@ -331,62 +342,95 @@ def cli():
     context = {"phase": "Validating installation inputs"}
     installed = False
     try:
-        if os.geteuid() != 0 or not args.root.is_absolute():
-            raise ValueError
-        root = args.root.resolve(strict=True)
-        plan = json.loads(args.plan.read_text())
-        config = json.loads(Path(__file__).with_name("image.json").read_text())
+        if os.geteuid() != 0:
+            raise InstallerInputError("Run my-os-install as root, for example with sudo -n after arranging privileges.")
+        if not args.root.is_absolute():
+            raise InstallerInputError("--root must be an absolute path to the mounted target.")
+        try:
+            root = args.root.resolve(strict=True)
+        except OSError:
+            raise InstallerInputError("Cannot resolve --root. Check that the target is mounted and accessible.") from None
+        try:
+            plan = json.loads(args.plan.read_text())
+        except OSError:
+            raise InstallerInputError("Cannot read --plan. Check the path and read permissions.") from None
+        except (json.JSONDecodeError, UnicodeError):
+            raise InstallerInputError("--plan must contain valid UTF-8 JSON. See the README for an example.") from None
+        try:
+            config = json.loads(Path(__file__).with_name("image.json").read_text())
+        except (OSError, ValueError):
+            raise InstallerInputError("Cannot load the bundled installer configuration. Use an intact live ISO.") from None
         fields = ("username", "fullname", "hostname", "timezone", "locale")
-        if plan.get("version") != 1 or any(not isinstance(plan.get(key), str) for key in fields):
-            raise ValueError
+        if not isinstance(plan, dict):
+            raise InstallerInputError("The installation plan must be a JSON object.")
+        if type(plan.get("version")) is not int or plan["version"] != 1:
+            raise InstallerInputError('Set the installation plan "version" to 1.')
+        for key in fields:
+            if not isinstance(plan.get(key), str):
+                raise InstallerInputError(f'The required field "{key}" must be a string.')
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", plan["username"]) or plan["username"] in {
             "root", "gufo", "nixos", "nobody", "daemon", "sshd",
         }:
-            raise ValueError
+            raise InstallerInputError('Choose a non-reserved "username": 1–31 lowercase letters, digits, underscores or hyphens, starting with a letter.')
         if not re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?", plan["hostname"]):
-            raise ValueError
+            raise InstallerInputError('Use a single "hostname" label with letters, digits or hyphens, starting and ending with a letter or digit.')
         zone = plan["timezone"]
         try:
             ZoneInfo(zone)
-        except ZoneInfoNotFoundError:
-            raise ValueError("Invalid installation timezone") from None
+        except (ValueError, ZoneInfoNotFoundError):
+            raise InstallerInputError('Use an IANA "timezone", such as "Europe/Berlin" or "UTC".') from None
         ssh = plan.get("ssh", [])
         guest_integration = plan.get("guestIntegration")
         if "spice" in plan:
-            raise GuestIntegrationError('Replace "spice" with "guestIntegration": "spice" or null.')
+            raise InstallerInputError('Replace "spice" with "guestIntegration": "spice" or null.')
         if guest_integration not in (None, "spice"):
-            raise GuestIntegrationError('"guestIntegration" must be "spice" or null, or be omitted.')
+            raise InstallerInputError('"guestIntegration" must be "spice" or null, or be omitted.')
         spice = guest_integration == "spice"
         if not isinstance(ssh, list) or any(choice not in ("ssh", "initramfs") for choice in ssh):
-            raise ValueError
+            raise InstallerInputError('"ssh" must be an array containing only "ssh" and/or "initramfs", or empty to disable both.')
         validate_target(installer.host, root, "initramfs" in ssh)
-        for layout, variant in keyboard_layouts(plan.get("keyboardLayouts")):
+        for index, (layout, variant) in enumerate(keyboard_layouts(plan.get("keyboardLayouts")), 1):
             flags = ["-variant", variant] if variant else []
-            installer.host("ckbcomp", "-layout", layout, *flags, capture=True)
+            try:
+                installer.host("ckbcomp", "-layout", layout, *flags, capture=True, quiet=True)
+            except subprocess.CalledProcessError:
+                raise InstallerInputError(f'Entry {index} in "keyboardLayouts" could not be compiled. Check its layout and variant.') from None
         if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():
-            raise GuestIntegrationError('"guestIntegration" is set to "spice", but no SPICE channel was found.')
+            raise InstallerInputError('"guestIntegration" is set to "spice", but no SPICE channel was found.')
         models = plan.get("copyAiModelWeights", False)
-        if type(models) is not bool or (models and not Path(config["models"]).is_dir()):
-            raise ValueError
+        if type(models) is not bool:
+            raise InstallerInputError('"copyAiModelWeights" must be true or false.')
+        if models and (not config.get("models") or not Path(config["models"]).is_dir()):
+            raise InstallerInputError('This ISO has no model weights. Use an ISO with weights or set "copyAiModelWeights" to false.')
         if sys.stdin.isatty():
-            raise ValueError
-        password = sys.stdin.read(1024).removesuffix("\n")
+            raise InstallerInputError("Supply the password on stdin from a protected file, not from a terminal.")
+        try:
+            password = sys.stdin.read(1024).removesuffix("\n")
+        except (OSError, UnicodeError):
+            raise InstallerInputError("Cannot read the password from stdin. Check the protected input file.") from None
+        if not password:
+            raise InstallerInputError("No password received on stdin. Redirect a protected password file into the installer.")
         if not 8 <= len(password) <= 128 or any(char in password for char in "\n\r\0"):
-            raise ValueError
+            raise InstallerInputError("The password on stdin must be one line of 8–128 characters, without NUL or carriage returns.")
         installation = {key: plan[key] for key in (*fields, "keyboardLayouts")} | {"variant": config["target"]}
         installer.deploy_system(root, config, installation, spice, set(ssh), lambda: password, context)
         installed = True
         if models:
             installer.copy_model_weights(root, config, context)
         return 0
-    except GuestIntegrationError as error:
+    except InstallerInputError as error:
         print(f"Installation failed: {error}", file=sys.stderr)
         return 1
-    except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
-        print(f"Installation failed: {context['phase']}.", file=sys.stderr)
-        if installed:
-            print("NixOS was installed; model copying is incomplete. Do not reformat to retry.", file=sys.stderr)
-        return 20 if installed else 1
+    except subprocess.CalledProcessError as error:
+        detail = f"A required command failed (exit status {error.returncode}). Review the preceding output."
+    except OSError as error:
+        detail = f"An operating system operation failed (errno {error.errno}). Check the target and live media."
+    except (ValueError, KeyError, TypeError, AttributeError):
+        detail = "Unexpected installer data. Check the installation plan and use an intact live ISO."
+    print(f"Installation failed during {context['phase']}: {detail}", file=sys.stderr)
+    if installed:
+        print("NixOS was installed; model copying is incomplete. Do not reformat to retry.", file=sys.stderr)
+    return 20 if installed else 1
 
 
 
