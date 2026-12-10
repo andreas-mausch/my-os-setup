@@ -22,6 +22,49 @@ spec.loader.exec_module(adapter)
 
 
 class AdapterTests(unittest.TestCase):
+    def test_store_copy_estimate_without_nix_batch_count(self):
+        with patch.object(adapter, "progress") as progress:
+            estimate = adapter.StoreCopyProgress(progress, estimated_total=4)
+            estimate.observe("copying path '/nix/store/a' to 'local'...")
+            self.assertAlmostEqual(progress.call_args.args[0], 0.25)
+
+    def test_store_copy_estimate_counts_unique_local_paths(self):
+        with patch.object(adapter, "progress") as progress:
+            estimate = adapter.StoreCopyProgress(progress)
+            for line in ("copying path '/nix/store/a' to 'local'...",
+                         "copying 2 paths...",
+                         "copying path '/nix/store/a' from 'https://cache.nixos.org'...",
+                         "copying path '/nix/store/a' to 'local'...",
+                         "copying path '/nix/store/a' to 'local'...",
+                         "copying path '/nix/store/b' to 'local'..."):
+                estimate.observe(line)
+            self.assertEqual(progress.call_count, 2)
+            self.assertAlmostEqual(progress.call_args_list[0].args[0], 0.5)
+            self.assertAlmostEqual(progress.call_args_list[1].args[0], 0.99)
+
+    def test_install_progress_events(self):
+        context = {}
+        phases = dict.fromkeys(("prepare", "install", "finalize", "models"), 0)
+        with patch.object(adapter, "progress") as progress:
+            for record in ({"phase": "prepare", "fraction": 1}, {"phase": "install", "fraction": 1},
+                           {"phase": "finalize", "fraction": 1},
+                           {"phase": "models", "fraction": 0.5}):
+                self.assertTrue(adapter.install_progress(
+                    "MY_OS_INSTALL_PROGRESS " + json.dumps(record), phases, context))
+            self.assertFalse(adapter.install_progress("copying path ...", phases, context))
+            self.assertFalse(adapter.install_progress(
+                'MY_OS_INSTALL_PROGRESS {"phase":"models","fraction":2}', phases, context))
+            self.assertEqual([call.args[0] for call in progress.call_args_list], [0.25, 0.5, 0.75, 0.875])
+            self.assertEqual(context["phase"], "Copying model weights")
+
+    def test_progress_without_models(self):
+        phases = dict.fromkeys(("prepare", "install", "finalize"), 0)
+        with patch.object(adapter, "progress") as progress:
+            adapter.phase_progress(phases, "prepare", 1)
+            adapter.phase_progress(phases, "install", 1)
+            adapter.phase_progress(phases, "finalize", 1)
+            self.assertEqual([call.args[0] for call in progress.call_args_list], [1 / 3, 2 / 3])
+
     def test_keyboard_layout_order_and_switching(self):
         selection = adapter.identity(self.storage(keyboardLayout="eu", keyboardAdditionalLayout="de"))
         self.assertEqual(selection["keyboardLayouts"], ["eu", "de"])
@@ -74,7 +117,8 @@ class AdapterTests(unittest.TestCase):
 
                 def start(command, **kwargs):
                     self.assertEqual(command[0], "pkexec")
-                    plan = json.loads(Path(command[-1]).read_text())
+                    self.assertIn("--progress-events", command)
+                    plan = json.loads(Path(command[command.index("--plan") + 1]).read_text())
                     self.assertEqual(plan["copyAiModelWeights"], choice == "qwen")
                     self.assertEqual(plan["ssh"], ["ssh"])
                     self.assertEqual(plan["guestIntegration"], spice)

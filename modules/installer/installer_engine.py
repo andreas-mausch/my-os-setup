@@ -96,9 +96,10 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
 
 
 class Installer:
-    def __init__(self, host, progress, debug, translate, copy_prefix=()):
+    def __init__(self, host, progress, debug, translate, copy_prefix=(), phase=lambda name, fraction: None):
         self.host = host
         self.progress = progress
+        self.phase = phase
         self.debug = debug
         self.translate = translate
         self.copy_prefix = copy_prefix
@@ -167,7 +168,11 @@ class Installer:
         # Offline completeness is verified by network-isolated tests, not by
         # disabling package sources during ordinary installation.
         context["phase"] = self.translate("System installation")
+        self.phase("prepare", 1)
+        self.phase("install", 0)
         self.host(*install_command, stream=True)
+        self.phase("install", 1)
+        self.phase("finalize", 0)
         if installation["variant"] != "base":
             # Initialize once; subsequent KDE changes must survive rebuilds.
             zone = Path(installation["timezone"])
@@ -179,6 +184,7 @@ class Installer:
         # A fresh installation deliberately replaces any previous installation root.
         context["phase"] = self.translate("Preserving initial system generation")
         self.preserve_installation(root)
+        self.phase("finalize", 1)
         self.progress(1.0)
 
 
@@ -340,7 +346,16 @@ def cli():
     parser = argparse.ArgumentParser(description="Install into an already mounted NixOS target")
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--plan", required=True, type=Path)
+    parser.add_argument("--progress-events", action="store_true",
+                        help="Emit structured progress records alongside command output")
     args = parser.parse_args()
+
+    def event(**record):
+        if args.progress_events:
+            print("MY_OS_INSTALL_PROGRESS " + json.dumps(record), flush=True)
+
+    installer.phase = lambda name, fraction: event(phase=name, fraction=fraction)
+    installer.phase("prepare", 0)
     context = {"phase": "Validating installation inputs"}
     installed = False
     try:
@@ -426,6 +441,8 @@ def cli():
         installer.deploy_system(root, config, installation, spice, set(ssh), lambda: password, context)
         installed = True
         if models:
+            installer.phase("models", 0)
+            installer.progress = lambda fraction: event(phase="models", fraction=fraction)
             installer.copy_model_weights(root, config, context)
         return 0
     except InstallerInputError as error:

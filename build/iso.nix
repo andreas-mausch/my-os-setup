@@ -70,7 +70,7 @@ let
   calamares = import ../modules/installer/calamares.nix (
     installerInputs
     // {
-      inherit installerCli;
+      inherit installerCli offlineSystem;
       sshKeysFile = ssh-keys + "/authorized_keys";
       withModels = profileSpec.ai;
     }

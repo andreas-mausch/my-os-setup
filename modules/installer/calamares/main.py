@@ -72,6 +72,63 @@ def progress(value):
     libcalamares.job.setprogress(value)
 
 
+def install_progress(line, phases, context):
+    prefix = "MY_OS_INSTALL_PROGRESS "
+    if not line.startswith(prefix):
+        return False
+    try:
+        record = json.loads(line[len(prefix):])
+    except ValueError:
+        return False
+    if not isinstance(record, dict):
+        return False
+    phase = record.get("phase")
+    fraction = record.get("fraction")
+    if (not isinstance(phase, str) or phase not in phases
+            or type(fraction) not in (int, float) or not 0 <= fraction <= 1):
+        return False
+    context["phase"] = {
+        "prepare": _("Preparing target configuration"),
+        "install": _("System installation"),
+        "finalize": _("Preserving initial system generation"),
+        "models": _("Copying model weights"),
+    }[phase]
+    phase_progress(phases, phase, fraction)
+    return phase
+
+
+def phase_progress(phases, phase, fraction):
+    phases[phase] = max(phases[phase], fraction)
+    total = sum(phases.values()) / len(phases)
+    if total < 1:
+        progress(total)
+
+
+class StoreCopyProgress:
+    """Best-effort estimate from Nix's local copy batch, not bytes or time."""
+
+    def __init__(self, report, estimated_total=0):
+        self.report = report
+        self.total = estimated_total
+        self.paths = set()
+        self.fraction = 0
+
+    def observe(self, line):
+        line = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", line).strip()
+        batch = re.fullmatch(r"copying ([0-9]{1,10}) paths?\.{0,3}", line)
+        if batch:
+            self.total = int(batch[1])
+            self.paths.clear()
+        path = re.fullmatch(r"copying path '(/nix/store/[^']+)'(?: from '[^']+')? to 'local'\.{0,3}", line)
+        if not path or not self.total:
+            return
+        self.paths.add(path[1])
+        fraction = min(0.99, len(self.paths) / self.total)
+        if fraction > self.fraction:
+            self.fraction = fraction
+            self.report(fraction)
+
+
 def debug(message):
     libcalamares.utils.debug(message)
 
@@ -162,11 +219,21 @@ def deploy(gs, config, context=None):
         "copyAiModelWeights": config.get("withModels", False) and gs.value("packagechooser_models") == "qwen",
     }
     context["phase"] = _("System installation")
+    try:
+        estimated_total = max(0, int(Path(config["storePathCount"]).read_text()))
+    except (KeyError, OSError, ValueError):
+        estimated_total = 0
+    phases = dict.fromkeys(("prepare", "install", "finalize"), 0)
+    if plan["copyAiModelWeights"]:
+        phases["models"] = 0
+    store_copy = StoreCopyProgress(lambda fraction: phase_progress(phases, "install", fraction),
+                                   estimated_total)
+    tracking_copy = False
     with tempfile.TemporaryDirectory(prefix="installer-plan-") as directory:
         path = Path(directory) / "plan.yaml"
         # JSON flow syntax is valid YAML; keep the YAML dependency in the CLI.
         path.write_text(json.dumps(plan), encoding="utf-8")
-        command = ["pkexec", "@installerCommand@", "--root", str(root), "--plan", str(path)]
+        command = ["pkexec", "@installerCommand@", "--root", str(root), "--plan", str(path), "--progress-events"]
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", prefix="desktop-install-",
                                          suffix=".log", delete=False) as log:
             logger.warning("Desktop installer: diagnostics saved to %s", log.name)
@@ -178,6 +245,12 @@ def deploy(gs, config, context=None):
                 except BrokenPipeError:
                     pass
                 for line in process.stdout:
+                    phase = install_progress(line, phases, context)
+                    if phase:
+                        tracking_copy = phase == "install"
+                        continue
+                    if tracking_copy:
+                        store_copy.observe(line)
                     log.write(line)
                     log.flush()
                     libcalamares.utils.debug(line.rstrip("\n"))

@@ -9,6 +9,7 @@
   sshKeysFile,
   repositoryRemote,
   installerCli,
+  offlineSystem,
 }:
 let
   # Reuse NixOS' Calamares configuration and native view/storage modules.
@@ -308,6 +309,9 @@ let
     stage = "install";
     source = "${offlineSource}";
     target = variantName;
+    storePathCount = toString (pkgs.runCommand "installer-store-path-count" { } ''
+      wc -l < ${pkgs.closureInfo { rootPaths = [ offlineSystem ]; }}/store-paths > "$out"
+    '');
     inherit withModels repositoryRemote;
   };
   validateSettings = yaml "desktop-validate.conf" {
