@@ -52,7 +52,20 @@ scrollback, `background-opacity = 0.85` with blur and `window-decoration = false
   its GPU/driver path (notably NVIDIA) is untested in this project. The checks
   cover configuration, font resolution and Ghostty's own parsing, not an
   interactive session or the KWin rule at runtime. The modernization is a
-  preference; no throughput, latency or stability improvement has been measured.
+  preference, not a performance claim.
+
+## Startup measurement
+
+In the `nixos-unstable` test VM under Plasma/Wayland, Konsole reached its first
+window frame about twice as fast as Ghostty. Both ran interactive Fish. The
+measurement ran from process launch to the first window buffer commit; it did
+not measure launching by clicking or waiting for the shell prompt to be ready.
+The reported two-second delay did not reproduce in this test.
+
+| Terminal | First run | Median of the 7 subsequent runs |
+|---|---:|---:|
+| Ghostty | 405 ms | 381 ms |
+| Konsole | 200 ms | 185 ms |
 
 ## Options considered
 
