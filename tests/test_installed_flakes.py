@@ -35,7 +35,7 @@ def check(variant, archive):
         identity = {
             "username": "vmuser", "fullname": 'A "quoted" ${literal} name',
             "hostname": "workstation", "timezone": "UTC", "locale": "en_US.UTF-8",
-            "keyboardLayout": "us", "keyboardVariant": "", "consoleKeyMap": "us",
+            "keyboardLayouts": ["us"],
             "variant": variant,
         }
         (source / "installation.json").write_text(json.dumps(identity))

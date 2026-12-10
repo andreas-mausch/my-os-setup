@@ -26,14 +26,15 @@ this consumes the Lock modifier without uppercasing `û`. AltGr repeats the
 same behavior, with Shift still selecting Caps Lock. No custom key type is
 added.
 
-Explicit local NixOS settings can override these defaults. Existing personal
-Plasma layout settings may also take precedence. No `kxkbrc` is provisioned.
-Apply the system configuration and start a new Plasma session.
+Plasma's layout settings follow the system XKB configuration through Home
+Manager. Apply the system configuration and start a new Plasma session.
 
-The installer no longer writes graphical layout/variant overrides. Its keyboard
-selection remains available for installation-time input and the console keymap,
-which is also relevant to initramfs password entry. Base retains its German
-graphical default. No ISO rebuild is included.
+The installer accepts one ordered `keyboardLayouts` list, for example
+`["eu", "de"]` or `["us:dvorak"]`. Plasma starts with the first layout and
+switches layouts with both Shift keys when more than one is configured.
+Desktop profiles retain the custom Caps Lock behavior for unqualified `eu`
+and `de` layouts. The installer derives the console and early-boot keymap
+from the first layout only, without the graphical switch shortcut.
 
 `keyboard-tests` compiles the actual configured XKB data, checks Caps and
 both Shift+Caps combinations with Lock on/off in both groups, and verifies

@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, osConfig, ... }:
 {
   imports = [ ./panels.nix ];
 
@@ -44,8 +44,9 @@
     # session as well: eu-caps by default, both Shifts switch to de-caps.
     # An unmanaged kxkbrc previously overrode this with a stale eu-only list.
     configFile.kxkbrc.Layout = {
-      LayoutList = "eu-caps,de-caps";
-      Options = "grp:shifts_toggle";
+      LayoutList = osConfig.services.xserver.xkb.layout;
+      VariantList = osConfig.services.xserver.xkb.variant;
+      Options = osConfig.services.xserver.xkb.options;
       Use = true;
     };
 

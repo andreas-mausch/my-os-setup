@@ -56,5 +56,6 @@ pkgs.runCommand "my-os-install" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
         pkgs.nixos-install-tools
       ]
     }' \
+    --prefix PATH : '${pkgs.ckbcomp}/bin' \
     --add-flags "$out/lib/my-os-install/installer_engine.py"
 ''

@@ -22,6 +22,18 @@ spec.loader.exec_module(adapter)
 
 
 class AdapterTests(unittest.TestCase):
+    def test_keyboard_layout_order_and_switching(self):
+        selection = adapter.identity(self.storage(keyboardLayout="eu", keyboardAdditionalLayout="de"))
+        self.assertEqual(selection["keyboardLayouts"], ["eu", "de"])
+        config = installer_engine.local_configuration(selection)
+        self.assertIn('layout = "eu-caps,de-caps";', config)
+        self.assertIn('options = "grp:shifts_toggle";', config)
+        self.assertIn('-layout eu > "$out"', config)
+        config = installer_engine.local_configuration(selection | {"keyboardLayouts": ["us:dvorak"]})
+        self.assertIn('variant = "dvorak";', config)
+        self.assertIn('options = "";', config)
+        self.assertIn('-layout us -variant dvorak', config)
+
     def test_cli_checks_mounted_target_before_installing(self):
         root = Path("/tmp/calamares-root-test")
         for boot_fs, ancestry, accepted in [

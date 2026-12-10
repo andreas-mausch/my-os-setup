@@ -128,6 +128,15 @@ def validate_mounts(gs):
 
 
 def identity(gs):
+    layouts = []
+    for layout_key, variant_key in [("keyboardLayout", "keyboardVariant"),
+                                    ("keyboardAdditionalLayout", "keyboardAdditionalVariant")]:
+        layout = gs.value(layout_key)
+        variant = gs.value(variant_key)
+        if layout:
+            selection = f"{layout}:{variant}" if variant else layout
+            if selection not in layouts:
+                layouts.append(selection)
     hostname = gs.value("hostname")
     if not isinstance(hostname, str) or not hostname.strip():
         raise ValueError(_("Calamares did not provide a hostname."))
@@ -138,7 +147,7 @@ def identity(gs):
         "hostname": hostname,
         "timezone": "/".join(filter(None, [gs.value("locationRegion"), gs.value("locationZone")])) or "Europe/Berlin",
         "locale": (locale.get("LANG") or "de_DE.UTF-8").split("/")[0],
-        "consoleKeyMap": (gs.value("keyboardVConsoleKeymap") or "de").strip(),
+        "keyboardLayouts": layouts or ["de"],
     }
 
 

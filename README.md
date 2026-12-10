@@ -123,8 +123,41 @@ Configure it on the build host **before** starting the build; never restart the 
    No swap is supported.
 5. For AI/Full, choose whether to copy the included Qwen weights (preselected). Carefully verify the target's model,
    size and device in the summary, then accept the final confirmation.
-6. Wait for the **Finish page**, not merely 100% progress. NixOS installation and model copying are separate jobs.
+6. Wait for the **Finish page**, not merely 100% progress. The installer finishes any selected model copy before reporting success.
    Reboot, remove the ISO, unlock LUKS if enabled, and log in (console for Base, KDE otherwise).
+
+### Install from the live CLI
+
+Run this on the booted live system, locally or over SSH. Prepare the disk
+separately and verify that `/mnt` is the intended target and `/mnt/boot` is its
+mounted EFI partition. The command does not partition or unmount the disk.
+
+Save the following as `/run/install-plan.json`:
+
+```json
+{
+  "version": 1,
+  "username": "vmuser",
+  "fullname": "VM User",
+  "hostname": "workstation",
+  "timezone": "Europe/Berlin",
+  "locale": "de_DE.UTF-8",
+  "keyboardLayouts": ["eu", "de"],
+  "copyModels": false
+}
+```
+
+Supply the new user's password as one line on stdin from a protected file
+created outside the repository. Do not put it in the plan or command arguments.
+
+```sh
+sudo -n my-os-install --root /mnt --plan /run/install-plan.json </run/install-password
+```
+
+The invoking shell must be able to read the password file. Remove that file
+after use. `sudo -n` requires privileges to have been arranged beforehand and
+fails instead of prompting. Set `copyModels` to `true` only on an ISO that
+includes the weights. The ISO determines the installed profile.
 
 ### Disk layout and security
 

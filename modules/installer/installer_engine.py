@@ -20,7 +20,24 @@ def nix_string(value):
 
 
 
+def keyboard_layouts(value):
+    if not isinstance(value, list) or not 1 <= len(value) <= 4 or any(
+        not isinstance(item, str) or not re.fullmatch(r"[a-z0-9_]+(?::[a-zA-Z0-9_-]+)?", item)
+        for item in value
+    ) or len(set(value)) != len(value):
+        raise ValueError("Provide one to four distinct keyboard layouts (layout or layout:variant)")
+    return [item.partition(":")[::2] for item in value]
+
+
 def local_configuration(installation, spice=False, ssh=False, remote_unlock=False, unlock_wifi=False):
+    layouts = keyboard_layouts(installation["keyboardLayouts"])
+    primary, primary_variant = layouts[0]
+    desktop = installation.get("variant") != "base"
+    xkb = ",".join(f"{layout}-caps" if desktop and not variant and layout in {"eu", "de"}
+                   else layout for layout, variant in layouts)
+    variants = ",".join(variant for _, variant in layouts) if any(v for _, v in layouts) else ""
+    options = "grp:shifts_toggle" if len(layouts) > 1 else ""
+    console_variant = f" -variant {shlex.quote(primary_variant)}" if primary_variant else ""
     quoted = {key: nix_string(value) for key, value in installation.items()}
     timezone = quoted["timezone"] if installation.get("variant", "desktop") == "base" else "null"
     home_manager = f'  home-manager.users.{quoted["username"]} = {{ }};\n\n'
@@ -39,14 +56,22 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
             + '  };\n\n'
         )
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch
-{{ config, lib, ... }}:
+ {{ config, lib, pkgs, ... }}:
 {{
   imports = [ ./hardware-configuration.nix{ " ./remote-unlock-hardware.nix" if remote_unlock else ""} ];
 
   networking.hostName = {quoted["hostname"]};
   time.timeZone = {timezone};
   i18n.defaultLocale = {quoted["locale"]};
-  console.keyMap = {quoted["consoleKeyMap"]};
+  services.xserver.xkb = {{
+    layout = {nix_string(xkb)};
+    variant = {nix_string(variants)};
+    options = {nix_string(options)};
+  }};
+  console.keyMap = pkgs.runCommand "install-console-keymap" {{ }} ''
+    ${{pkgs.buildPackages.ckbcomp}}/bin/ckbcomp -I${{pkgs.xkeyboard_config}}/share/X11/xkb \\
+      -layout {shlex.quote(primary)}{console_variant} > "$out"
+  '';
 
   users.users.{quoted["username"]} = {{
     isNormalUser = true;
@@ -307,7 +332,7 @@ def cli():
         root = args.root.resolve(strict=True)
         plan = json.loads(args.plan.read_text())
         config = json.loads(Path(__file__).with_name("image.json").read_text())
-        fields = ("username", "fullname", "hostname", "timezone", "locale", "consoleKeyMap")
+        fields = ("username", "fullname", "hostname", "timezone", "locale")
         if plan.get("version") != 1 or any(not isinstance(plan.get(key), str) for key in fields):
             raise ValueError
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", plan["username"]) or plan["username"] in {
@@ -326,6 +351,9 @@ def cli():
         if not isinstance(ssh, list) or any(choice not in ("ssh", "initramfs") for choice in ssh):
             raise ValueError
         validate_target(installer.host, root, "initramfs" in ssh)
+        for layout, variant in keyboard_layouts(plan.get("keyboardLayouts")):
+            flags = ["-variant", variant] if variant else []
+            installer.host("ckbcomp", "-layout", layout, *flags, capture=True)
         if type(spice) is not bool or (spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists()):
             raise ValueError
         models = plan.get("copyModels", False)
@@ -336,7 +364,7 @@ def cli():
         password = sys.stdin.read(1024).removesuffix("\n")
         if not 8 <= len(password) <= 128 or any(char in password for char in "\n\r\0"):
             raise ValueError
-        installation = {key: plan[key] for key in fields} | {"variant": config["target"]}
+        installation = {key: plan[key] for key in (*fields, "keyboardLayouts")} | {"variant": config["target"]}
         installer.deploy_system(root, config, installation, spice, set(ssh), lambda: password, context)
         installed = True
         if models:
