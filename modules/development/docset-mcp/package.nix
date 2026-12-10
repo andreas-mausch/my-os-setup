@@ -11,9 +11,10 @@ pkgs.rustPlatform.buildRustPackage {
 
   inherit src;
 
-  # Crate dependencies resolved from the vendored Cargo.lock. The placeholder
-  # below makes the first `nix build` report the real hash; copy it in here.
-  cargoHash = pkgs.lib.fakeHash;
+  cargoHash = "sha256-tMA+PKRJ9NCwjEgJYkwrutmYk/hdZWpFG0XCEcR0fu0=";
+
+  nativeBuildInputs = [ pkgs.pkg-config ];
+  buildInputs = [ pkgs.sqlite ];
 
   # Upstream ships a binary used unattended by OpenCode; its own test suite is
   # exercised in CI, not on every system build. Set to true to run it here too.

@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "docset-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796824135,
+        "narHash": "sha256-vCjyW0odKbeAlf25kTi4iqFt4GJT9DQX+O2IyirQv5I=",
+        "owner": "andreas-mausch",
+        "repo": "docset-mcp",
+        "rev": "77396ab10f7308c7fb6649f09430637355dd06da",
+        "type": "github"
+      },
+      "original": {
+        "owner": "andreas-mausch",
+        "repo": "docset-mcp",
+        "type": "github"
+      }
+    },
     "docsets": {
       "inputs": {
         "python": "python",
@@ -190,6 +206,7 @@
     },
     "root": {
       "inputs": {
+        "docset-mcp": "docset-mcp",
         "docsets": "docsets",
         "firefox-addons": "firefox-addons",
         "gufo": "gufo",
