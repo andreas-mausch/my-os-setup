@@ -30,6 +30,10 @@ which adds about 35 GiB. In a CLI install plan, select it with
 model ID is `Qwen4-35B-A3B`, configured for two sessions with up to 1,048,576 tokens each. The
 router loads one model at a time.
 
+**Qwen-Image-2.1** is another optional package (about 31 GiB). Select it in
+Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `Qwen-Image-2.1`
+on `/v1/images/generations` or `/v1/images/edits` at the same API address.
+
 ## Files and integrity
 
 [`modules/generative-ai/models.lock.json`](../modules/generative-ai/models.lock.json) pins six Qwen3.8-Flash-Next files,

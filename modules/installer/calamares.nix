@@ -181,6 +181,13 @@ let
         "description[de]" = "Modell, DFlash2-Draft und BF16-Projektor offline kopieren. Benötigt etwa 35 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
+      {
+        id = "qwen-image-2.1";
+        name = "Qwen-Image-2.1";
+        description = "Copy the image generation and editing model offline. Requires about 31 GiB of additional storage.";
+        "description[de]" = "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 31 GiB zusätzlichen Speicherplatz.";
+        screenshot = "";
+      }
     ];
   };
   partitionSettings = yaml "partition.conf" {

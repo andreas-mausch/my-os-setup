@@ -18,6 +18,8 @@ let
   qwen38FlashNextDirectory = config.generative-ai.models.text-generation.qwen38FlashNext.directory;
   qwen4Directory = config.generative-ai.models.text-generation.qwen4.directory;
   manifest = builtins.fromJSON (builtins.readFile ./models.lock.json);
+  qwenImageDirectory = config.generative-ai.models.image-generation.qwenImage.directory;
+  qwenImageFiles = manifest.models.qwen-image-2.1.weights.files;
   qwen4Files = lib.concatMap (component: component.files) (builtins.attrValues manifest.models.qwen4-35b-a3b-q4);
   flashNextFiles = lib.concatMap (component: component.files) (
     builtins.attrValues manifest.models.flash-next-q4
@@ -45,6 +47,10 @@ let
         "--mmproj ${qwen4Directory}/mmproj-BF16.gguf --sessions 2 --context 1048576"
       ];
     };
+    models."Qwen-Image-2.1" = {
+      checkEndpoint = "/ready";
+      cmd = "${gufoPackage}/bin/gufo serve --host 127.0.0.1 --port \${PORT} image --model ${qwenImageDirectory} --served-model-name Qwen-Image-2.1";
+    };
     # llama-swap's default group swaps models instead of keeping them loaded together.
   });
   startRouter = pkgs.writeShellApplication {
@@ -63,10 +69,12 @@ let
       '') [
         { flag = "flashNext"; directory = qwen38FlashNextDirectory; files = lib.filter (file: !(lib.hasPrefix "MTP/" file.path)) flashNextFiles; }
         { flag = "qwen4"; directory = qwen4Directory; files = qwen4Files; }
+        { flag = "qwenImage"; directory = qwenImageDirectory; files = qwenImageFiles; }
       ]}
-      jq --argjson flashNext "$flashNext" --argjson qwen4 "$qwen4" \
+      jq --argjson flashNext "$flashNext" --argjson qwen4 "$qwen4" --argjson qwenImage "$qwenImage" \
         'if $flashNext then . else del(.models["Qwen3.8 Flash Next"]) end |
-         if $qwen4 then . else del(.models["Qwen4-35B-A3B"]) end' \
+         if $qwen4 then . else del(.models["Qwen4-35B-A3B"]) end |
+         if $qwenImage then . else del(.models["Qwen-Image-2.1"]) end' \
         ${routerConfig} > /run/gufo-router/config.yaml
       exec ${pkgs.llama-swap}/bin/llama-swap -listen 0.0.0.0:4000 -config /run/gufo-router/config.yaml
     '';
@@ -83,6 +91,11 @@ in
     default = "${modelsDirectory}/text-generation";
     description = "Directory for text-generation models.";
   };
+  options.generative-ai.models.image-generation.qwenImage.directory = lib.mkOption {
+    type = modelDirectoryType;
+    default = "${modelsDirectory}/image-generation/Qwen-Image-2.1";
+    description = "Directory for the Qwen-Image-2.1 snapshot.";
+  };
   options.generative-ai.models.text-generation.qwen38FlashNext.directory = lib.mkOption {
     type = modelDirectoryType;
     default = "${textGenerationDirectory}/Qwen3.8-Flash-Next";
@@ -95,6 +108,13 @@ in
   };
   config = {
     assertions = [
+      {
+        assertion = lib.hasPrefix "${modelsDirectory}/" qwenImageDirectory
+          && !lib.hasPrefix "${textGenerationDirectory}/" qwenImageDirectory
+          && !lib.hasPrefix "${qwenImageDirectory}/" textGenerationDirectory
+          && qwenImageDirectory != textGenerationDirectory;
+        message = "The Qwen-Image-2.1 directory must be below the model root and separate from the text-generation directory.";
+      }
       {
         assertion =
           lib.hasPrefix "${modelsDirectory}/" textGenerationDirectory
