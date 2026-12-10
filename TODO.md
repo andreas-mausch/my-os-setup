@@ -6,6 +6,7 @@
 - [Design UI-independent post-install hooks](#design-ui-independent-post-install-hooks)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
+- [Carry live-session Wi-Fi credentials into the installed system](#carry-live-session-wi-fi-credentials-into-the-installed-system)
 - [Tag joint flake and module releases](#tag-joint-flake-and-module-releases)
 - [Generate separate SBOMs for target systems and live ISOs](#generate-separate-sboms-for-target-systems-and-live-isos)
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
@@ -74,6 +75,14 @@ in an unlocked desktop session. Require renewed authentication after locking.
   `dont-allow-manual-luks.patch`, supported settings and target hardware
   configuration. Keep manual partitioning disabled until manual layouts,
   including LUKS, are validated. Document options that remain unavailable.
+
+## Carry live-session Wi-Fi credentials into the installed system
+
+- [ ] When the user connects to Wi-Fi in the live session, transfer that
+  connection profile and its credentials to the installed system so it can
+  reconnect after reboot without another password prompt. Keep credentials in
+  protected target-side storage, out of the Nix Store, install plan and logs.
+  Verify reconnection after reboot without the live ISO.
 
 ## Tag joint flake and module releases
 
