@@ -159,7 +159,7 @@ def deploy(gs, config, context=None):
         "version": 1,
         "spice": gs.value("packagechooser_spice") == "spice",
         "ssh": sorted(ssh_choices(gs)),
-        "copyModels": config.get("withModels", False) and gs.value("packagechooser_models") == "qwen",
+        "copyAiModelWeights": config.get("withModels", False) and gs.value("packagechooser_models") == "qwen",
     }
     context["phase"] = _("System installation")
     with tempfile.TemporaryDirectory(prefix="installer-plan-") as directory:

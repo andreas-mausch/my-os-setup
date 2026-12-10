@@ -356,7 +356,7 @@ def cli():
             installer.host("ckbcomp", "-layout", layout, *flags, capture=True)
         if type(spice) is not bool or (spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists()):
             raise ValueError
-        models = plan.get("copyModels", False)
+        models = plan.get("copyAiModelWeights", False)
         if type(models) is not bool or (models and not Path(config["models"]).is_dir()):
             raise ValueError
         if sys.stdin.isatty():

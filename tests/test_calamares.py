@@ -67,7 +67,7 @@ class AdapterTests(unittest.TestCase):
                 def start(command, **kwargs):
                     self.assertEqual(command[0], "pkexec")
                     plan = json.loads(Path(command[-1]).read_text())
-                    self.assertEqual(plan["copyModels"], choice == "qwen")
+                    self.assertEqual(plan["copyAiModelWeights"], choice == "qwen")
                     self.assertEqual(plan["ssh"], ["ssh"])
                     self.assertNotIn(gs.value("password"), json.dumps(plan))
                     process = Mock()

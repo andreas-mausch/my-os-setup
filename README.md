@@ -143,7 +143,7 @@ Save the following as `/run/install-plan.json`:
   "timezone": "Europe/Berlin",
   "locale": "de_DE.UTF-8",
   "keyboardLayouts": ["eu", "de"],
-  "copyModels": false
+  "copyAiModelWeights": false
 }
 ```
 
@@ -156,7 +156,7 @@ sudo -n my-os-install --root /mnt --plan /run/install-plan.json </run/install-pa
 
 The invoking shell must be able to read the password file. Remove that file
 after use. `sudo -n` requires privileges to have been arranged beforehand and
-fails instead of prompting. Set `copyModels` to `true` only on an ISO that
+fails instead of prompting. Set `copyAiModelWeights` to `true` only on an ISO that
 includes the weights. The ISO determines the installed profile.
 
 ### Disk layout and security
