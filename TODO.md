@@ -2,7 +2,6 @@
 
 **Contents**
 
-- [Design UI-independent post-install hooks](#design-ui-independent-post-install-hooks)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
 - [Install from a host over SSH](#install-from-a-host-over-ssh)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
@@ -19,14 +18,6 @@
 - [Revisit Plymouth password-label redraw if prioritized](#revisit-plymouth-password-label-redraw-if-prioritized)
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
-
-## Design UI-independent post-install hooks
-
-- [ ] Design UI-independent post-install hooks, starting with a GC root for the
-  initial generation. Prefer native NixOS integration. Define target context,
-  install versus update semantics, ordering, failures, retries and reinstall
-  behavior. Validate Calamares and manual `nixos-install`; use the same
-  mechanism for the future TUI installer.
 
 ## Evaluate a TUI installer for SSH provisioning
 
