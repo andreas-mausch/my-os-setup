@@ -2,7 +2,6 @@
 
 **Contents**
 
-- [Separate GPG passphrases through KWallet](#separate-gpg-passphrases-through-kwallet)
 - [Design UI-independent post-install hooks](#design-ui-independent-post-install-hooks)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
 - [Install from a host over SSH](#install-from-a-host-over-ssh)
@@ -20,41 +19,6 @@
 - [Revisit Plymouth password-label redraw if prioritized](#revisit-plymouth-password-label-redraw-if-prioritized)
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
-
-## Separate GPG passphrases through KWallet
-
-Goal: use distinct GPG key and login/sudo passphrases without repeated prompts
-in an unlocked desktop session. Require renewed authentication after locking.
-
-- [ ] Verify native integration with the pinned KDE/Nixpkgs packages: password
-  login opens a password-encrypted wallet via `kwallet-pam`, and `pinentry-qt`
-  retrieves individual key passphrases through Secret Service. Check wallet
-  name, encryption mode and password requirements. Do not encrypt the wallet
-  with the keys it unlocks or forward passwords through custom scripts. Keep
-  secrets out of the repository, Nix Store, command arguments and logs.
-- [ ] Once the alternative works, replace `pam-gnupg` password presetting and
-  review `no-allow-external-cache`, agent TTLs and preset permissions.
-- [ ] On screen lock, clear agent caches (including GPG-backed SSH) and close
-  the wallet. Verify `reloadagent` and wallet closure rather than assuming the
-  existing watcher suffices. Prevent background requests from reopening the
-  wallet without authentication while locked.
-- [ ] Check KDE screen-unlock PAM separately from SDDM login. Reopen the wallet
-  after authenticated unlock only via a supported path; otherwise prompt for
-  the wallet password on first use. Define behavior for fingerprint unlock,
-  autologin, SSH/TTY and headless sessions; retain interactive pinentry.
-- [ ] Handle unavailable Secret Service or agent, wallet closure failures and
-  lock/unlock races. Report failures without exposing secrets or falsely
-  implying the keys are locked.
-- [ ] With disposable keys and a test wallet, verify distinct passphrases,
-  login unlock, first-use retrieval, decryption, signing and fresh GPG-backed
-  SSH authentication. After lock, verify cache clearing and wallet closure and
-  that fresh operations require authentication. Repeat after cache expiry,
-  service restart and repeated lock cycles. Use focused integration tests.
-- [ ] Document the boundary: login still grants indirect access to locally
-  stored passphrases. This does not protect an unlocked or compromised session.
-  Cache clearing does not revoke keys, cancel running operations, terminate
-  existing SSH sessions or erase copied secrets. Validate token PIN/cache
-  behavior separately before claiming coverage.
 
 ## Design UI-independent post-install hooks
 
