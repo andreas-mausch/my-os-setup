@@ -70,6 +70,7 @@ let
     ++ fishCompletionParts
     ++ [ fishCompletionSupport ]
     ++ (with pkgs; [
+      amdgpu_top
       stdenvNoCC
       bash
       coreutils

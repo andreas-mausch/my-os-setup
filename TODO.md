@@ -160,8 +160,10 @@ in an unlocked desktop session. Require renewed authentication after locking.
 
 ## Add AMD monitoring tools for Strix Halo
 
-- [ ] Provide `amd_gputop` and sensor tooling for Strix Halo. Verify GPU
-  utilization and available temperature, power and fan readings on the hardware.
+- [x] Have the shared installer add `amdgpu_top` when it detects a GPU using
+  the `amdgpu` driver. Base includes `lm_sensors` on all hardware.
+- [ ] Verify GPU utilization with `amdgpu_top` and check which temperature,
+  power and fan readings are exposed on the hardware with `sensors`.
 
 ## Measure VM test bottlenecks before optimizing
 

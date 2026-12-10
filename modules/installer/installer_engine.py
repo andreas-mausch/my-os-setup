@@ -87,7 +87,16 @@ def keyboard_layouts(value):
     return [item.partition(":")[::2] for item in value]
 
 
-def local_configuration(installation, spice=False, ssh=False, remote_unlock=False, unlock_wifi=False):
+def has_amdgpu(drm=Path("/sys/class/drm")):
+    for card in drm.glob("card*"):
+        if re.fullmatch(r"card[0-9]+", card.name):
+            if (card / "device/driver").resolve().name == "amdgpu":
+                return True
+    return False
+
+
+def local_configuration(installation, spice=False, ssh=False, remote_unlock=False, unlock_wifi=False,
+                        amd_monitoring=False):
     layouts = keyboard_layouts(installation["keyboardLayouts"])
     primary, primary_variant = layouts[0]
     desktop = installation.get("variant") != "base"
@@ -113,6 +122,7 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
             + ('    wifiConfig = "/var/lib/nixos-secrets/initramfs/iwd";\n' if unlock_wifi else '')
             + '  };\n\n'
         )
+    monitoring = "  environment.systemPackages = [ pkgs.amdgpu_top ];\n\n" if amd_monitoring else ""
     return f'''# Local settings for this PC. Rebuild with: sudo nixos-rebuild switch
  {{ config, lib, pkgs, ... }}:
 {{
@@ -141,7 +151,7 @@ def local_configuration(installation, spice=False, ssh=False, remote_unlock=Fals
     hashedPasswordFile = "/var/lib/nixos-secrets/user-password.hash";
   }};
 
-{home_manager}{guest_integration}{ssh_access}  # Compatibility baseline, not the current release version.
+{home_manager}{guest_integration}{ssh_access}{monitoring}  # Compatibility baseline, not the current release version.
   system.stateVersion = "26.05";
   my-os-setup.nas.mountUser = {quoted["username"]};
 }}
@@ -195,7 +205,8 @@ class Installer:
             unlock_wifi = self.host(REMOTE_UNLOCK_PROVISION, "--root", root,
                                capture=True).stdout.strip() == "wifi"
         self.write_file(destination / "configuration.nix", local_configuration(
-            installation, spice=spice, ssh=ssh, remote_unlock=remote_unlock, unlock_wifi=unlock_wifi))
+            installation, spice=spice, ssh=ssh, remote_unlock=remote_unlock, unlock_wifi=unlock_wifi,
+            amd_monitoring=has_amdgpu()))
         context["phase"] = self.translate("Preparing user access")
         secrets = root / "var/lib/nixos-secrets"
         self.host("install", "-d", "-m", "0700", secrets)

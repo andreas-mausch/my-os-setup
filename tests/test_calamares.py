@@ -22,6 +22,19 @@ spec.loader.exec_module(adapter)
 
 
 class AdapterTests(unittest.TestCase):
+    def test_amdgpu_detection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            drm = Path(directory)
+            device = drm / "card1/device"
+            device.mkdir(parents=True)
+            driver = device / "driver"
+            driver.symlink_to(drm / "virtio-pci")
+            self.assertFalse(installer_engine.has_amdgpu(drm))
+            driver.unlink()
+            (drm / "amdgpu").mkdir()
+            driver.symlink_to(drm / "amdgpu")
+            self.assertTrue(installer_engine.has_amdgpu(drm))
+
     def test_carry_live_wifi_copies_only_active_profile_with_private_permissions(self):
         uuid = "12345678-1234-1234-1234-123456789abc"
         data = (f"[connection]\nuuid={uuid}\ntype=wifi\n"
