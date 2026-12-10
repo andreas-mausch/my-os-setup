@@ -53,6 +53,7 @@ pkgs.runCommand "my-os-install" { nativeBuildInputs = [ pkgs.makeWrapper ]; } ''
         pkgs.git
         pkgs.systemd
         pkgs.mkpasswd
+        pkgs.networkmanager
         pkgs.nixos-install-tools
       ]
     }' \

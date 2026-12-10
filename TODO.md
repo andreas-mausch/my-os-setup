@@ -98,11 +98,11 @@ in an unlocked desktop session. Require renewed authentication after locking.
 
 ## Carry live-session Wi-Fi credentials into the installed system
 
-- [ ] When the user connects to Wi-Fi in the live session, transfer that
+- [x] When the user connects to Wi-Fi in the live session, transfer that
   connection profile and its credentials to the installed system so it can
   reconnect after reboot without another password prompt. Keep credentials in
   protected target-side storage, out of the Nix Store, install plan and logs.
-  Verify reconnection after reboot without the live ISO.
+- [ ] Verify reconnection after reboot without the live ISO on Wi-Fi hardware.
 
 ## Tag joint flake and module releases
 

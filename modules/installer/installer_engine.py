@@ -1,4 +1,5 @@
 """Installation into an already mounted target, independent of any UI."""
+import configparser
 import gettext
 import json
 import os
@@ -7,12 +8,65 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 REMOTE_UNLOCK_HARDWARE = "@remoteUnlockHardware@"
 REMOTE_UNLOCK_PROVISION = "@remoteUnlockProvision@"
 HARDWARE_GENERATOR = "@hardwareGenerator@"
+
+NM_PROFILE_DIR = Path("/etc/NetworkManager/system-connections")
+NM_LIVE_DIRS = (Path("/run/NetworkManager/system-connections"), NM_PROFILE_DIR)
+
+
+def carry_live_wifi(host, root, report, live_dirs=NM_LIVE_DIRS):
+    """Copy active, self-contained Wi-Fi keyfiles without exposing their contents."""
+    try:
+        active = host("nmcli", "-t", "-f", "UUID,TYPE", "connection", "show", "--active",
+                      capture=True, quiet=True).stdout.splitlines()
+    except (OSError, subprocess.CalledProcessError):
+        report("Could not check live Wi-Fi profiles; reconnect manually if needed.")
+        return
+    pending = {match[1] for line in active if (match := re.fullmatch(
+        r"([0-9a-fA-F-]{36}):(?:802-11-wireless|wifi)", line))}
+    if not pending:
+        return
+    target = root / NM_PROFILE_DIR.relative_to("/")
+    for directory in live_dirs:
+        for path in directory.glob("*.nmconnection"):
+            try:
+                data = path.read_bytes()
+                profile = configparser.ConfigParser(interpolation=None)
+                profile.read_string(data.decode("utf-8"))
+                uuid = profile.get("connection", "uuid", fallback="")
+                if uuid not in pending:
+                    continue
+                pending.remove(uuid)
+                security = next((profile[s] for s in ("wifi-security", "802-11-wireless-security")
+                                 if s in profile), {})
+                if ("802-1x" in profile or (security and (
+                        security.get("key-mgmt") not in {"wpa-psk", "sae"}
+                        or not security.get("psk") or security.get("psk-flags", "0") != "0"))):
+                    report("An active Wi-Fi profile has unsupported or unsaved credentials; reconnect manually.")
+                    continue
+                target.mkdir(parents=True, exist_ok=True, mode=0o700)
+                temporary = None
+                try:
+                    with tempfile.NamedTemporaryFile(dir=target, delete=False) as output:
+                        temporary = Path(output.name)
+                        output.write(data)
+                    os.replace(temporary, target / f"live-wifi-{uuid}.nmconnection")
+                finally:
+                    if temporary is not None:
+                        temporary.unlink(missing_ok=True)
+                report("Transferred an active Wi-Fi profile to the installed system.")
+            except (OSError, UnicodeError, configparser.Error):
+                report("Could not read or save a Wi-Fi profile; reconnect manually if needed.")
+        if not pending:
+            break
+    if pending:
+        report("An active Wi-Fi profile has no saved keyfile; reconnect manually.")
 
 def nix_string(value):
     # JSON string escapes are valid here; additionally prevent Nix interpolation.
@@ -440,6 +494,7 @@ def cli():
         installation = {key: plan[key] for key in (*fields, "keyboardLayouts")} | {"variant": config["target"]}
         installer.deploy_system(root, config, installation, spice, set(ssh), lambda: password, context)
         installed = True
+        carry_live_wifi(host, root, installer.debug)
         if models:
             installer.phase("models", 0)
             installer.progress = lambda fraction: event(phase="models", fraction=fraction)

@@ -22,6 +22,25 @@ spec.loader.exec_module(adapter)
 
 
 class AdapterTests(unittest.TestCase):
+    def test_carry_live_wifi_copies_only_active_profile_with_private_permissions(self):
+        uuid = "12345678-1234-1234-1234-123456789abc"
+        data = (f"[connection]\nuuid={uuid}\ntype=wifi\n"
+                "[wifi]\nssid=Test\n[wifi-security]\nkey-mgmt=wpa-psk\npsk=fixture%password\n").encode()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "target"
+            live = Path(directory) / "live"
+            live.mkdir()
+            (live / "active.nmconnection").write_bytes(data)
+            (live / "inactive.nmconnection").write_text("[connection]\nuuid=other\n")
+            host = Mock(return_value=SimpleNamespace(stdout=f"{uuid}:802-11-wireless\n"))
+            report = Mock()
+            installer_engine.carry_live_wifi(host, root, report, (live,))
+            profiles = list(root.rglob("*.nmconnection"))
+            self.assertEqual(len(profiles), 1)
+            self.assertEqual(profiles[0].read_bytes(), data)
+            self.assertEqual(profiles[0].stat().st_mode & 0o777, 0o600)
+            self.assertNotIn("fixture%password", str(report.call_args_list))
+
     def test_store_copy_estimate_without_nix_batch_count(self):
         with patch.object(adapter, "progress") as progress:
             estimate = adapter.StoreCopyProgress(progress, estimated_total=4)
