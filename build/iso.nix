@@ -84,6 +84,7 @@ let
         installerCli
         offlineSystem
         offlineTools
+        repository
         ;
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
       homeManager = home-manager;

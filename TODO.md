@@ -10,7 +10,6 @@
 - [Make installation progress more visible in Calamares](#make-installation-progress-more-visible-in-calamares)
 - [Carry live-session Wi-Fi credentials into the installed system](#carry-live-session-wi-fi-credentials-into-the-installed-system)
 - [Tag joint flake and module releases](#tag-joint-flake-and-module-releases)
-- [Record the project commit in ISO version.txt](#record-the-project-commit-in-iso-versiontxt)
 - [Generate separate SBOMs for target systems and live ISOs](#generate-separate-sboms-for-target-systems-and-live-isos)
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
@@ -109,13 +108,6 @@ in an unlocked desktop session. Require renewed authentication after locking.
 - [ ] Tag joint releases of the flake and Base/Desktop/Gaming/AI modules, e.g.
   `v0.1.0`. Optionally reuse the explicit version in ISO filenames; do not use
   automatic build dates or change `system.stateVersion` for versioning.
-
-## Record the project commit in ISO version.txt
-
-- [ ] Keep the NixOS version on the first line and append the full
-  `my-os-setup` commit hash from the embedded Git repository at build time.
-  Verify that `version.txt` can be read directly from the ISO without booting
-  it or opening the SquashFS, and that the hash matches the embedded repository.
 
 ## Generate separate SBOMs for target systems and live ISOs
 
