@@ -69,6 +69,8 @@
   };
   services.desktopManager.plasma6.enable = true;
   programs.kdeconnect.enable = true;
+  # Remmina is a remote desktop client for VNC and RDP connections.
+  environment.systemPackages = [ pkgs.remmina ];
   # Omit KDE's mail/calendar/contact suite and its Akonadi/MariaDB backend.
   programs.kde-pim.enable = false;
   environment.plasma6.excludePackages = [ pkgs.kdePackages.plasma-workspace-wallpapers ];
