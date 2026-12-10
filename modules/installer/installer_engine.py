@@ -309,6 +309,10 @@ def validate_target(host, root, remote_unlock):
             raise ValueError("Initramfs SSH requires an encrypted target root")
 
 
+class GuestIntegrationError(ValueError):
+    """A guest integration error whose message is safe to display."""
+
+
 def cli():
     import argparse
 
@@ -348,8 +352,10 @@ def cli():
             raise ValueError("Invalid installation timezone") from None
         ssh = plan.get("ssh", [])
         guest_integration = plan.get("guestIntegration")
-        if "spice" in plan or guest_integration not in (None, "spice"):
-            raise ValueError("guestIntegration must be null or 'spice'")
+        if "spice" in plan:
+            raise GuestIntegrationError('Replace "spice" with "guestIntegration": "spice" or null.')
+        if guest_integration not in (None, "spice"):
+            raise GuestIntegrationError('"guestIntegration" must be "spice" or null, or be omitted.')
         spice = guest_integration == "spice"
         if not isinstance(ssh, list) or any(choice not in ("ssh", "initramfs") for choice in ssh):
             raise ValueError
@@ -358,7 +364,7 @@ def cli():
             flags = ["-variant", variant] if variant else []
             installer.host("ckbcomp", "-layout", layout, *flags, capture=True)
         if spice and not Path("/dev/virtio-ports/com.redhat.spice.0").exists():
-            raise ValueError
+            raise GuestIntegrationError('"guestIntegration" is set to "spice", but no SPICE channel was found.')
         models = plan.get("copyAiModelWeights", False)
         if type(models) is not bool or (models and not Path(config["models"]).is_dir()):
             raise ValueError
@@ -373,6 +379,9 @@ def cli():
         if models:
             installer.copy_model_weights(root, config, context)
         return 0
+    except GuestIntegrationError as error:
+        print(f"Installation failed: {error}", file=sys.stderr)
+        return 1
     except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError):
         print(f"Installation failed: {context['phase']}.", file=sys.stderr)
         if installed:
