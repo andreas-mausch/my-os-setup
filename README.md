@@ -168,6 +168,45 @@ fails instead of prompting. The ISO determines the installed profile.
   Set to `"spice"` to enable it when a SPICE channel is present.
 - `copyAiModelWeights`: Set to `true` only on an ISO that includes the weights.
 
+### Prepare an encrypted test disk over SSH
+
+The following example **erases the entire `/dev/vda` in the disposable VM**.
+Verify the VM's disk attachment on the host and confirm that the SSH session
+is the VM booted from the live ISO. Do not run this on the host. In an SSH
+session with a TTY (`ssh -t nixos@VM_ADDRESS`), run:
+
+```bash
+sudo -i
+set -euo pipefail
+test "$(systemd-detect-virt)" = kvm
+test "$(findmnt -n -o FSTYPE --mountpoint /iso)" = iso9660
+lsblk -o NAME,TYPE,SIZE,FSTYPE,MOUNTPOINTS /dev/vda
+test -z "$(lsblk -nr -o MOUNTPOINTS /dev/vda | tr -d '[:space:]')"
+if findmnt --mountpoint /mnt; then exit 1; fi
+read -r -p 'Type /dev/vda to erase the VM disk: ' confirmed
+test "$confirmed" = /dev/vda
+
+sfdisk --wipe always --wipe-partitions always /dev/vda <<'PARTITIONS'
+label: gpt
+size=1GiB, type=U
+type=L
+PARTITIONS
+udevadm settle
+mkfs.vfat -F 32 /dev/vda1
+cryptsetup luksFormat --type luks2 /dev/vda2
+cryptsetup open /dev/vda2 cryptroot
+mkfs.btrfs /dev/mapper/cryptroot
+mount -o compress=zstd,noatime /dev/mapper/cryptroot /mnt
+mkdir -p /mnt/boot
+mount /dev/vda1 /mnt/boot
+findmnt -R /mnt
+```
+
+Keep the LUKS passphrase for the first boot. The prompts above are only for
+disk preparation. Once mounted, run `my-os-install` as shown above; it does
+not need a TTY. After successful installation, unmount `/mnt/boot` and `/mnt`,
+close `cryptroot` with `cryptsetup close cryptroot`, and boot without the ISO.
+
 ### Disk layout and security
 
 - A 1 GiB unencrypted EFI partition and Btrfs for the remaining space, optionally inside LUKS2.
