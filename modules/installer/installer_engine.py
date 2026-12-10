@@ -310,11 +310,13 @@ def validate_target(host, root, remote_unlock):
         raise InstallerInputError("The target /boot must be a mounted VFAT filesystem.")
     if remote_unlock:
         try:
-            device = host("findmnt", "--noheadings", "--output", "MAJ:MIN",
+            # Btrfs subvolumes can have a virtual mount device number (0:N).
+            # Use the mounted block source without the subvolume suffix.
+            device = host("findmnt", "--noheadings", "--nofsroot", "--output", "SOURCE",
                           "--mountpoint", root, capture=True).stdout.strip()
             types = (host("lsblk", "--inverse", "--noheadings", "--raw", "--output", "TYPE",
-                          f"/dev/block/{device}", capture=True).stdout.splitlines()
-                     if re.fullmatch(r"[0-9]+:[0-9]+", device) else [])
+                          "--", device, capture=True).stdout.splitlines()
+                     if device.startswith("/dev/") else [])
         except subprocess.CalledProcessError:
             types = []
         if not types:

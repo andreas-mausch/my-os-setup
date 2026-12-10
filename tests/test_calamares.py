@@ -43,15 +43,21 @@ class AdapterTests(unittest.TestCase):
         ]:
             with self.subTest(boot_fs=boot_fs, ancestry=ancestry):
                 host = Mock(side_effect=[None, SimpleNamespace(stdout=boot_fs),
-                                         SimpleNamespace(stdout="253:0\n"),
+                                          SimpleNamespace(stdout="/dev/mapper/cryptroot\n"),
                                          SimpleNamespace(stdout=ancestry)])
                 if accepted:
                     installer_engine.validate_target(host, root, "crypt" in ancestry)
+                    if "crypt" in ancestry:
+                        host.assert_any_call("findmnt", "--noheadings", "--nofsroot", "--output",
+                                             "SOURCE", "--mountpoint", root, capture=True)
+                        host.assert_called_with("lsblk", "--inverse", "--noheadings", "--raw",
+                                                "--output", "TYPE", "--", "/dev/mapper/cryptroot",
+                                                capture=True)
                 else:
                     with self.assertRaises(ValueError):
                         installer_engine.validate_target(host, root, True)
         host = Mock(side_effect=[None, SimpleNamespace(stdout="vfat\n"),
-                                 SimpleNamespace(stdout="8:2\n"),
+                                 SimpleNamespace(stdout="/dev/vda2\n"),
                                  SimpleNamespace(stdout="part\ndisk\n")])
         with self.assertRaisesRegex(ValueError, "encrypted target root"):
             installer_engine.validate_target(host, root, True)
