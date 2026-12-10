@@ -7,6 +7,7 @@
   plasma-manager,
   profiles,
   docsets,
+  docset-mcp,
   moduleNames ? null,
 }:
 let
@@ -23,6 +24,7 @@ let
             gufoPackage
             firefoxAddons
             docsets
+            docset-mcp
             ;
           homeManager = home-manager;
           plasmaManager = plasma-manager;

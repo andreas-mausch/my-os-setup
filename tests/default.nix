@@ -9,6 +9,7 @@
   builds,
   profiles,
   docsets,
+  docset-mcp,
 }:
 let
   profileChecks = pkgs.lib.mapAttrs' (
@@ -38,6 +39,7 @@ let
             plasma-manager
             profiles
             docsets
+            docset-mcp
             ;
           moduleNames = [ (pkgs.lib.removeSuffix "-tests" (pkgs.lib.removePrefix "reusable-" check)) ];
         }
@@ -100,6 +102,7 @@ in
       pkgs
       home-manager
       docsets
+      docset-mcp
       ;
   };
   keyboard-tests = import ./keyboard.nix { inherit pkgs builds home-manager; };

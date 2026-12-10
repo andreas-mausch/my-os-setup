@@ -2,11 +2,13 @@
   pkgs,
   home-manager,
   docsets,
+  docset-mcp,
 }:
 pkgs.testers.runNixOSTest {
   name = "development-toolchains";
   node.specialArgs.homeManager = home-manager;
   node.specialArgs.docsets = docsets;
+  node.specialArgs.docset-mcp = docset-mcp;
   nodes.machine = {
     imports = [ ../modules/development ];
     users.users.test.isNormalUser = true;
@@ -37,6 +39,7 @@ pkgs.testers.runNixOSTest {
       def user(command):
           return machine.succeed("runuser -l test -c " + shlex.quote("cd ~/work && " + command))
       user("rustc --version && cargo --version && rustfmt --version && cargo clippy --version")
+      user("docset-mcp --version")
       user("test -f \"$RUST_SRC_PATH/core/src/lib.rs\"")
       user("cargo new --vcs none hello")
       user("cd hello && cargo run --offline | grep 'Hello, world!' && cargo fmt --check && cargo clippy --offline -- -D warnings")

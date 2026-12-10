@@ -189,6 +189,7 @@
           builds
           profiles
           docsets
+          docset-mcp
           ;
       };
       formatter.${system} = pkgs.nixfmt-tree;
