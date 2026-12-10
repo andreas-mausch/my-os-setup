@@ -32,9 +32,9 @@ for index in range(1, len(sys.argv), 4):
     assert not spice.get("default"), name
     jobs = settings["sequence"][1]["exec"]
     assert ("packagechooser@models" in shown) == ai, name
-    assert ("desktop@models" in jobs) == ai, name
+    assert jobs == ["desktop@validate", "partition", "mount", "desktop@install", "umount"], name
     assert (modules / "desktop-models.conf").exists() == ai, name
-    assert (modules / "desktop-copy-models.conf").exists() == ai, name
+    assert not (modules / "desktop-copy-models.conf").exists(), name
     install = json.loads((modules / "desktop-install.conf").read_text())
     validate = json.loads((modules / "desktop-validate.conf").read_text())
     assert install["target"] == name, name

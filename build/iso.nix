@@ -58,21 +58,33 @@ let
     inherit pkgs gufo;
     models = offlineSeed.config.generative-ai.models;
   };
-  calamares = import ../modules/installer/calamares.nix {
+  installerInputs = {
     inherit pkgs lib offlineSource;
     repositoryRemote = "https://github.com/${projectSource.owner}/${projectSource.repo}.git";
-    sshKeysFile = ssh-keys + "/authorized_keys";
     variantName = name;
-    withModels = profileSpec.ai;
     modelFiles = if profileSpec.ai then modelFiles else null;
     modelsDirectory =
       if profileSpec.ai then offlineSeed.config.generative-ai.models.directory else null;
   };
+  installerCli = import ../modules/installer/cli.nix installerInputs;
+  calamares = import ../modules/installer/calamares.nix (
+    installerInputs
+    // {
+      inherit installerCli;
+      sshKeysFile = ssh-keys + "/authorized_keys";
+      withModels = profileSpec.ai;
+    }
+  );
   inherit (calamares) calamaresExtensions welcomeModule;
   installer = lib.nixosSystem {
     inherit system;
     specialArgs = {
-      inherit calamaresExtensions offlineSystem offlineTools;
+      inherit
+        calamaresExtensions
+        installerCli
+        offlineSystem
+        offlineTools
+        ;
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
       homeManager = home-manager;
       sshKeysFile = ssh-keys + "/authorized_keys";

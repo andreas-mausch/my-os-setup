@@ -6,6 +6,7 @@
 - [Design UI-independent post-install hooks](#design-ui-independent-post-install-hooks)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
+- [Make installation progress more visible in Calamares](#make-installation-progress-more-visible-in-calamares)
 - [Carry live-session Wi-Fi credentials into the installed system](#carry-live-session-wi-fi-credentials-into-the-installed-system)
 - [Tag joint flake and module releases](#tag-joint-flake-and-module-releases)
 - [Generate separate SBOMs for target systems and live ISOs](#generate-separate-sboms-for-target-systems-and-live-isos)
@@ -75,6 +76,12 @@ in an unlocked desktop session. Require renewed authentication after locking.
   `dont-allow-manual-luks.patch`, supported settings and target hardware
   configuration. Keep manual partitioning disabled until manual layouts,
   including LUKS, are validated. Document options that remain unavailable.
+
+## Make installation progress more visible in Calamares
+
+- [ ] Show installation phases and measurable model-copy progress in the GUI.
+  During `nixos-install`, keep live output and show activity without inventing
+  a percentage for work whose total is unknown.
 
 ## Carry live-session Wi-Fi credentials into the installed system
 

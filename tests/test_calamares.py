@@ -1,5 +1,6 @@
 """Test the Calamares adapter without running disk or installation commands."""
 import importlib.util
+import installer_engine
 import json
 from pathlib import Path
 import subprocess
@@ -7,7 +8,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import ANY, Mock, patch
+from unittest.mock import ANY, MagicMock, Mock, patch
 
 calamares = SimpleNamespace(
     utils=SimpleNamespace(obscure=lambda text: text, gettext_languages=lambda: ["en"],
@@ -21,9 +22,68 @@ spec.loader.exec_module(adapter)
 
 
 class AdapterTests(unittest.TestCase):
+    def test_cli_checks_mounted_target_before_installing(self):
+        root = Path("/tmp/calamares-root-test")
+        for boot_fs, ancestry, accepted in [
+            ("vfat", "part\n", True),
+            ("ext4", "crypt\npart\n", False),
+            ("vfat", "lvm\ncrypt\npart\n", True),
+        ]:
+            with self.subTest(boot_fs=boot_fs, ancestry=ancestry):
+                host = Mock(side_effect=[None, SimpleNamespace(stdout=boot_fs),
+                                         SimpleNamespace(stdout="253:0\n"),
+                                         SimpleNamespace(stdout=ancestry)])
+                if accepted:
+                    installer_engine.validate_target(host, root, "crypt" in ancestry)
+                else:
+                    with self.assertRaises(ValueError):
+                        installer_engine.validate_target(host, root, True)
+        host = Mock(side_effect=[None, SimpleNamespace(stdout="vfat\n"),
+                                 SimpleNamespace(stdout="8:2\n"),
+                                 SimpleNamespace(stdout="part\ndisk\n")])
+        with self.assertRaisesRegex(ValueError, "encrypted target root"):
+            installer_engine.validate_target(host, root, True)
+
+    def test_install_job_passes_model_choice_and_password_to_cli(self):
+        import io
+
+        for choice, code in [("without-models", 0), ("qwen", 20)]:
+            with self.subTest(choice=choice):
+                context = {}
+                gs = self.storage(packagechooser_models=choice, packagechooser_ssh="ssh")
+
+                def start(command, **kwargs):
+                    self.assertEqual(command[0], "pkexec")
+                    plan = json.loads(Path(command[-1]).read_text())
+                    self.assertEqual(plan["copyModels"], choice == "qwen")
+                    self.assertEqual(plan["ssh"], ["ssh"])
+                    self.assertNotIn(gs.value("password"), json.dumps(plan))
+                    process = Mock()
+                    process.stdin = MagicMock()
+                    process.stdin.__enter__.return_value = process.stdin
+                    process.stdout = io.StringIO("Installation output\n")
+                    process.wait.return_value = code
+                    child.__enter__.return_value = process
+                    return child
+
+                child = MagicMock()
+                with patch.object(adapter, "host"), patch.object(adapter.subprocess, "Popen", side_effect=start):
+                    if code:
+                        with self.assertRaises(subprocess.CalledProcessError):
+                            adapter.deploy(gs, {"withModels": True}, context)
+                        self.assertTrue(context["modelsFailed"])
+                    else:
+                        adapter.deploy(gs, {"withModels": True}, context)
+                    child.__enter__.return_value.stdin.write.assert_called_once_with(gs.value("password") + "\n")
+
+    def deploy_system(self, gs, config):
+        installation = adapter.identity(gs) | {"variant": config.get("target", "desktop")}
+        adapter.installer.deploy_system(adapter.validate_mounts(gs), config, installation,
+                                       False, adapter.ssh_choices(gs), lambda: gs.value("password"), {})
+
     def setUp(self):
         # Repository transport is tested separately from disk deployment.
-        patcher = patch.object(adapter, "provision_repository")
+        patcher = patch.object(adapter.installer, "provision_repository")
         self.provision_repository = patcher.start()
         self.addCleanup(patcher.stop)
 
@@ -62,36 +122,36 @@ class AdapterTests(unittest.TestCase):
 
     def test_remote_unlock_configuration_is_explicit(self):
         installation = adapter.identity(self.storage())
-        self.assertNotIn("remoteUnlock", adapter.local_configuration(installation, ssh=True))
-        configuration = adapter.local_configuration(installation, ssh=True, remote_unlock=True, unlock_wifi=True)
+        self.assertNotIn("remoteUnlock", installer_engine.local_configuration(installation, ssh=True))
+        configuration = installer_engine.local_configuration(installation, ssh=True, remote_unlock=True, unlock_wifi=True)
         self.assertIn("my-os-setup.remoteUnlock", configuration)
         self.assertIn("authorizedKeyFiles = [ ./ssh-authorized-keys ];", configuration)
         self.assertIn('/var/lib/nixos-secrets/initramfs/iwd', configuration)
         self.assertIn('./remote-unlock-hardware.nix', configuration)
-        self.assertNotIn('./remote-unlock-hardware.nix', adapter.local_configuration(installation))
+        self.assertNotIn('./remote-unlock-hardware.nix', installer_engine.local_configuration(installation))
 
     def test_spice_guest_integration_is_optional_local_configuration(self):
         installation = adapter.identity(self.storage())
-        self.assertNotIn("spice-vdagentd", adapter.local_configuration(installation))
+        self.assertNotIn("spice-vdagentd", installer_engine.local_configuration(installation))
         self.assertIn("services.spice-vdagentd.enable = true;",
-                      adapter.local_configuration(installation, spice=True))
+                      installer_engine.local_configuration(installation, spice=True))
 
     def test_timezone_is_mutable_only_for_desktop_profiles(self):
         for variant in ["base", "desktop", "gaming", "ai", "full"]:
             installation = adapter.identity(self.storage()) | {"variant": variant}
             value = '"Europe/Berlin"' if variant == "base" else "null"
-            self.assertIn(f"time.timeZone = {value};", adapter.local_configuration(installation))
+            self.assertIn(f"time.timeZone = {value};", installer_engine.local_configuration(installation))
 
     def test_home_manager_uses_installed_user_in_all_profiles(self):
         for variant in ["base", "desktop", "gaming", "ai", "full"]:
             installation = adapter.identity(self.storage()) | {"variant": variant}
-            configuration = adapter.local_configuration(installation)
+            configuration = installer_engine.local_configuration(installation)
             self.assertIn('home-manager.users."testuser" = { };', configuration)
 
     def test_ssh_is_opt_in_and_uses_build_supplied_key_file(self):
         installation = adapter.identity(self.storage())
-        self.assertNotIn("openssh", adapter.local_configuration(installation))
-        enabled = adapter.local_configuration(installation, ssh=True)
+        self.assertNotIn("openssh", installer_engine.local_configuration(installation))
+        enabled = installer_engine.local_configuration(installation, ssh=True)
         self.assertIn("services.openssh.enable = true;", enabled)
         self.assertIn('users.users."testuser".openssh.authorizedKeys.keyFiles', enabled)
         self.assertIn("./ssh-authorized-keys", enabled)
@@ -105,12 +165,12 @@ class AdapterTests(unittest.TestCase):
                 with self.subTest(choice=choice), \
                         patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host, \
                         patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")):
-                    adapter.deploy(self.storage(packagechooser_ssh=choice), {"source": folder, "repositoryRemote": "https://example.invalid/setup.git"})
+                    self.deploy_system(self.storage(packagechooser_ssh=choice), {"source": folder, "repositoryRemote": "https://example.invalid/setup.git"})
                     commands = [call.args[0] for call in host.call_args_list]
                     udev = [call.args for call in host.call_args_list if call.args[0] == "udevadm"]
                     self.assertEqual(udev, [("udevadm", "trigger", "--action=change", "--subsystem-match=block"),
                                             ("udevadm", "settle")])
-                    self.assertLess(commands.index("udevadm"), commands.index(adapter.HARDWARE_GENERATOR))
+                    self.assertLess(commands.index("udevadm"), commands.index(installer_engine.HARDWARE_GENERATOR))
                     configuration = next(call.kwargs["input"] for call in host.call_args_list
                                          if call.args[0] == "tee" and str(call.args[1]).endswith("/configuration.nix"))
                     selected = adapter.ssh_choices(self.storage(packagechooser_ssh=choice))
@@ -158,7 +218,7 @@ class AdapterTests(unittest.TestCase):
                 with self.subTest(variant=variant), \
                         patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host, \
                         patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")):
-                    adapter.deploy(self.storage(packagechooser_models=None, hostname="workstation"),
+                    self.deploy_system(self.storage(packagechooser_models=None, hostname="workstation"),
                                    {"source": str(source), "target": variant, "withModels": False, "repositoryRemote": "https://example.invalid/setup.git"})
                     command = next(call.args for call in host.call_args_list if call.args[0] == "nixos-install")
                     self.assertIn("path:/tmp/calamares-root-test/etc/nixos#workstation", command)
@@ -232,7 +292,7 @@ class AdapterTests(unittest.TestCase):
                 patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host,
                 patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")) as run,
             ):
-                adapter.deploy(self.storage(), config)
+                self.deploy_system(self.storage(), config)
             commands = [tuple(map(str, call.args)) for call in host.call_args_list]
             install = next(command for command in commands if "nixos-install" in command)
             self.assertEqual(install[0], "nixos-install")
@@ -287,7 +347,7 @@ class AdapterTests(unittest.TestCase):
 
     def test_local_configuration_escapes_nix_interpolation_and_quotes(self):
         installation = adapter.identity(self.storage(fullname='A "quoted" ${builtins.abort "oops"} name'))
-        configuration = adapter.local_configuration(installation)
+        configuration = installer_engine.local_configuration(installation)
         self.assertIn('\\${builtins.abort', configuration)
         self.assertIn('\\"quoted\\"', configuration)
 
@@ -302,7 +362,7 @@ class AdapterTests(unittest.TestCase):
                 patch.object(adapter, "host", return_value=SimpleNamespace(stdout="hardware")) as host,
                 patch.object(adapter.subprocess, "run", return_value=SimpleNamespace(stdout="$y$hash\n")),
             ):
-                adapter.deploy(self.storage(packagechooser_models="without-models"),
+                self.deploy_system(self.storage(packagechooser_models="without-models"),
                                 {"source": str(source), "models": str(models), "repositoryRemote": "https://example.invalid/setup.git"})
             commands = [tuple(map(str, call.args)) for call in host.call_args_list]
             identity_call = next(call for call in host.call_args_list
@@ -329,7 +389,7 @@ class AdapterTests(unittest.TestCase):
             calamares.job.configuration = {"stage": "models", "models": str(models),
                                            "modelsDirectory": "/var/lib/generative-ai/models"}
             with patch.object(adapter, "host") as host, patch.object(adapter, "deploy") as deploy, \
-                    patch.object(adapter, "copy_model_file") as copy, \
+                    patch.object(adapter.installer, "copy_model_file") as copy, \
                     patch.object(calamares.utils, "debug") as debug, \
                     patch.object(calamares.job, "setprogress") as progress:
                 self.assertIsNone(adapter.run())
@@ -362,17 +422,17 @@ class AdapterTests(unittest.TestCase):
                         subprocess.TimeoutExpired("cp", 0.25), exit_code]
                     if exit_code:
                         with self.assertRaises(subprocess.CalledProcessError) as raised:
-                            adapter.copy_model_file(source, target, 8, 16)
+                            adapter.installer.copy_model_file(source, target, 8, 16)
                         self.assertEqual(raised.exception.returncode, exit_code)
                     else:
-                        adapter.copy_model_file(source, target, 8, 16)
+                        adapter.installer.copy_model_file(source, target, 8, 16)
                     progress.assert_called_once_with(0.75)
 
     def test_model_copy_speed_reports_every_three_seconds_across_files(self):
         mib = 1024**2
-        with patch.object(adapter.time, "monotonic", side_effect=[10, 12.9, 13, 15.9, 16]), \
+        with patch.object(installer_engine.time, "monotonic", side_effect=[10, 12.9, 13, 15.9, 16]), \
                 patch.object(calamares.utils, "debug") as debug:
-            report = adapter.model_copy_reporter(1024 * mib)
+            report = adapter.installer.model_copy_reporter(1024 * mib)
             report(2 * mib)
             debug.assert_not_called()
             report(6 * mib)
@@ -384,9 +444,9 @@ class AdapterTests(unittest.TestCase):
             self.assertIn("1.0 MiB/s", debug.call_args.args[0])
 
     def test_model_copy_speed_reports_stalls(self):
-        with patch.object(adapter.time, "monotonic", side_effect=[0, 3, 6]), \
+        with patch.object(installer_engine.time, "monotonic", side_effect=[0, 3, 6]), \
                 patch.object(calamares.utils, "debug") as debug:
-            report = adapter.model_copy_reporter(1024**3)
+            report = adapter.installer.model_copy_reporter(1024**3)
             report(3 * 1024**2)
             report(3 * 1024**2)
             self.assertIn("0.0 MiB/s", debug.call_args.args[0])
@@ -397,7 +457,7 @@ class AdapterTests(unittest.TestCase):
             (models / "flash-next-q4").mkdir()
             (models / "flash-next-q4/weights.gguf").write_bytes(b"weights")
             with patch.object(adapter, "host") as host, \
-                    patch.object(adapter, "copy_model_file") as copy, \
+                    patch.object(adapter.installer, "copy_model_file") as copy, \
                     patch.object(calamares.utils, "debug") as debug:
                 adapter.copy_models(self.storage(), {"models": temporary,
                                     "modelsDirectory": "/srv/ai/models"}, {})
@@ -416,7 +476,7 @@ class AdapterTests(unittest.TestCase):
             qwen = models / "text-generation/Qwen3.8-Flash-Next"
             qwen.mkdir(parents=True)
             (qwen / "UD-Q4_K_XL").symlink_to(weights, target_is_directory=True)
-            with patch.object(adapter, "host"), patch.object(adapter, "copy_model_file") as copy:
+            with patch.object(adapter, "host"), patch.object(adapter.installer, "copy_model_file") as copy:
                 adapter.copy_models(self.storage(), {"models": str(models),
                                     "modelsDirectory": "/var/lib/generative-ai/models"}, {})
             self.assertEqual(copy.call_args.args[1], Path(
@@ -498,7 +558,7 @@ class AdapterTests(unittest.TestCase):
 
     def test_write_file_captures_echoed_contents(self):
         with patch.object(adapter.subprocess, "run") as run:
-            adapter.write_file("/target/user-password.hash", "$y$secret\n", "0600")
+            adapter.installer.write_file("/target/user-password.hash", "$y$secret\n", "0600")
         self.assertEqual(run.call_args.args[0], ["pkexec", "tee", "/target/user-password.hash"])
         self.assertEqual(run.call_args.kwargs["input"], "$y$secret\n")
         self.assertEqual(run.call_args.kwargs["stdout"], subprocess.PIPE)

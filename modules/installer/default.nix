@@ -1,6 +1,7 @@
 {
   pkgs,
   calamaresExtensions,
+  installerCli,
   ...
 }:
 {
@@ -14,6 +15,7 @@
     })
   ];
   environment.systemPackages = [
+    installerCli
     pkgs.mkpasswd
     pkgs.nixos-install-tools
     pkgs.coreutils

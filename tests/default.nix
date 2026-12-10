@@ -149,6 +149,7 @@ in
       }
       ''
         export PYTHONDONTWRITEBYTECODE=1
+        export PYTHONPATH=${../modules/installer}
         python3 ${./test_calamares.py} ${../modules/installer/calamares/main.py}
         python3 ${./test_repository.py} ${../modules/installer/calamares/main.py}
         touch "$out"

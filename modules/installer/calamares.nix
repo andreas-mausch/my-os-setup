@@ -8,29 +8,12 @@
   modelsDirectory,
   sshKeysFile,
   repositoryRemote,
+  installerCli,
 }:
 let
   # Reuse NixOS' Calamares configuration and native view/storage modules.
   # Only replace the generic configuration generator with our flake adapter.
   yaml = name: value: pkgs.writeText name (builtins.toJSON value);
-  hardwareGenerator = import ./hardware-generator.nix { inherit pkgs; };
-  remoteUnlockHardware = pkgs.writeShellApplication {
-    name = "remote-unlock-hardware";
-    runtimeInputs = [ pkgs.kmod ];
-    text = ''
-      exec ${pkgs.python3}/bin/python3 ${../ssh/hardware.py} "$@"
-    '';
-  };
-  remoteUnlockProvision = pkgs.writeShellApplication {
-    name = "remote-unlock-provision";
-    runtimeInputs = [
-      pkgs.networkmanager
-      pkgs.openssh
-    ];
-    text = ''
-      exec ${pkgs.python3}/bin/python3 ${../ssh/provision.py} "$@"
-    '';
-  };
   calamaresConfig = {
     modules-search = [
       "local"
@@ -65,12 +48,6 @@ let
         id = "models";
         config = "desktop-models.conf";
       }
-      {
-        module = "desktop";
-        id = "models";
-        config = "desktop-copy-models.conf";
-        weight = 50;
-      }
     ];
     sequence = [
       {
@@ -93,9 +70,8 @@ let
           "partition"
           "mount"
           "desktop@install"
-        ]
-        ++ lib.optional withModels "desktop@models"
-        ++ [ "umount" ];
+          "umount"
+        ];
       }
       { show = [ "finished" ]; }
     ];
@@ -334,11 +310,6 @@ let
     target = variantName;
     inherit withModels repositoryRemote;
   };
-  copyModelSettings = yaml "desktop-copy-models.conf" {
-    stage = "models";
-    models = "${modelFiles}";
-    inherit modelsDirectory;
-  };
   validateSettings = yaml "desktop-validate.conf" {
     stage = "validate";
     inherit withModels;
@@ -363,9 +334,8 @@ let
       cp -r ${welcomeModule}/lib/calamares/modules/uefiwelcome $out/lib/calamares/modules/
       cp ${./calamares/main.py} $out/lib/calamares/modules/desktop/main.py
       substituteInPlace $out/lib/calamares/modules/desktop/main.py \
-        --replace-fail '@remoteUnlockHardware@' '${remoteUnlockHardware}/bin/remote-unlock-hardware' \
-        --replace-fail '@hardwareGenerator@' '${hardwareGenerator}/bin/nixos-generate-config' \
-        --replace-fail '@remoteUnlockProvision@' '${remoteUnlockProvision}/bin/remote-unlock-provision'
+        --replace-fail '@installerEnginePath@' '${installerCli}/lib/my-os-install' \
+        --replace-fail '@installerCommand@' '${installerCli}/bin/my-os-install'
       mkdir -p $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES
       ${pkgs.gettext}/bin/msgfmt --check ${./calamares/locale/de.po} \
         -o $out/lib/calamares/modules/desktop/locale/de/LC_MESSAGES/desktop-installer.mo
@@ -381,7 +351,6 @@ let
       cp ${mountSettings} $out/etc/calamares/modules/mount.conf
       ${lib.optionalString withModels ''
         cp ${modelSettings} $out/etc/calamares/modules/desktop-models.conf
-        cp ${copyModelSettings} $out/etc/calamares/modules/desktop-copy-models.conf
       ''}
       cp ${installSettings} $out/etc/calamares/modules/desktop-install.conf
       cp ${validateSettings} $out/etc/calamares/modules/desktop-validate.conf

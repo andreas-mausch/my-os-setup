@@ -9,11 +9,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from types import SimpleNamespace
 
-sys.modules["libcalamares"] = SimpleNamespace()
 spec = importlib.util.spec_from_file_location(
-    "adapter", Path(__file__).parents[1] / "modules/installer/calamares/main.py",
+    "adapter", Path(__file__).parents[1] / "modules/installer/installer_engine.py",
 )
 adapter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(adapter)

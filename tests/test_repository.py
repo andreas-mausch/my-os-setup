@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as temporary:
     (destination / "configuration.nix").write_text("host data")
     remote = "https://example.invalid/setup.git"
     with patch.object(adapter, "host", host):
-        adapter.provision_repository(source, destination, remote)
+        adapter.installer.provision_repository(source, destination, remote)
     checkout = destination / "my-os-setup"
     assert host("git", "-C", checkout, "rev-parse", "HEAD", capture=True).stdout.strip() == revision
     assert host("git", "-C", checkout, "symbolic-ref", "--short", "HEAD", capture=True).stdout.strip() == "nixos"
@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as temporary:
     missing.mkdir()
     with patch.object(adapter, "host", host):
         try:
-            adapter.provision_repository(missing, destination, remote)
+            adapter.installer.provision_repository(missing, destination, remote)
         except ValueError:
             pass
         else:
