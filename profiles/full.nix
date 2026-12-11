@@ -2,6 +2,6 @@
 {
   imports = [
     ./gaming.nix
-    ../modules/generative-ai
+    ./ai.nix
   ];
 }

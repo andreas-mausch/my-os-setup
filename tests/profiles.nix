@@ -13,15 +13,6 @@
   ],
   modelDirectoryOptions ? [
     [ "directory" ]
-    [
-      "text-generation"
-      "directory"
-    ]
-    [
-      "text-generation"
-      "qwen38FlashNext"
-      "directory"
-    ]
   ],
 }:
 let
@@ -130,7 +121,8 @@ let
     assert allowsUnfree { pname = "steam"; } == gaming;
     assert allowsUnfree { pname = "steam-unwrapped"; } == gaming;
     assert !(allowsUnfree { pname = "unrelated-proprietary-app"; });
-    assert (target.systemd.services ? gufo) == ai;
+    assert (target.systemd.services ? inference-api) == ai;
+    assert !(target.systemd.services ? gufo);
     assert (target.users.users ? gufo) == ai;
     assert
       (target.nix.settings.extra-substituters or [ ]) == (if ai then cache.extra-substituters else [ ]);
@@ -139,10 +131,15 @@ let
     assert !ai || target.nix.settings.extra-trusted-public-keys == cache.extra-trusted-public-keys;
     assert !ai || live.nix.settings.extra-trusted-public-keys == cache.extra-trusted-public-keys;
     assert !ai || target.generative-ai.models.directory == "/var/lib/generative-ai/models";
-    assert !ai || customAI.config.systemd.services.gufo.environment.GUFO_MODELS_DIR == "/srv/ai/models";
-    assert !ai || lib.hasSuffix "/bin/start-gufo-router" target.systemd.services.gufo.serviceConfig.ExecStart;
-    assert !ai || target.systemd.services.gufo.serviceConfig.RuntimeDirectory == "gufo-router";
-    assert !ai || target.systemd.services.gufo.wantedBy == [ ];
+    assert
+      !ai
+      || customAI.config.systemd.services.inference-api.environment.GUFO_MODELS_DIR == "/srv/ai/models";
+    assert
+      !ai
+      || lib.hasSuffix "/bin/start-inference-api" target.systemd.services.inference-api.serviceConfig.ExecStart;
+    assert
+      !ai || target.systemd.services.inference-api.serviceConfig.RuntimeDirectory == "inference-api";
+    assert !ai || target.systemd.services.inference-api.wantedBy == [ ];
     assert !(target.nix.settings ? always-allow-substitutes);
     assert live.services.desktopManager.plasma6.enable;
     assert live.console.keyMap == "us";

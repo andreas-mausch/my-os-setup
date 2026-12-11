@@ -52,7 +52,7 @@ Do **not** repartition a working installation to copy weights.
 3. Assign files to the installed target's `gufo:gufo` and apply read/write permissions as in the installer job.
    Use the target's identity, not an assumed live-system numeric UID/GID, and preserve the [required layout](ai.md).
 
-Alternatively download the six [manifest files](../modules/generative-ai/models.lock.json), verify their checksums and
+Alternatively download the six [manifest files](../build/ai-models/models.lock.json), verify their checksums and
 place them in the same layout. Gufo's alias-based model installer is not a drop-in replacement.
 
 ## Known Calamares UI limitations

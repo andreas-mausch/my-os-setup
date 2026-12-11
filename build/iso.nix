@@ -55,9 +55,8 @@ let
   };
   inherit (offline) offlineSeed offlineSystem;
   offlineTools = offline.offlineTools ++ calamares.offlinePackages;
-  modelFiles = import ../modules/generative-ai/model-files.nix {
+  modelFiles = import ./ai-models/model-files.nix {
     inherit pkgs gufo;
-    models = offlineSeed.config.generative-ai.models;
   };
   installerInputs = {
     inherit pkgs lib offlineSource;
@@ -66,16 +65,9 @@ let
     modelFiles = if profileSpec.ai then modelFiles else null;
     modelsDirectory =
       if profileSpec.ai then offlineSeed.config.generative-ai.models.directory else null;
-    modelCatalog = lib.optionalAttrs profileSpec.ai {
-      "qwen38-flash-next" = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
-        offlineSeed.config.generative-ai.models.text-generation.qwen38FlashNext.directory;
-      "qwen4-35b-a3b" = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
-        offlineSeed.config.generative-ai.models.text-generation.qwen4.directory;
-      "qwen-image-2.1" = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
-        offlineSeed.config.generative-ai.models.image-generation.qwenImage.directory;
-      hyperflow-h3-flash = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
-        offlineSeed.config.generative-ai.models.video-generation.hyperflow.directory;
-    };
+    modelCatalog = lib.optionalAttrs profileSpec.ai (
+      builtins.mapAttrs (_: entry: entry.directory) (import ./ai-models/catalog.nix)
+    );
   };
   installerCli = import ../modules/installer/cli.nix installerInputs;
   calamares = import ../modules/installer/calamares.nix (

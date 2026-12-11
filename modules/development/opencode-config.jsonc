@@ -145,7 +145,7 @@
       "name": "gufo",
       "package": "@opencode-ai/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:8080/v1",
+        "baseURL": "http://127.0.0.1:4000/v1",
         "modelsDiscovery": {
           "enabled": true,
           "endpoint": "/models",
@@ -153,7 +153,8 @@
         }
       },
       "models": {
-        "Qwen3.8 Flash Next": {
+        "qwen3.8-flash-next": {
+          "name": "Qwen3.8 Flash Next",
           "capabilities": {
             "tools": true,
             "input": [
@@ -211,6 +212,18 @@
           "limit": {
             "context": 262144,
             "output": 16384
+          }
+        },
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B-A3B",
+          "capabilities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
           }
         }
       }

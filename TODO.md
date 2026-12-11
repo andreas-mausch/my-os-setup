@@ -61,7 +61,7 @@
 
 - [ ] Provide separate target-system and live-ISO SBOM outputs per variant.
   Evaluate `sbomnix` with CycloneDX/SPDX. Record model provenance, licenses and
-  checksums from `modules/generative-ai/models.lock.json`; document inventory
+  checksums from `build/ai-models/models.lock.json`; document inventory
   and license-data limitations.
 
 ## Evaluate signature verification for Git inputs

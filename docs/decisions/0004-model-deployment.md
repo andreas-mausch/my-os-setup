@@ -56,4 +56,4 @@ compression to avoid compressing the large model payload during packaging.
 - Git `0fa1501`, `14e1616`, `688aa83`, `9184204`, `8a788b1`, `3562679`.
 - [Copying/progress issue](../issues/solved/2026-11-25_model-copy-failure-and-progress.md).
 - [Compression trade-off](../issues/solved/2026-11-25_iso-model-compression-cost.md).
-- `modules/generative-ai/models.lock.json`, `modules/generative-ai/default.nix`.
+- `build/ai-models/models.lock.json`, `modules/generative-ai/default.nix`.

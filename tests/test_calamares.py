@@ -140,8 +140,8 @@ class AdapterTests(unittest.TestCase):
     def test_install_job_passes_model_choice_and_password_to_cli(self):
         import io
 
-        catalog = {"qwen38-flash-next": "flash-next-q4", "second-model": "second-model"}
-        for choice, code in [("", 0), ("qwen38-flash-next", 0), ("second-model,qwen38-flash-next", 20)]:
+        catalog = {"qwen3.8-flash-next": "flash-next-q4", "second-model": "second-model"}
+        for choice, code in [("", 0), ("qwen3.8-flash-next", 0), ("second-model,qwen3.8-flash-next", 20)]:
             with self.subTest(choice=choice):
                 context = {}
                 spice = "spice" if choice else None
@@ -487,9 +487,9 @@ class AdapterTests(unittest.TestCase):
             models = Path(temporary) / "models"
             (models / "flash-next-q4").mkdir(parents=True)
             (models / "flash-next-q4/weights.gguf").write_bytes(b"weights")
-            calamares.globalstorage = self.storage(packagechooser_models="qwen38-flash-next")
+            calamares.globalstorage = self.storage(packagechooser_models="qwen3.8-flash-next")
             calamares.job.configuration = {"stage": "models", "models": str(models),
-                                           "modelCatalog": {"qwen38-flash-next": "flash-next-q4"},
+                                           "modelCatalog": {"qwen3.8-flash-next": "flash-next-q4"},
                                            "modelsDirectory": "/var/lib/generative-ai/models"}
             with patch.object(adapter, "host") as host, patch.object(adapter, "deploy") as deploy, \
                     patch.object(adapter.installer, "copy_model_file") as copy, \
@@ -562,8 +562,8 @@ class AdapterTests(unittest.TestCase):
             with patch.object(adapter, "host") as host, \
                     patch.object(adapter.installer, "copy_model_file") as copy, \
                     patch.object(calamares.utils, "debug") as debug:
-                adapter.copy_models(self.storage(packagechooser_models="qwen38-flash-next"), {"models": temporary,
-                                    "modelCatalog": {"qwen38-flash-next": "flash-next-q4"},
+                adapter.copy_models(self.storage(packagechooser_models="qwen3.8-flash-next"), {"models": temporary,
+                                    "modelCatalog": {"qwen3.8-flash-next": "flash-next-q4"},
                                     "modelsDirectory": "/srv/ai/models"}, {})
             self.assertEqual(copy.call_args.args[1],
                              Path("/tmp/calamares-root-test/srv/ai/models/flash-next-q4/weights.gguf"))
@@ -581,8 +581,8 @@ class AdapterTests(unittest.TestCase):
             qwen.mkdir(parents=True)
             (qwen / "UD-Q4_K_XL").symlink_to(weights, target_is_directory=True)
             with patch.object(adapter, "host"), patch.object(adapter.installer, "copy_model_file") as copy:
-                adapter.copy_models(self.storage(packagechooser_models="qwen38-flash-next"), {"models": str(models),
-                                    "modelCatalog": {"qwen38-flash-next": "text-generation/Qwen3.8-Flash-Next"},
+                adapter.copy_models(self.storage(packagechooser_models="qwen3.8-flash-next"), {"models": str(models),
+                                    "modelCatalog": {"qwen3.8-flash-next": "text-generation/Qwen3.8-Flash-Next"},
                                     "modelsDirectory": "/var/lib/generative-ai/models"}, {})
             self.assertEqual(copy.call_args.args[1], Path(
                 "/tmp/calamares-root-test/var/lib/generative-ai/models/"
@@ -609,8 +609,8 @@ class AdapterTests(unittest.TestCase):
     def test_model_job_rejects_missing_weights_before_copying(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(adapter, "host") as host:
             with self.assertRaisesRegex(ValueError, "Model weights are missing"):
-                adapter.copy_models(self.storage(packagechooser_models="qwen38-flash-next"), {"models": temporary,
-                                    "modelCatalog": {"qwen38-flash-next": "flash-next-q4"},
+                adapter.copy_models(self.storage(packagechooser_models="qwen3.8-flash-next"), {"models": temporary,
+                                    "modelCatalog": {"qwen3.8-flash-next": "flash-next-q4"},
                                     "modelsDirectory": "/var/lib/generative-ai/models"}, {})
         self.assertFalse(any(call.args[0] == "cp" for call in host.call_args_list))
 

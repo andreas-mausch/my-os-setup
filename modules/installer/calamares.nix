@@ -166,7 +166,7 @@ let
     labels."step[de]" = "Modellgewichte";
     items = [
       {
-        id = "qwen38-flash-next";
+        id = "qwen3.8-flash-next";
         name = "Qwen3.8-Flash-Next (GGUF, UD-Q4_K_XL)";
         "name[de]" = "Qwen3.8-Flash-Next (GGUF, UD-Q4_K_XL)";
         description = "Copy the model, DFlash2 draft and BF16 projector offline. Requires about 105 GiB of additional storage.";

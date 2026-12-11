@@ -1,0 +1,37 @@
+{
+  "qwen3.8-flash-next" = {
+    directory = "text-generation/Qwen3.8-Flash-Next";
+    descriptor = {
+      type = "llm";
+      model = "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
+      draft = "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf";
+      mmproj = "mmproj-BF16.gguf";
+      sessions = 2;
+      context = 262144;
+      think = true;
+      preserveThinking = true;
+      reasoningEffort = "low";
+    };
+  };
+  qwen4-35b-a3b = {
+    directory = "text-generation/Qwen4-35B-A3B";
+    descriptor = {
+      type = "llm";
+      model = "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      draft = "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf";
+      mmproj = "mmproj-BF16.gguf";
+      sessions = 2;
+      context = 1048576;
+    };
+  };
+  "qwen-image-2.1" = {
+    directory = "image-generation/Qwen-Image-2.1";
+    descriptor = {
+      type = "image";
+      model = ".";
+    };
+  };
+  hyperflow-h3-flash = {
+    directory = "video-generation/HyperFlow-H3-Flash";
+  };
+}

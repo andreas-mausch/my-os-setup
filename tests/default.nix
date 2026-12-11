@@ -48,15 +48,6 @@ let
       );
   modelOptions = [
     [ "directory" ]
-    [
-      "text-generation"
-      "directory"
-    ]
-    [
-      "text-generation"
-      "qwen38FlashNext"
-      "directory"
-    ]
   ];
   invalidPaths = [
     "/"
@@ -79,6 +70,12 @@ let
   );
 in
 {
+  inference-registry-tests =
+    pkgs.runCommand "inference-registry-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
+      ''
+        PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${../modules/generative-ai} python ${./test_inference_registry.py}
+        touch "$out"
+      '';
   fish-tests = import ./fish.nix { inherit pkgs; };
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
   git-tests = import ./git.nix { inherit pkgs home-manager; };

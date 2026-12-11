@@ -1,20 +1,20 @@
 # AI: Gufo and model weights
 
-[Project overview](../README.md). AI/Full install a manually started, LAN-exposed Gufo service on port 4000;
+[Project overview](../README.md). AI/Full install a manually started, LAN-exposed inference API on port 4000;
 weights are optional during installation and are not part of the installed system's package closure.
 
 ## Service
 
 ```bash
-sudo systemctl start gufo
+sudo systemctl start inference-api.service
 sudo journalctl -u gufo -f
-sudo systemctl stop gufo
+sudo systemctl stop inference-api.service
 ```
 
 The service does not start at boot. llama-swap exposes the OpenAI-compatible API at `http://<host>:4000/v1`
-and starts Gufo on loopback when a request selects `Qwen3.8 Flash Next`. The model name matches the GGUF metadata.
+and starts Gufo on loopback when a request selects `qwen3.8-flash-next`.
 The router only lists models whose required files are readable and match the pinned sizes when the service starts.
-Restart `gufo` after adding weights. The listener has no authentication and port 4000 is open, so use it only on
+Restart `inference-api.service` after adding weights. The listener has no authentication and port 4000 is open, so use it only on
 trusted LANs. Configuration uses two sessions with the model-native 262,144-token context each and DFlash2;
 reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is passed
 explicitly because the layout places it beside the shard directory rather than beside the model file. Stop the
@@ -26,12 +26,12 @@ testing remains [open](issues/2026-11-25_gufo-hardware-backend-validation.md).
 
 Calamares also offers **Qwen4-35B-A3B** (UD-Q4_K_XL, DFlash2 and BF16 projector),
 which adds about 35 GiB. In a CLI install plan, select it with
-`aiModels: [qwen4-35b-a3b]`; add `qwen38-flash-next` to install both. Its API
-model ID is `Qwen4-35B-A3B`, configured for two sessions with up to 1,048,576 tokens each. The
+`aiModels: [qwen4-35b-a3b]`; add `qwen3.8-flash-next` to install both. Its API
+model ID is `qwen4-35b-a3b`, configured for two sessions with up to 1,048,576 tokens each. The
 router loads one model at a time.
 
 **Qwen-Image-2.1** is another optional package (about 31 GiB). Select it in
-Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `Qwen-Image-2.1`
+Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `qwen-image-2.1`
 on `/v1/images/generations` or `/v1/images/edits` at the same API address.
 
 ## HyperFlow H3 Flash video
@@ -61,11 +61,11 @@ local. LAN clients can submit jobs and switch models without authentication.
 
 ## Files and integrity
 
-[`modules/generative-ai/models.lock.json`](../modules/generative-ai/models.lock.json) pins six Qwen3.8-Flash-Next files,
+[`build/ai-models/models.lock.json`](../build/ai-models/models.lock.json) pins six Qwen3.8-Flash-Next files,
 including the DFlash2 draft and BF16 image projector. The Flake checks against the lock-selected Gufo
 manifest with the unused MTP draft omitted. AI/Full ISO builds download roughly 105 GiB for Flash Next and verify pinned SHA-256 checksums; copying needs no
 network. That figure is for Flash Next alone; AI/Full ISOs also bundle the
-Qwen4 files pinned under `qwen4-35b-a3b-q4` in the same manifest.
+Qwen4 files pinned under `qwen4-35b-a3b` in the same manifest.
 No automatic model-update timer exists. Flake/package updates do not update the manifest or installed weights.
 
 The accepted strategy is pinned download checksums plus successful copying, without another checksum pass on the target.
@@ -74,23 +74,39 @@ See [model-deployment ADR](decisions/0004-model-deployment.md).
 
 ## Directory layout
 
-`generative-ai.models.directory` defaults to `/var/lib/generative-ai/models` and is shared by Gufo, directory rules and
-installer copying. Original Hugging Face filenames are preserved:
+`generative-ai.models.directory` defaults to `/var/lib/generative-ai/models`. At startup, `inference-api.service`
+scans it recursively for `*.inference.json` files and generates the llama-swap configuration. The installer copies
+each selected ISO bundle with its descriptor if present. Original Hugging Face filenames are preserved:
 
 ```text
 /var/lib/generative-ai/models/
 └── text-generation/Qwen3.8-Flash-Next/
     ├── UD-Q4_K_XL/    # Four GGUF shards
+    ├── model.inference.json
     ├── Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf
     └── …             # Image projector directly in the Qwen directory
 ```
 
-`generative-ai.models.text-generation.directory` derives from the model root;
-`generative-ai.models.text-generation.qwen38FlashNext.directory` derives from it. Paths must be canonical absolute
-paths without spaces, with each child inside its parent. Gufo uses the explicit first GGUF shard and DFlash2 draft paths,
-not a model alias. Changing options does **not** move existing weights; relocate them and preserve permissions.
+### Add a local model
 
-If copying was declined, provide the pinned file set in this layout before starting inference. Downloading the six
-manifest files separately is possible; verify checksums. `gufo model install flash-next-q4` uses Gufo's alias-based
-layout and does not directly replace this procedure. Independent local/alternative build-time sourcing is future work.
+Put a file such as `my-model.inference.json` anywhere under the model root:
+
+```json
+{
+  "id": "my-model",
+  "type": "llm",
+  "model": "/mnt/ssd/models/my-model.gguf",
+  "context": 8192
+}
+```
+
+Paths are absolute or relative to the descriptor and must not contain spaces. The `gufo` service user needs read
+access to the files and traversal access to their parent directories. For split GGUFs, point to the first shard and
+keep all shards together. Optional `draft` (DFlash2) and `mmproj` fields point to matching sidecars. For image models,
+use `"type": "image"` and point `model` at the model directory. Backend forwarding is configured in NixOS, not in model descriptors.
+
+Run `sudo systemctl restart inference-api.service` and check `curl http://localhost:4000/v1/models`.
+Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`). No rebuild or lockfile edit is needed.
+
+If copying was declined, download the pinned files separately, verify their checksums and add the descriptor.
 For interrupted installer copying, follow [safe recovery](troubleshooting.md#retry-model-copying-without-reinstalling).
