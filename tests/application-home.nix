@@ -63,6 +63,7 @@ pkgs.testers.runNixOSTest {
         machine.succeed("runuser -u test -- test ! -w /home/test/.config/foot/foot.ini")
         for option in [
             "font=Iosevka Nerd Font Mono:size=11",
+            "initial-window-size-chars=200x40",
             "lines=2000",
             "alpha=0.85",
             "blur=yes",
