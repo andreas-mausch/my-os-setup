@@ -4,7 +4,7 @@
   home.activation.capsLockTerminalShortcut = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 \
       --file kglobalshortcutsrc \
-      --group services --group com.mitchellh.ghostty.desktop \
+      --group services --group foot.desktop \
       --key _launch ${lib.escapeShellArg "Û"}
   '';
 }

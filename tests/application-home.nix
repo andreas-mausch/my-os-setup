@@ -11,7 +11,7 @@ pkgs.testers.runNixOSTest {
       ../modules/yt-dlp
       ../modules/gnucash
       ../modules/image-viewer
-      ../modules/ghostty
+      ../modules/foot
     ];
     users.users.test.isNormalUser = true;
     home-manager.users.test = { };
@@ -55,33 +55,24 @@ pkgs.testers.runNixOSTest {
             group = "win.main-win-" + action
             assert overrides[group]["accels"].split(";")[1:] == defaults[group]["accels"].split(";")[1:]
 
-    with subtest("Ghostty font and deployed configuration"):
+    with subtest("foot font and deployed configuration"):
         families = machine.succeed("fc-match -f '%{family}' 'Iosevka Nerd Font Mono'").strip().split(",")
         assert "Iosevka Nerd Font Mono" in families, families
-        config = machine.succeed("runuser -u test -- cat /home/test/.config/ghostty/config")
+        config = machine.succeed("runuser -u test -- cat /home/test/.config/foot/foot.ini")
         # Home Manager deploys the file as a read-only link into the Nix store.
-        machine.succeed("runuser -u test -- test ! -w /home/test/.config/ghostty/config")
+        machine.succeed("runuser -u test -- test ! -w /home/test/.config/foot/foot.ini")
         for option in [
-            "font-family = Iosevka Nerd Font Mono",
-            "font-size = 11",
-            "scrollback-limit-lines = 2000",
-            "background-opacity = 0.85",
-            "background-blur = true",
-            "window-decoration = false",
-            "background = #1a1e21",
-            "foreground = #c3c7d1",
-            "palette = 0=#282c34",
-            "palette = 15=#dcdfe4",
+            "font=Iosevka Nerd Font Mono:size=11",
+            "lines=2000",
+            "alpha=0.85",
+            "blur=yes",
+            "preferred=none",
+            "background=1a1e21",
+            "foreground=c3c7d1",
+            "regular0=282c34",
+            "bright7=dcdfe4",
         ]:
             assert option in config, option
-        # Ghostty parses the deployed config and reports the same effective values.
-        _, effective = machine.execute("runuser -u test -- env HOME=/home/test ghostty +show-config")
-        for line in [
-            "background-opacity = 0.85",
-            "scrollback-limit-lines = 2000",
-            "window-decoration = none",
-            "palette = 0=#282c34",
-        ]:
-            assert line in effective, line
+        machine.succeed("runuser -u test -- foot --check-config -c /home/test/.config/foot/foot.ini")
   '';
 }

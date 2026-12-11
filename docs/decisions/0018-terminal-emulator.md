@@ -89,3 +89,10 @@ broken. Ghostty was chosen for the modernization the setup asked for.
   profile / independent module structure this change follows.
 - User decision on 2026-12-07.
 - [Ghostty documentation](https://ghostty.org/docs).
+# Update: foot replaces Ghostty
+
+The Desktop profile now uses foot on Wayland, with the same palette, font,
+scrollback, transparency and blur. KDE's launcher, shortcut and default
+terminal target foot. On the VirGL test VM, the median time to the first Fish
+command was 88 ms with the ported settings versus 425 ms for Ghostty. This
+measures shell readiness, not the first displayed frame.

@@ -79,9 +79,9 @@ pkgs.testers.runNixOSTest {
     }
     assert rules["cool-retro-term"]["decorationpolicy"] == "none"
     assert rules["cool-retro-term"]["decorationpolicyrule"] == "3"
-    assert rules["com.mitchellh.ghostty"]["fsplevel"] == "2"
-    assert rules["com.mitchellh.ghostty"]["fsplevelrule"] == "2"
-    assert rules["com.mitchellh.ghostty"]["wmclasscomplete"] == "true"
+    assert rules["foot"]["fsplevel"] == "2"
+    assert rules["foot"]["fsplevelrule"] == "2"
+    assert rules["foot"]["wmclasscomplete"] == "true"
     kglobalshortcutsrc = read_cfg("kglobalshortcutsrc")
     assert kglobalshortcutsrc["plasmashell"]["next activity"].startswith("Meta+A")
     assert kglobalshortcutsrc["plasmashell"]["previous activity"].startswith("Meta+Shift+A")
@@ -90,7 +90,7 @@ pkgs.testers.runNixOSTest {
     assert kglobalshortcutsrc[firefox]["_launch"] == "Meta+W"
     # Activation installs the desktop scripts; they run on first login.
     scripts = "/home/test/.local/share/plasma-manager/data"
-    machine.succeed(f"runuser -u test -- grep -q com.mitchellh.ghostty.desktop {scripts}/desktop_script_panels.js")
+    machine.succeed(f"runuser -u test -- grep -Fq foot.desktop {scripts}/desktop_script_panels.js")
     machine.succeed(f"runuser -u test -- grep -q org.kde.plasma.dwellclicker {scripts}/desktop_script_panels.js")
     machine.succeed(f"runuser -u test -- grep -q 'Commander Keen' {scripts}/desktop_script_desktop_wallpaper.js")
   '';

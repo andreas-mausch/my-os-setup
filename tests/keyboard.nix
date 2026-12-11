@@ -45,6 +45,6 @@ pkgs.runCommand "keyboard-tests"
       cmp before "$XDG_CONFIG_HOME/kglobalshortcutsrc"
       test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group other.desktop --key _launch)" = Meta+W
     expected='Û'
-      test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group com.mitchellh.ghostty.desktop --key _launch)" = "$expected"
+      test "$(kreadconfig6 --file kglobalshortcutsrc --group services --group foot.desktop --key _launch)" = "$expected"
       touch "$out"
   ''

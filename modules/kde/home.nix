@@ -93,13 +93,10 @@
         };
       }
       {
-        # fsplevel 2 = medium focus-stealing prevention, forced. This replaces
-        # the removed Konsole rule and keys on Ghostty's Wayland app_id / X11
-        # class, so neither a new terminal window nor the single-instance
-        # raise (--gtk-single-instance) grabs focus unasked.
-        description = "Window settings for com.mitchellh.ghostty";
+        # Medium focus-stealing prevention for foot's Wayland app ID.
+        description = "Window settings for foot";
         match = {
-          window-class = "com.mitchellh.ghostty"; # match-whole defaults to true
+          window-class = "foot"; # match-whole defaults to true
           window-types = [ "normal" ];
         };
         apply.fsplevel = {
@@ -257,6 +254,8 @@
         "ForegroundVisited" = "155,89,182";
       };
       "General" = {
+        TerminalApplication = "foot";
+        TerminalService = "foot.desktop";
         "AccentColor" = "134,93,255";
         "ColorScheme" = "BreezeDark";
         "ColorSchemeHash" = "27363f5706202c1c8261fbda7381ddaab8ad48f3";
