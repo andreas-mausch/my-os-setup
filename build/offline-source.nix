@@ -184,6 +184,7 @@ let
                 else "dirty"
               );
             };
+            specialArgs.audioCppPackage = inputs.audio-cpp.packages.${system}.vulkan;
           ''}
           modules = [ inputs.home-manager.nixosModules.home-manager
             (my-os-setup + "/profiles/${builtins.baseNameOf targetProfile}")

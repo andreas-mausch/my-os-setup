@@ -2,6 +2,7 @@
   pkgs,
   nixpkgs,
   gufoPackage,
+  audioCppPackage,
   firefoxAddons,
   vscodeExtensions,
   home-manager,
@@ -34,6 +35,7 @@ let
             pkgs
             nixpkgs
             gufoPackage
+            audioCppPackage
             firefoxAddons
             home-manager
             plasma-manager

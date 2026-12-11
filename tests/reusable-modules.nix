@@ -2,6 +2,7 @@
   pkgs,
   nixpkgs,
   gufoPackage,
+  audioCppPackage,
   firefoxAddons,
   home-manager,
   plasma-manager,
@@ -22,6 +23,7 @@ let
         specialArgs = {
           inherit
             gufoPackage
+            audioCppPackage
             firefoxAddons
             docsets
             docset-mcp

@@ -1,6 +1,7 @@
 {
   pkgs,
   self,
+  audio-cpp,
   nixpkgs,
   gufo,
   firefox-addons,
@@ -39,7 +40,7 @@ let
         vscode-extensions
         ;
     }
-    // lib.optionalAttrs profileSpec.ai { inherit gufo; }
+    // lib.optionalAttrs profileSpec.ai { inherit gufo audio-cpp; }
     // lib.optionalAttrs (name != "base") {
       inherit docsets docset-mcp;
     };

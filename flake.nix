@@ -2,6 +2,10 @@
   description = "Reproducible NixOS KDE desktop with Steam, Gufo and a graphical installer";
 
   inputs = {
+    audio-cpp = {
+      url = "github:0xShug0/audio.cpp";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     docsets.url = "path:./modules/development/docsets";
     docset-mcp = {
       url = "github:andreas-mausch/docset-mcp";
@@ -39,6 +43,7 @@
   outputs =
     {
       self,
+      audio-cpp,
       nixpkgs,
       gufo,
       firefox-addons,
@@ -99,7 +104,10 @@
             homeManager = home-manager;
             plasmaManager = plasma-manager;
           }
-          // nixpkgs.lib.optionalAttrs profileSpec.ai { inherit gufoPackage; };
+          // nixpkgs.lib.optionalAttrs profileSpec.ai {
+            inherit gufoPackage;
+            audioCppPackage = audio-cpp.packages.${system}.vulkan;
+          };
           modules = [
             profileSpec.profile
             ./modules/target-configuration.nix
@@ -112,6 +120,7 @@
           inherit
             pkgs
             self
+            audio-cpp
             nixpkgs
             gufo
             firefox-addons
@@ -178,6 +187,7 @@
           default = self.packages.${system}.iso;
         };
       checks.${system} = import ./tests {
+        audioCppPackage = audio-cpp.packages.${system}.vulkan;
         inherit
           pkgs
           nixpkgs

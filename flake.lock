@@ -21,6 +21,26 @@
         "type": "github"
       }
     },
+    "audio-cpp-root": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1789940897,
+        "narHash": "sha256-+9tVcd+0TkDxg7JRU7M06Lvm20sXEbuerm62uhm6JKA=",
+        "owner": "0xShug0",
+        "repo": "audio.cpp",
+        "rev": "e3de8e3f3cbfac55ffa58df71426c41550a8598b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0xShug0",
+        "repo": "audio.cpp",
+        "type": "github"
+      }
+    },
     "docset-mcp": {
       "flake": false,
       "locked": {
@@ -206,6 +226,7 @@
     },
     "root": {
       "inputs": {
+        "audio-cpp": "audio-cpp-root",
         "docset-mcp": "docset-mcp",
         "docsets": "docsets",
         "firefox-addons": "firefox-addons",

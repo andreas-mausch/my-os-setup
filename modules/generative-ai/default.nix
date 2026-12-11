@@ -3,6 +3,7 @@
   lib,
   pkgs,
   gufoPackage,
+  audioCppPackage,
   ...
 }:
 let
@@ -150,6 +151,7 @@ in
       gufoPackage
       pkgs.llama-cpp
       pkgs.stable-diffusion-cpp
+      audioCppPackage
     ];
     environment.variables.GUFO_MODELS_DIR = modelsDirectory;
     systemd.tmpfiles.rules = [
