@@ -172,9 +172,11 @@
         // (nixpkgs.lib.mapAttrs' (
           name: build: nixpkgs.lib.nameValuePair "offline-source-${name}" build.offlineSource
         ) builds)
+        // (nixpkgs.lib.mapAttrs' (
+          name: build: nixpkgs.lib.nameValuePair "installer-cli-${name}" build.installerCli
+        ) builds)
         // {
           calamares-extensions = builds.full.calamaresExtensions;
-          installer-cli-desktop = builds.desktop.installerCli;
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
           docset-mcp = import ./modules/development/docset-mcp/package.nix {

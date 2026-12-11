@@ -1,97 +1,70 @@
-# Install NixOS Desktop over SSH
+# Install NixOS over SSH
 
-This procedure was tested with a Debian rescue VM booted in UEFI mode. The
-target needs SSH and root access, but no preinstalled Nix or Internet access.
-The build host runs Nix and transfers the built system directly to the target
-disk. This is a manual procedure, not an automated disk provisioner.
+Run the script on your build host, not on the target. The target needs a
+UEFI-booted Linux rescue system with SSH and `sudo -n`, but no Nix or Internet.
 
-## Prepare the target
+1. Partition the disk from the target's rescue system. This example creates
+   a GPT with a 1 GiB EFI partition and an unencrypted Btrfs root using the
+   remaining space. **These commands erase the selected disk.** Back up your
+   data, verify the disk by model, serial number, and size, and ensure none of
+   its partitions are mounted. Do not select the rescue disk.
 
-Back up the target and identify the intended disk with `lsblk`. Prepare and
-mount its Btrfs root at `/mnt` and its FAT32 EFI partition at `/mnt/boot`.
-The tested layout uses the Btrfs top level with `compress=zstd,noatime`.
-Verify both mounts with `findmnt -R /mnt` before transferring anything.
+   ```sh
+   lsblk -o NAME,PATH,SIZE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
+   # /dev/vdb is an example; replace it with the verified target disk.
+   sudo parted --script /dev/vdb mklabel gpt
+   sudo parted --script /dev/vdb mkpart ESP fat32 1MiB 1025MiB
+   sudo parted --script /dev/vdb set 1 esp on
+   sudo parted --script /dev/vdb mkpart root btrfs 1025MiB 100%
+   sudo udevadm settle
+   lsblk -o PATH,SIZE,PARTTYPE /dev/vdb
+   ```
 
-## Bootstrap the installer
+2. Format and mount the new partitions. Use the paths reported by `lsblk`
+   (for example, `/dev/nvme0n1p1` and `/dev/nvme0n1p2` on NVMe). The rescue
+   system needs `mkfs.vfat` and `mkfs.btrfs` for this step.
 
-On the build host, provide a local Git checkout (including `.git`) and an
-SSH key input containing only public keys. Build the installer and Nix:
+   ```sh
+   sudo mkfs.vfat -F32 /dev/vdb1
+   sudo mkfs.btrfs /dev/vdb2
+   sudo mount -o compress=zstd,noatime /dev/vdb2 /mnt
+   sudo mkdir -p /mnt/boot
+   sudo mount -o fmask=0077,dmask=0077 /dev/vdb1 /mnt/boot
+   findmnt -R /mnt
+   findmnt -n -o UUID --mountpoint /mnt
+   ```
 
-```sh
-installer=$(nix build --no-link --print-out-paths .#installer-cli-desktop \
-  --override-input repository "path:$repository_dir" \
-  --override-input ssh-keys "path:$PWD/local/ssh-keys" --no-write-lock-file)
-nix_pkg=$(nix build --no-link --print-out-paths '.#nixosConfigurations.desktop.pkgs.nix^out')
-```
+   Save the root UUID for the script. If the disk is already prepared, skip
+   partitioning and formatting; mount the existing filesystems and verify them.
+3. Put the installation plan at `/var/tmp/desktop-plan.yaml` on the target:
 
-Set `target` to the verified SSH destination, for example `debian@192.0.2.10`.
-The examples assume non-interactive `sudo` on the rescue system. From a Bash
-shell on the host, transfer and register the bootstrap tools:
+   ```yaml
+   version: 1
+   username: desktopuser
+   fullname: Desktop User
+   hostname: workstation
+   locale: en_US.UTF-8
+   timezone: Europe/Berlin
+   keyboardLayouts: [us]
+   ssh: [ssh]
+   ```
 
-```bash
-set -o pipefail
-ssh "$target" 'sudo mkdir -p /mnt/nix /nix'
-nix-store -qR "$installer" "$nix_pkg" | tar -C / -cf - -T - |
-  ssh "$target" 'sudo tar -C /mnt -xf -'
-nix-store --dump-db $(nix-store -qR "$installer" "$nix_pkg") |
-  ssh "$target" "sudo unshare --mount sh -ec 'mount --bind /mnt/nix /nix;
-    exec $nix_pkg/bin/nix-store --store local?root=/mnt --load-db'"
-```
+   Add `guestIntegration: spice` only if the target has a SPICE guest channel.
+4. On the host, have Bash, Nix, and `jq` available, verify the target SSH host
+   key, and put only public keys in `local/ssh-keys/authorized_keys`. Choose
+   `base`, `desktop`, `gaming`, `ai`, or `full`. Pass a local checkout containing
+   `.git` and supply the user password as one line in a protected local file
+   (`chmod 600`):
 
-The private mount namespace lets the tools run at their normal store paths
-without installing packages into the rescue system's own filesystem.
+   ```bash
+   scripts/install-via-ssh.sh "$profile" "$target" "$root_uuid" \
+     "$repository_dir" < "$password_file"
+   ```
 
-## Prepare, build, and install
+5. After success, remove the temporary password file and reboot from the target
+   disk without the rescue medium. Verify the installed system's new SSH host
+   key and log in; for graphical profiles, also check Plasma login.
 
-Put a YAML plan at `/var/tmp/desktop-plan.yaml` on the rescue system:
-
-```yaml
-version: 1
-username: desktopuser
-fullname: Desktop User
-hostname: workstation
-locale: en_US.UTF-8
-timezone: Europe/Berlin
-keyboardLayouts: [us]
-ssh: [ssh]
-```
-
-Add `guestIntegration: spice` only if the VM has a SPICE guest channel.
-Run the preparation pass, then copy the generated configuration to the host:
-
-```bash
-run_installer() {
-  ssh -T "$target" "sudo unshare --mount sh -ec 'mount --bind /mnt/nix /nix;
-    export PATH=$nix_pkg/bin:\$PATH;
-    exec $installer/bin/my-os-install --root /mnt --plan /var/tmp/desktop-plan.yaml $*'"
-}
-run_installer --prepare-only
-config_dir=$(mktemp -d)
-ssh "$target" "sudo tar -C /mnt/etc/nixos --exclude=./my-os-setup -cf - ." |
-  tar -C "$config_dir" -xf -
-system=$(nix build --no-link --print-out-paths --no-write-lock-file \
-  "path:$config_dir#nixosConfigurations.workstation.config.system.build.toplevel")
-```
-
-Replace `workstation` if you used another hostname. Do not change the plan or
-mount layout between preparation and installation. Import the closure and
-finish with the same installer:
-
-```bash
-nix-store --export $(nix-store -qR "$system") |
-  ssh "$target" "sudo unshare --mount sh -ec 'mount --bind /mnt/nix /nix;
-    exec $nix_pkg/bin/nix-store --store local?root=/mnt --import >/dev/null'"
-run_installer --system "$system" < "$password_file"
-```
-
-Use a protected local file (`chmod 600`) containing only the intended user
-password on one line. Do not put the password in the plan, shell command, or
-Nix configuration. Remove the temporary password file after use.
-
-Reboot from the target disk without the rescue medium. Verify SSH using the
-new system's host key, check that `/` is Btrfs, and log in to Plasma with the
-password supplied to the installer.
-
-The Desktop closure was about 31 GiB. The VM test passed with a 48 GiB target
-disk and 8 GiB of RAM. A previous import with 2 GiB and no swap was killed by
-the kernel; 8 GiB is a tested configuration, not a minimum requirement.
+The script does not partition, format, or reboot. The `ai` and `full` installer
+packages transfer all offered model bundles into the target store; the plan
+controls which bundles are copied into the model directory.
