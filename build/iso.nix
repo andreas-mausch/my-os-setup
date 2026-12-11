@@ -114,6 +114,7 @@ in
   inherit
     target
     installer
+    installerCli
     calamaresExtensions
     welcomeModule
     modelFiles

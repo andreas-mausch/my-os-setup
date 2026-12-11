@@ -174,6 +174,7 @@
         ) builds)
         // {
           calamares-extensions = builds.full.calamaresExtensions;
+          installer-cli-desktop = builds.desktop.installerCli;
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
           docset-mcp = import ./modules/development/docset-mcp/package.nix {

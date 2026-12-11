@@ -175,7 +175,8 @@ class Installer:
         self.host("tee", path, input=contents, capture=True)
 
 
-    def deploy_system(self, root, config, installation, spice, selected_ssh, get_password, context):
+    def deploy_system(self, root, config, installation, spice, selected_ssh, get_password, context,
+                      *, prepare_only=False, system=None):
         source = Path(config["source"])
         if not (source / "flake.lock").is_file():
             raise ValueError(self.translate("Pinned configuration is missing from the image."))
@@ -184,7 +185,8 @@ class Installer:
         self.host("mkdir", "-p", destination)
         self.host("cp", "-r", str(source) + "/.", destination)
         self.host("chmod", "-R", "u+rwX,go+rX,go-w", destination)
-        self.provision_repository(source, destination, config["repositoryRemote"])
+        if not prepare_only:
+            self.provision_repository(source, destination, config["repositoryRemote"])
         self.write_file(destination / "installation.json", json.dumps(installation, indent=2) + "\n")
         context["phase"] = self.translate("Generating hardware configuration")
         # Refresh aliases after partitioning/formatting; settle alone only waits
@@ -207,6 +209,8 @@ class Installer:
         self.write_file(destination / "configuration.nix", local_configuration(
             installation, spice=spice, ssh=ssh, remote_unlock=remote_unlock, unlock_wifi=unlock_wifi,
             amd_monitoring=has_amdgpu()))
+        if prepare_only:
+            return
         context["phase"] = self.translate("Preparing user access")
         secrets = root / "var/lib/nixos-secrets"
         self.host("install", "-d", "-m", "0700", secrets)
@@ -221,14 +225,18 @@ class Installer:
         self.progress(0.1)
         install_command = [
             "nixos-install", "--root", root, "--no-root-passwd",
-            "--flake", f"path:{destination}#{installation['hostname']}", "--no-write-lock-file",
-            "--no-update-lock-file", "--no-channel-copy",
+            *(["--system", system] if system else [
+                "--flake", f"path:{destination}#{installation['hostname']}",
+                "--no-write-lock-file", "--no-update-lock-file",
+            ]), "--no-channel-copy",
             "--option", "build-dir", "/nix/var/nix/builds",
             # Nixpkgs' perl-5.42.3-env for activation sets allowSubstitutes = false.
             # Override that only for installation, never in the target's nix.settings.
             "--option", "substitute", "true",
             "--option", "always-allow-substitutes", "true",
         ]
+        if system:
+            install_command.extend(["--option", "substitute", "false"])
         # Keep nixos-install's live-store substituter and configured online caches.
         # Offline completeness is verified by network-isolated tests, not by
         # disabling package sources during ordinary installation.
@@ -243,7 +251,9 @@ class Installer:
             zone = Path(installation["timezone"])
             if zone.is_absolute() or ".." in zone.parts:
                 raise ValueError(self.translate("Invalid installation timezone."))
-            self.host("test", "-f", root / "etc/zoneinfo" / zone)
+            context["phase"] = self.translate("Setting target time zone")
+            self.host("nixos-enter", "--root", root, "-c",
+                      f"test -f {shlex.quote(f'/etc/zoneinfo/{zone}')}")
             self.host("ln", "-sfn", f"/etc/zoneinfo/{zone}", root / "etc/localtime")
         # Resolve the installed profile inside the target, never the live system.
         # A fresh installation deliberately replaces any previous installation root.
@@ -271,7 +281,8 @@ class Installer:
         branch = self.host(*git, "-C", repository, "symbolic-ref", "--short", "HEAD", capture=True).stdout.strip()
         revision = self.host(*git, "-C", repository, "rev-parse", "HEAD", capture=True).stdout.strip()
         checkout = destination / "my-os-setup"
-        self.host(*git, "clone", "--no-local", "--branch", branch, repository, checkout)
+        if not (checkout / ".git/HEAD").is_file():
+            self.host(*git, "clone", "--no-local", "--branch", branch, repository, checkout)
         if self.host("git", "-C", checkout, "rev-parse", "HEAD", capture=True).stdout.strip() != revision:
             raise ValueError(self.translate("Git repository revision does not match the image."))
         self.host("git", "-C", checkout, "remote", "set-url", "origin", remote)
@@ -279,7 +290,7 @@ class Installer:
              f"origin/{branch}", branch)
         self.host("git", "-C", checkout, "-c", "user.name=NixOS installer",
              "-c", "user.email=nixos-installer@localhost", "-c", "tag.gpgSign=false",
-             "tag", "--annotate", "nixos-install", "--message",
+             "tag", "--force", "--annotate", "nixos-install", "--message",
              "Initial repository revision deployed by the NixOS installer", revision)
         # The source link is only installation transport, not host configuration.
         self.host("rm", destination / "repository")
@@ -413,6 +424,10 @@ def cli():
     parser = argparse.ArgumentParser(description="Install into an already mounted NixOS target")
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--plan", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-only", action="store_true",
+                      help="Generate the target configuration for building on another host")
+    mode.add_argument("--system", help="Install a prebuilt system already imported into the target store")
     parser.add_argument("--progress-events", action="store_true",
                         help="Emit structured progress records alongside command output")
     args = parser.parse_args()
@@ -509,6 +524,14 @@ def cli():
             models = bool(directories)
         if models and (not config.get("models") or not Path(config["models"]).is_dir()):
             raise InstallerInputError('This ISO has no model weights. Use an ISO with weights or set "copyAiModelWeights" to false.')
+        installation = {key: plan[key] for key in (*fields, "keyboardLayouts")} | {"variant": config["target"]}
+        if args.prepare_only:
+            installer.deploy_system(root, config, installation, spice, set(ssh), None, context,
+                                    prepare_only=True)
+            return 0
+        if args.system and (not re.fullmatch(r"/nix/store/[0-9a-z]{32}-[a-zA-Z0-9+._?=-]+", args.system)
+                            or not (root / args.system.lstrip("/") / "bin/switch-to-configuration").is_file()):
+            raise InstallerInputError("Import the prebuilt NixOS system into the target store first.")
         if sys.stdin.isatty():
             raise InstallerInputError("Supply the password on stdin from a protected file, not from a terminal.")
         try:
@@ -519,8 +542,8 @@ def cli():
             raise InstallerInputError("No password received on stdin. Redirect a protected password file into the installer.")
         if not 8 <= len(password) <= 128 or any(char in password for char in "\n\r\0"):
             raise InstallerInputError("The password on stdin must be one line of 8–128 characters, without NUL or carriage returns.")
-        installation = {key: plan[key] for key in (*fields, "keyboardLayouts")} | {"variant": config["target"]}
-        installer.deploy_system(root, config, installation, spice, set(ssh), lambda: password, context)
+        installer.deploy_system(root, config, installation, spice, set(ssh), lambda: password, context,
+                                system=args.system)
         installed = True
         carry_live_wifi(host, root, installer.debug)
         if models:
