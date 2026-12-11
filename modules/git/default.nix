@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, git-activity, ... }:
 {
   imports = [ ../home-manager ];
   programs.git.enable = true;
@@ -11,7 +11,7 @@
     bat
     delta
     git-filter-repo
-    (import ./activity.nix { inherit pkgs; })
+    (import ./activity.nix { inherit pkgs git-activity; })
   ];
   home-manager.sharedModules = [ ./home.nix ];
   programs.fish.shellAliases.lg = "lazygit";

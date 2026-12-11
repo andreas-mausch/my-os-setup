@@ -5,7 +5,7 @@ pkgs.stdenv.mkDerivation {
   src = pkgs.fetchFromGitHub {
     owner = "StephaneCouturier";
     repo = "Katalog";
-    rev = "0ed8881f067649e2945d6d52cc74079fb92d0b8e";
+    tag = "v3.0";
     hash = "sha256-wqIAbceU/ZjVpErewj9uG7K7zd25TUTVEyJt+pSDxj0=";
   };
   nativeBuildInputs = [

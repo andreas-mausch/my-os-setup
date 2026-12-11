@@ -13,6 +13,10 @@
     };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
+    git-activity = {
+      url = "github:aaossa/git-activity";
+      flake = false;
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -46,6 +50,7 @@
       audio-cpp,
       nixpkgs,
       gufo,
+      git-activity,
       firefox-addons,
       vscode-extensions,
       home-manager,
@@ -97,6 +102,7 @@
           specialArgs = {
             inherit
               firefoxAddons
+              git-activity
               vscodeExtensions
               docsets
               docset-mcp
@@ -123,6 +129,7 @@
             audio-cpp
             nixpkgs
             gufo
+            git-activity
             firefox-addons
             vscode-extensions
             home-manager
@@ -203,6 +210,7 @@
           profiles
           docsets
           docset-mcp
+          git-activity
           ;
       };
       formatter.${system} = pkgs.nixfmt-tree;

@@ -1,7 +1,12 @@
-{ pkgs, home-manager }:
+{
+  pkgs,
+  home-manager,
+  git-activity,
+}:
 pkgs.testers.runNixOSTest {
   name = "git-tools";
   node.specialArgs.homeManager = home-manager;
+  node.specialArgs.git-activity = git-activity;
   nodes.machine = {
     imports = [ ../modules/git ];
     users.users.test.isNormalUser = true;

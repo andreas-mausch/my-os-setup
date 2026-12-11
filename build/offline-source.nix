@@ -170,6 +170,7 @@ let
             pkgs = nixpkgs.legacyPackages.${system};
           }).firefox-addons;
           specialArgs.homeManager = inputs.home-manager;
+          specialArgs.git-activity = inputs.git-activity;
           specialArgs.docsets = inputs.docsets or null;
           ${lib.optionalString (name != "base") "specialArgs.docset-mcp = inputs.docset-mcp;"}
           specialArgs.plasmaManager = inputs.plasma-manager;

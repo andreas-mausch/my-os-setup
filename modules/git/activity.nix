@@ -1,11 +1,8 @@
-{ pkgs }:
+{ pkgs, git-activity }:
 pkgs.stdenvNoCC.mkDerivation {
   pname = "git-activity";
-  version = "unstable-ac2ade9";
-  src = pkgs.fetchurl {
-    url = "https://raw.githubusercontent.com/aaossa/git-activity/ac2ade9a49c202dfbd42c0e189692c5509bc710b/git-activity";
-    sha256 = "b6541cf893456230d78cb1c45277478eed39f9562e879ac66c742eea8fa58773";
-  };
+  version = git-activity.shortRev or "unstable";
+  src = git-activity + "/git-activity";
   dontUnpack = true;
   nativeBuildInputs = [ pkgs.makeWrapper ];
   installPhase = ''

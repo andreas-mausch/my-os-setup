@@ -8,6 +8,7 @@
   plasma-manager,
   profiles,
   docsets,
+  git-activity,
   docset-mcp,
   moduleNames ? null,
 }:
@@ -26,6 +27,7 @@ let
             audioCppPackage
             firefoxAddons
             docsets
+            git-activity
             docset-mcp
             ;
           homeManager = home-manager;

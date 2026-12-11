@@ -4,6 +4,7 @@
   audio-cpp,
   nixpkgs,
   gufo,
+  git-activity,
   firefox-addons,
   vscode-extensions,
   home-manager,
@@ -34,6 +35,7 @@ let
     rootInputs = {
       inherit
         nixpkgs
+        git-activity
         firefox-addons
         home-manager
         plasma-manager

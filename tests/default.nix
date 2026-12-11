@@ -10,6 +10,7 @@
   builds,
   profiles,
   docsets,
+  git-activity,
   docset-mcp,
 }:
 let
@@ -41,6 +42,7 @@ let
             plasma-manager
             profiles
             docsets
+            git-activity
             docset-mcp
             ;
           moduleNames = [ (pkgs.lib.removeSuffix "-tests" (pkgs.lib.removePrefix "reusable-" check)) ];
@@ -78,7 +80,7 @@ in
       '';
   fish-tests = import ./fish.nix { inherit pkgs; };
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
-  git-tests = import ./git.nix { inherit pkgs home-manager; };
+  git-tests = import ./git.nix { inherit pkgs home-manager git-activity; };
   firefox-addons-tests = import ./firefox-addons.nix { inherit pkgs firefoxAddons; };
   firefox-privacy-tests = import ./firefox-privacy.nix { inherit pkgs builds; };
   firefox-home-manager-tests = import ./firefox-home-manager.nix { inherit pkgs home-manager; };

@@ -3,16 +3,15 @@
     "audio-cpp": {
       "inputs": {
         "nixpkgs": [
-          "gufo",
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1789940897,
-        "narHash": "sha256-+9tVcd+0TkDxg7JRU7M06Lvm20sXEbuerm62uhm6JKA=",
+        "lastModified": 1797009253,
+        "narHash": "sha256-XDnjYJt35l8gVi8BrmllBcayueLrEMeyv+M1n/vzMYc=",
         "owner": "0xShug0",
         "repo": "audio.cpp",
-        "rev": "e3de8e3f3cbfac55ffa58df71426c41550a8598b",
+        "rev": "5d77d398327792cd04cfca0c18ab6fa2334d57a3",
         "type": "github"
       },
       "original": {
@@ -21,9 +20,10 @@
         "type": "github"
       }
     },
-    "audio-cpp-root": {
+    "audio-cpp_2": {
       "inputs": {
         "nixpkgs": [
+          "gufo",
           "nixpkgs"
         ]
       },
@@ -75,11 +75,11 @@
     "firefox-addons": {
       "flake": false,
       "locked": {
-        "lastModified": 1796529807,
-        "narHash": "sha256-ulVMBAQJjP2NoA54Q1GDulzwll+NbAUl3lKQRnLWytk=",
+        "lastModified": 1796961785,
+        "narHash": "sha256-d7aquyojEJFEDX1B0PjwbhZlKmJeKLWUIorGU0WNCR0=",
         "owner": "rycee",
         "repo": "nur-expressions",
-        "rev": "03b44cde4cd8fdccd0615a23c99c81c5d2662256",
+        "rev": "af09d3713783c244a094baf73a998729b3f03af4",
         "type": "gitlab"
       },
       "original": {
@@ -88,9 +88,25 @@
         "type": "gitlab"
       }
     },
+    "git-activity": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1656599948,
+        "narHash": "sha256-1YuLztW4h2dlFNgG+OM1FbuBthMG4OqS5dGeGFx8Nw4=",
+        "owner": "aaossa",
+        "repo": "git-activity",
+        "rev": "ac2ade9a49c202dfbd42c0e189692c5509bc710b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "aaossa",
+        "repo": "git-activity",
+        "type": "github"
+      }
+    },
     "gufo": {
       "inputs": {
-        "audio-cpp": "audio-cpp",
+        "audio-cpp": "audio-cpp_2",
         "nixpkgs": "nixpkgs",
         "nixpkgs-rocm10": "nixpkgs-rocm10",
         "rust-overlay": "rust-overlay"
@@ -116,11 +132,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796531898,
-        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
+        "lastModified": 1796790674,
+        "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
+        "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
         "type": "github"
       },
       "original": {
@@ -163,11 +179,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
         "type": "github"
       },
       "original": {
@@ -226,10 +242,11 @@
     },
     "root": {
       "inputs": {
-        "audio-cpp": "audio-cpp-root",
+        "audio-cpp": "audio-cpp",
         "docset-mcp": "docset-mcp",
         "docsets": "docsets",
         "firefox-addons": "firefox-addons",
+        "git-activity": "git-activity",
         "gufo": "gufo",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_2",
@@ -259,11 +276,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793610678,
-        "narHash": "sha256-5V08BokWHSUU962Kcr/uSTWyy+1NqB7pjuyqjqXTqQU=",
+        "lastModified": 1796551691,
+        "narHash": "sha256-6bXEjVZ9ZLtXiCQEyTBYIllCpCq3DokJT1bHLCYoWbw=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "6b29b8e8d3cc8ebda9342fbbcc7ac06eff58e2fb",
+        "rev": "3634862b2b099c01fad1fad1be7896458f22a279",
         "type": "github"
       },
       "original": {
@@ -291,11 +308,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796539930,
-        "narHash": "sha256-u6UTlw49vrOo8rW6hwSaTkharoI5+KwEY1kHZm8nnp8=",
+        "lastModified": 1796999617,
+        "narHash": "sha256-GfmmFRfI3qNJTBCagbCZezVQV8fOZJa2w9OzB+clR0A=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "4897c215f6b79fb4eff6a26637a90312c806d806",
+        "rev": "6296b04c1cdee023ec97ee8c0bfc36576b7587de",
         "type": "github"
       },
       "original": {
