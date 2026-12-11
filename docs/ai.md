@@ -37,7 +37,12 @@ on `/v1/images/generations` or `/v1/images/edits` at the same API address.
 ## HyperFlow H3 Flash video
 
 AI and Full include a separate Vulkan `sd-server` for MiniMax H3 video.
-The ISO does not bundle the weights. Place locally obtained FL2VA and/or
+The `iso-ai` and `iso-full` builds fetch and bundle the weights and offer one offline installer choice,
+**HyperFlow H3 Flash** (`hyperflow-h3-flash` in `aiModels`), with both checkpoints
+and the shared components (about 40 GiB). Review the [MiniMax H3 license](https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash/blob/6834923e1a9ca4d15a2349a622b6677bea1404cb/LICENSE)
+before building and verify redistribution rights before sharing an image.
+
+For manual setup, place locally obtained FL2VA and/or
 Ref2VA Q4_K_M GGUFs in `diffusion_models/`, the shared H3 text encoder in
 `text_encoders/`, and the video and audio VAEs in `vae/`, all under
 `video-generation/HyperFlow-H3-Flash` inside the configured model root.

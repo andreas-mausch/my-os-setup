@@ -18,8 +18,12 @@ the existing text models and Qwen-Image-2.1.
 ## Decision
 
 - Use the Vulkan build of stable-diffusion.cpp from nixpkgs, without a separate
-  upstream pin. Keep the weights local for now; review redistribution terms
-  before bundling them in an ISO. Both variants share the encoder and VAEs.
+  upstream pin. AI and Full ISOs bundle the weights and expose one optional
+  **HyperFlow H3 Flash** bundle in Calamares and `aiModels`, not
+  separate choices for FL2VA and Ref2VA. The bundle contains both Q4_K_M
+  checkpoints, one shared text encoder, one video VAE, and one audio VAE.
+  Install the shared files only once in the model directory used by `sd-server`.
+  Verify redistribution rights before sharing an ISO containing the bundle.
 - Run one manually started `sd-server` on `127.0.0.1:4001`, independently of
   llama-swap. Use its native job queue and switch recipes explicitly once the
   queue drains. The server rejects switching with `409 model_busy` while jobs

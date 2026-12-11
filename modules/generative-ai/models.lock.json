@@ -1,6 +1,28 @@
 {
   "schema": 1,
   "models": {
+    "hyperflow-h3-flash": {
+      "checkpoints": {
+        "source": { "hf": "VideoRebirthAI/hyperflow-h3-flash", "revision": "6834923e1a9ca4d15a2349a622b6677bea1404cb" },
+        "files": [
+          { "path": "fl2va_gguf/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf", "destination": "diffusion_models/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf", "size": 9053456480, "sha256": "ee251661dffdebfa4a8c2555d2967b642f0efe9f2e350830a6e5c691935e23c3" },
+          { "path": "ref2va_gguf/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf", "destination": "diffusion_models/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf", "size": 9220352512, "sha256": "a6b3018230cfcc35c552d7c2b2c5533fe37067f03f413ce7f9ddf7fcdea6ec2d" }
+        ]
+      },
+      "encoder": {
+        "source": { "hf": "leejet/MiniMax-H3-GGUF", "revision": "eee1dd2f05b755b28bd1b785925cbfeebfcba9d9" },
+        "files": [
+          { "path": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf", "destination": "text_encoders/qwen3vl_32b_minimax_h3-Q4_K_M.gguf", "size": 18218065024, "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc" }
+        ]
+      },
+      "vaes": {
+        "source": { "hf": "Comfy-Org/MiniMax-H3", "revision": "4b53a35191437de05370da548e59aeabe2a5a09a" },
+        "files": [
+          { "path": "vae/minimax_h3_video_vae_fp16.safetensors", "size": 5207808496, "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522" },
+          { "path": "vae/minimax_h3_audio_vae_fp32.safetensors", "size": 605254808, "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48" }
+        ]
+      }
+    },
     "qwen-image-2.1": {
       "weights": {
         "source": {

@@ -73,6 +73,8 @@ let
         offlineSeed.config.generative-ai.models.text-generation.qwen4.directory;
       "qwen-image-2.1" = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
         offlineSeed.config.generative-ai.models.image-generation.qwenImage.directory;
+      hyperflow-h3-flash = lib.removePrefix "${offlineSeed.config.generative-ai.models.directory}/"
+        offlineSeed.config.generative-ai.models.video-generation.hyperflow.directory;
     };
   };
   installerCli = import ../modules/installer/cli.nix installerInputs;

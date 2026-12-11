@@ -188,7 +188,13 @@ let
         "description[de]" = "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 31 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
-    ];
+    ] ++ lib.optional (modelCatalog ? hyperflow-h3-flash) {
+      id = "hyperflow-h3-flash";
+      name = "HyperFlow H3 Flash (FL2VA + Ref2VA, Q4_K_M)";
+      description = "Copy both video models and their shared encoder and VAEs offline. Requires about 40 GiB of additional storage.";
+      "description[de]" = "Beide Videomodelle mit gemeinsamem Textencoder und VAEs offline kopieren. Benötigt etwa 40 GiB zusätzlichen Speicherplatz.";
+      screenshot = "";
+    };
   };
   partitionSettings = yaml "partition.conf" {
     efi = {

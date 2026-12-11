@@ -15,7 +15,7 @@ let
     lib.path.subpath.isValid subpath && lib.path.subpath.normalise subpath == "./${subpath}"
   );
   modelsDirectory = config.generative-ai.models.directory;
-  videoModelsDirectory = "${modelsDirectory}/video-generation/HyperFlow-H3-Flash";
+  videoModelsDirectory = config.generative-ai.models.video-generation.hyperflow.directory;
   sdPackage = pkgs.stable-diffusion-cpp-vulkan;
   videoPort = 4001;
   textGenerationDirectory = config.generative-ai.models.text-generation.directory;
@@ -23,7 +23,7 @@ let
   qwen4Directory = config.generative-ai.models.text-generation.qwen4.directory;
   manifest = builtins.fromJSON (builtins.readFile ./models.lock.json);
   qwenImageDirectory = config.generative-ai.models.image-generation.qwenImage.directory;
-  qwenImageFiles = manifest.models.qwen-image-2.1.weights.files;
+  qwenImageFiles = manifest.models."qwen-image-2.1".weights.files;
   qwen4Files = lib.concatMap (component: component.files) (builtins.attrValues manifest.models.qwen4-35b-a3b-q4);
   flashNextFiles = lib.concatMap (component: component.files) (
     builtins.attrValues manifest.models.flash-next-q4
@@ -114,6 +114,13 @@ in
     default = "${textGenerationDirectory}/Qwen4-35B-A3B";
     description = "Directory for Qwen4-35B-A3B weights and sidecars.";
   };
+  options.generative-ai.models.video-generation.hyperflow.directory = lib.mkOption {
+    type = lib.types.str;
+    readOnly = true;
+    default = "${modelsDirectory}/video-generation/HyperFlow-H3-Flash";
+    description = "Directory for the HyperFlow H3 Flash bundle.";
+  };
+
   config = {
     assertions = [
       {
