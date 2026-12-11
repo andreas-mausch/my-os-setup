@@ -61,6 +61,7 @@
     # Provides ntpdate; time synchronization remains managed by timesyncd.
     ntp
     nvme-cli
+    nvtop
     oath-toolkit
     oha
     openpgp-card-tools
@@ -113,6 +114,7 @@
     xan
     xh
     xxd
+    yazi
     yq-go
     # Includes zbarimg for files and zbarcam for camera scanning.
     zbar
