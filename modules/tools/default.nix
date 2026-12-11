@@ -67,6 +67,7 @@
     openpgp-card-tools
     openssl
     optipng
+    ouch
     paperkey
     par2cmdline
     parted
@@ -101,6 +102,7 @@
     stress-ng
     svgo
     timg
+    tokei
     usql
     # Includes hwclock.
     util-linux
