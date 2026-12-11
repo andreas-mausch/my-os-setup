@@ -5,6 +5,7 @@
       "checkpoints": {
         "source": { "hf": "VideoRebirthAI/hyperflow-h3-flash", "revision": "6834923e1a9ca4d15a2349a622b6677bea1404cb" },
         "files": [
+          { "path": "README.md", "destination": "docs/VideoRebirthAI/hyperflow-h3-flash/README.md", "size": 25579, "sha256": "a8431c5c9c313b39ef2b937444ecab887ed39528d519fddda8f31867f8826766" },
           { "path": "fl2va_gguf/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf", "destination": "diffusion_models/minimax_h3_fl2va_hyperflow_flash_14b-Q4_K_M.gguf", "size": 9053456480, "sha256": "ee251661dffdebfa4a8c2555d2967b642f0efe9f2e350830a6e5c691935e23c3" },
           { "path": "ref2va_gguf/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf", "destination": "diffusion_models/minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf", "size": 9220352512, "sha256": "a6b3018230cfcc35c552d7c2b2c5533fe37067f03f413ce7f9ddf7fcdea6ec2d" }
         ]
@@ -12,12 +13,14 @@
       "encoder": {
         "source": { "hf": "leejet/MiniMax-H3-GGUF", "revision": "eee1dd2f05b755b28bd1b785925cbfeebfcba9d9" },
         "files": [
+          { "path": "README.md", "destination": "docs/leejet/MiniMax-H3-GGUF/README.md", "size": 1383, "sha256": "008b45e227ef991c3bea3446c88423e8e71be66ff432c7bbd862325b6419d263" },
           { "path": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf", "destination": "text_encoders/qwen3vl_32b_minimax_h3-Q4_K_M.gguf", "size": 18218065024, "sha256": "11e6efe70a57ce7f4838c47bdbd1a1c4b8ce10e2b7747f1b065990b70f4b05fc" }
         ]
       },
       "vaes": {
         "source": { "hf": "Comfy-Org/MiniMax-H3", "revision": "4b53a35191437de05370da548e59aeabe2a5a09a" },
         "files": [
+          { "path": "README.md", "destination": "docs/Comfy-Org/MiniMax-H3/README.md", "size": 12531, "sha256": "7bcfde0239294cf48a2a49c6cc70c4f513dd406634b259de89eaef6a434322bb" },
           { "path": "vae/minimax_h3_video_vae_fp16.safetensors", "size": 5207808496, "sha256": "7c1f131492e7eddacaac9069a61b81bdd39de5cc96561e677c5eab1cdce5e522" },
           { "path": "vae/minimax_h3_audio_vae_fp32.safetensors", "size": 605254808, "sha256": "8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48" }
         ]
@@ -32,11 +35,6 @@
         "include": [],
         "exclude": [],
         "files": [
-          {
-            "path": ".gitattributes",
-            "size": 1580,
-            "sha256": "2159b96f67a348657f1224be06c151b4a3202ad865cbb4723a61f1f49baa736f"
-          },
           {
             "path": "LICENSE",
             "size": 7831,
@@ -176,6 +174,7 @@
         "include": ["UD-Q4_K_XL/*"],
         "exclude": [],
         "files": [
+          { "path": "README.md", "destination": "docs/unsloth/Qwen4-35B-A3B-GGUF/README.md", "size": 16223, "sha256": "5ef6b5573cbb545ac90f877ba31b7057e0f46b97324ee1c2352c3d7147578699" },
           { "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf", "size": 24719106144, "sha256": "df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6" },
           { "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf", "size": 11520258240, "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4" }
         ]
@@ -184,7 +183,8 @@
         "source": { "hf": "gufo-org/Qwen4-35B-A3B-DFlash2-GGUF", "revision": "66d7eb473e4a26ce6331e7cf78a2551b439e341a" },
         "include": ["Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"],
         "exclude": [],
-        "files": [{ "path": "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf", "size": 240356608, "sha256": "a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac" }]
+        "files": [
+          { "path": "README.md", "destination": "docs/gufo-org/Qwen4-35B-A3B-DFlash2-GGUF/README.md", "size": 4201, "sha256": "4a2d18f413cd2863232236416c48765ac0c4b1b354a73d7d49991478d1aa262e" },{ "path": "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf", "size": 240356608, "sha256": "a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac" }]
       },
       "mmproj": {
         "source": { "hf": "unsloth/Qwen4-35B-A3B-GGUF", "revision": "400b9113d44de8dfb8541a690aebbeaf8f597d3b" },
@@ -202,6 +202,7 @@
         "include": ["UD-Q4_K_XL/*"],
         "exclude": [],
         "files": [
+          { "path": "README.md", "destination": "docs/unsloth/Qwen3.8-Flash-Next-GGUF/README.md", "size": 59822, "sha256": "6d5795ea3192869eabc34b00f0ddcf30337b02f3890ed2d18e04ed03dc7bb6d0" },
           {
             "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
             "size": 10946618,
@@ -224,21 +225,6 @@
           }
         ]
       },
-      "mtp": {
-        "source": {
-          "hf": "unsloth/Qwen3.8-Flash-Next-GGUF",
-          "revision": "d96201194f103c906994f283f504209dc8d2a10c"
-        },
-        "include": ["MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"],
-        "exclude": [],
-        "files": [
-          {
-            "path": "MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
-            "size": 2786568256,
-            "sha256": "5ff54097406a905cf3a724c709124ceb0e3e10235ee862298969e91c96fa96e6"
-          }
-        ]
-      },
       "dflash": {
         "source": {
           "hf": "incoai/Qwen3.8-Flash-Next-DFlash2-GGUF",
@@ -249,6 +235,7 @@
         ],
         "exclude": [],
         "files": [
+          { "path": "README.md", "destination": "docs/incoai/Qwen3.8-Flash-Next-DFlash2-GGUF/README.md", "size": 3124, "sha256": "71599f1331ecda242fadfc9e2a4555a4170ebf1e394fd5661a1aa79719831fb0" },
           {
             "path": "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf",
             "size": 362124704,

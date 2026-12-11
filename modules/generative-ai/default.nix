@@ -75,8 +75,8 @@ let
         fi
         '') model.files}
       '') [
-        { flag = "flashNext"; directory = qwen38FlashNextDirectory; files = lib.filter (file: !(lib.hasPrefix "MTP/" file.path)) flashNextFiles; }
-        { flag = "qwen4"; directory = qwen4Directory; files = qwen4Files; }
+        { flag = "flashNext"; directory = qwen38FlashNextDirectory; files = lib.filter (file: file.path != "README.md") flashNextFiles; }
+        { flag = "qwen4"; directory = qwen4Directory; files = lib.filter (file: file.path != "README.md") qwen4Files; }
         { flag = "qwenImage"; directory = qwenImageDirectory; files = qwenImageFiles; }
       ]}
       jq --argjson flashNext "$flashNext" --argjson qwen4 "$qwen4" --argjson qwenImage "$qwenImage" \

@@ -62,8 +62,8 @@ local. LAN clients can submit jobs and switch models without authentication.
 ## Files and integrity
 
 [`modules/generative-ai/models.lock.json`](../modules/generative-ai/models.lock.json) pins six Qwen3.8-Flash-Next files,
-including the Q8_0 MTP sidecar and BF16 image projector. The Flake checks exact equality with the lock-selected Gufo
-manifest. AI/Full ISO builds download roughly 115 GB (107 GiB) and verify pinned SHA-256 checksums; copying needs no
+including the DFlash2 draft and BF16 image projector. The Flake checks against the lock-selected Gufo
+manifest with the unused MTP draft omitted. AI/Full ISO builds download roughly 105 GiB for Flash Next and verify pinned SHA-256 checksums; copying needs no
 network. That figure is for Flash Next alone; AI/Full ISOs also bundle the
 Qwen4 files pinned under `qwen4-35b-a3b-q4` in the same manifest.
 No automatic model-update timer exists. Flake/package updates do not update the manifest or installed weights.
@@ -81,7 +81,7 @@ installer copying. Original Hugging Face filenames are preserved:
 /var/lib/generative-ai/models/
 └── text-generation/Qwen3.8-Flash-Next/
     ├── UD-Q4_K_XL/    # Four GGUF shards
-    ├── MTP/          # MTP sidecar
+    ├── Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf
     └── …             # Image projector directly in the Qwen directory
 ```
 

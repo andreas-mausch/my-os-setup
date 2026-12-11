@@ -169,9 +169,9 @@ let
         id = "qwen38-flash-next";
         name = "Qwen3.8-Flash-Next (GGUF, UD-Q4_K_XL)";
         "name[de]" = "Qwen3.8-Flash-Next (GGUF, UD-Q4_K_XL)";
-        description = "Unsloth weights including MTP (Q8_0) and the multimodal projector (BF16): copy all six files to the target system offline. Requires about 107 GiB of additional storage.";
+        description = "Copy the model, DFlash2 draft and BF16 projector offline. Requires about 105 GiB of additional storage.";
         "description[de]" =
-          "Unsloth-Gewichte inklusive MTP (Q8_0) und multimodalem Projektor (BF16): alle sechs Dateien offline auf das Zielsystem kopieren. Benötigt etwa 107 GiB zusätzlichen Speicherplatz.";
+          "Modell, DFlash2-Draft und BF16-Projektor offline kopieren. Benötigt etwa 105 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
       {
