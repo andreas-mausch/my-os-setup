@@ -1,12 +1,14 @@
 ---
-status: accepted
+status: superseded
 date: 2026-12-07
 deciders: [neonew]
 supersedes: []
-superseded-by: []
+superseded-by: [ADR-0023]
 ---
 
 # 0018: Terminal emulator
+
+Superseded by [ADR-0023](0023-desktop-terminal-startup.md).
 
 ## Context
 
