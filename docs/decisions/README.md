@@ -34,6 +34,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0019 | [7z archive tool](0019-7z-archive-tool.md) | 7-Zip ZS fork replaces upstream 7zz; adds Zstd and friends | ✅ `accepted` | 2026-12-07 | none       |
 | 0020 | [Frontend-independent NixOS installation and provisioning](0020-frontend-independent-installation.md) | Shared CLI around native `nixos-install` | ✅ `accepted` | 2026-12-10 | none       |
 | 0021 | [GPG passphrase handling on the desktop](0021-gpg-passphrase-presetting.md) | Keep `pam-gnupg`; do not maintain a KDE patch for KWallet | ✅ `accepted` | 2026-12-10 | none       |
+| 0022 | [HyperFlow video serving](0022-hyperflow-video-serving.md)                   | One Vulkan video server with explicit model switching | ✅ `accepted` | 2026-12-11 | none       |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence

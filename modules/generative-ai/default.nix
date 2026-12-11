@@ -15,6 +15,9 @@ let
     lib.path.subpath.isValid subpath && lib.path.subpath.normalise subpath == "./${subpath}"
   );
   modelsDirectory = config.generative-ai.models.directory;
+  videoModelsDirectory = "${modelsDirectory}/video-generation/HyperFlow-H3-Flash";
+  sdPackage = pkgs.stable-diffusion-cpp-vulkan;
+  videoPort = 4001;
   textGenerationDirectory = config.generative-ai.models.text-generation.directory;
   qwen38FlashNextDirectory = config.generative-ai.models.text-generation.qwen38FlashNext.directory;
   qwen4Directory = config.generative-ai.models.text-generation.qwen4.directory;
@@ -35,6 +38,10 @@ let
   ];
   routerConfig = pkgs.writeText "gufo-llama-swap.json" (builtins.toJSON {
     healthCheckTimeout = 600;
+    peers.video = {
+      proxy = "http://127.0.0.1:${toString videoPort}/sdcpp/v1";
+      models = [ "hyperflow-h3-flash" ];
+    };
     models."Qwen3.8 Flash Next" = {
       cmd = flashNextCommand;
       checkEndpoint = "/ready";
@@ -150,7 +157,7 @@ in
     environment.systemPackages = [
       gufoPackage
       pkgs.llama-cpp
-      pkgs.stable-diffusion-cpp
+      sdPackage
       audioCppPackage
     ];
     environment.variables.GUFO_MODELS_DIR = modelsDirectory;
@@ -159,6 +166,15 @@ in
       "d ${modelsDirectory} 0755 gufo gufo -"
       "Z ${modelsDirectory} - gufo gufo -"
     ];
+    systemd.services.hyperflow-h3-flash = {
+      description = "HyperFlow H3 Flash video server";
+      unitConfig.ConditionPathIsDirectory = videoModelsDirectory;
+      serviceConfig = {
+        DynamicUser = true;
+        SupplementaryGroups = [ "render" ];
+        ExecStart = "${sdPackage}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${toString videoPort} --model-dir ${videoModelsDirectory} --params-backend disk";
+      };
+    };
     systemd.services.gufo = {
       description = "Gufo inference via llama-swap (manual start; stop before gaming)";
       # No wantedBy: installed, but not started at boot.

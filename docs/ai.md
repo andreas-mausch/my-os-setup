@@ -34,6 +34,26 @@ router loads one model at a time.
 Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `Qwen-Image-2.1`
 on `/v1/images/generations` or `/v1/images/edits` at the same API address.
 
+## HyperFlow H3 Flash video
+
+AI and Full include a separate Vulkan `sd-server` for MiniMax H3 video.
+The ISO does not bundle the weights. Place locally obtained FL2VA and/or
+Ref2VA Q4_K_M GGUFs in `diffusion_models/`, the shared H3 text encoder in
+`text_encoders/`, and the video and audio VAEs in `vae/`, all under
+`video-generation/HyperFlow-H3-Flash` inside the configured model root.
+Make the directories traversable and the files readable by the service.
+
+Run `sudo systemctl start hyperflow-h3-flash` and open
+<http://127.0.0.1:4001>. Select the FL2VA or Ref2VA recipe and its model
+files in the web UI. Both variants share a single job queue; finish or
+cancel pending jobs before switching models. The server listens only on
+localhost and runs independently of the Gufo router. On a trusted LAN,
+the router exposes the native API at
+`http://<host>:4000/upstream/video/hyperflow-h3-flash/` (for example,
+`POST .../vid_gen` and `GET .../jobs/<id>`). Prefix the `jobs/<id>` part
+of the returned `poll_url` with that same router URL. The Web UI stays
+local. LAN clients can submit jobs and switch models without authentication.
+
 ## Files and integrity
 
 [`modules/generative-ai/models.lock.json`](../modules/generative-ai/models.lock.json) pins six Qwen3.8-Flash-Next files,
