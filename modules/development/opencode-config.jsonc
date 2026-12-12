@@ -154,6 +154,7 @@
       },
       "models": {
         "qwen3.8-flash-next": {
+          "modelID": "Qwen3.8 Flash Next",
           "name": "Qwen3.8 Flash Next",
           "capabilities": {
             "tools": true,
@@ -215,6 +216,7 @@
           }
         },
         "qwen4-35b-a3b": {
+          "modelID": "Qwen4-35B-A3B",
           "name": "Qwen4 35B-A3B",
           "variants": [
             { "id": "low", "body": { "reasoning_effort": "low" } },

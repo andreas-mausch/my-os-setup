@@ -27,7 +27,7 @@ testing remains [open](issues/2026-11-25_gufo-hardware-backend-validation.md).
 Calamares also offers **Qwen4-35B-A3B** (UD-Q4_K_XL, DFlash2 and BF16 projector),
 which adds about 35 GiB. In a CLI install plan, select it with
 `aiModels: [qwen4-35b-a3b]`; add `qwen3.8-flash-next` to install both. Its API
-model ID is `qwen4-35b-a3b`, configured for two sessions with up to 1,048,576 tokens each. The
+model ID is `Qwen4-35B-A3B` (case-sensitive, matching Gufo's name for the GGUF), configured for two sessions with up to 1,048,576 tokens each. The
 router loads one model at a time.
 
 **Qwen-Image-2.1** is another optional package (about 31 GiB). Select it in

@@ -2,6 +2,7 @@
   "qwen3.8-flash-next" = {
     directory = "text-generation/Qwen3.8-Flash-Next";
     descriptor = {
+      id = "Qwen3.8 Flash Next";
       type = "llm";
       model = "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
       draft = "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf";
@@ -16,6 +17,7 @@
   qwen4-35b-a3b = {
     directory = "text-generation/Qwen4-35B-A3B";
     descriptor = {
+      id = "Qwen4-35B-A3B";
       type = "llm";
       model = "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
       draft = "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf";

@@ -84,7 +84,7 @@ pkgs.linkFarm "iso-ai-models" (
     ++ pkgs.lib.optional (entry ? descriptor) {
       name = "${entry.directory}/model.inference.json";
       path = pkgs.writeText "model.inference.json" (
-        builtins.toJSON (entry.descriptor // { inherit id requiredFiles; })
+          builtins.toJSON ({ inherit id; } // entry.descriptor // { inherit requiredFiles; })
       );
     }
   ) (builtins.attrNames catalog)
