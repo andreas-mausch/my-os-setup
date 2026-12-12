@@ -23,7 +23,7 @@
       draft = "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf";
       mmproj = "mmproj-BF16.gguf";
       sessions = 2;
-      context = 1048576;
+      context = 262144;
     };
   };
   "qwen-image-2.1" = {
