@@ -105,6 +105,7 @@
     svgo
     timg
     tokei
+    tree
     usql
     # Includes hwclock.
     util-linux
