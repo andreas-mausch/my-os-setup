@@ -1,5 +1,6 @@
 // Personal preferences; reapplied on startup, not locked in the Firefox UI.
 user_pref("browser.aboutConfig.showWarning", false);
+user_pref("browser.translations.enable", false);
 user_pref("signon.rememberSignons", false);
 user_pref("extensions.formautofill.creditCards.enabled", false);
 user_pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
