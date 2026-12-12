@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/generative-ai"))
 from registry import compile_config
@@ -17,9 +18,9 @@ class RegistryTest(unittest.TestCase):
         self.root = Path(temporary.name)
 
     def write(self, name, **data):
-        path = self.root / f"{name}.inference.json"
+        path = self.root / f"{name}.inference.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data))
+        path.write_text(yaml.safe_dump(data))
 
     def test_relative_and_external_weights(self):
         external = self.root / "external.gguf"
@@ -49,7 +50,10 @@ class RegistryTest(unittest.TestCase):
         qwen4, qwen38, image = "Qwen4-35B-A3B", "Qwen3.8 Flash Next", "qwen-image-2.1"
         (self.root / "weights.gguf").touch()
         self.assertNotIn("hooks", compile_config(self.root, "/bin/gufo"))
-        self.write("a", id=qwen4, type="llm", model="weights.gguf", group="text", preload=True)
+        (self.root / "a.inference.json").write_text(json.dumps({"id": "legacy", "type": "llm", "model": "weights.gguf"}))
+        (self.root / "a.inference.yaml").write_text(
+            f"id: {qwen4}\ntype: llm\nmodel: weights.gguf\ngroup: text\npreload: true\n"
+        )
         self.write("b", id=qwen38, type="llm", model="weights.gguf", group="text", ttl=300)
         self.write("c", id=image, type="image", model=".", group="image", preload=True)
         config = compile_config(self.root, "/bin/gufo")
@@ -60,6 +64,7 @@ class RegistryTest(unittest.TestCase):
         self.assertFalse(groups["image"]["exclusive"])
         self.assertEqual(config["models"][qwen38]["ttl"], 300)
         self.assertNotIn("ttl", config["models"][qwen4])
+        self.assertNotIn("legacy", config["models"])
 
     def test_only_nix_config_can_register_peers(self):
         self.write("image/model", id="Image model", type="image", model=".")

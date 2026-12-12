@@ -30,7 +30,7 @@ which adds about 35 GiB. In a CLI install plan, select it with
 model ID is `Qwen4-35B-A3B` (case-sensitive, matching Gufo's name for the GGUF).
 It is configured for two sessions with up to 262,144 tokens each. The router
 uses optional `group`, `preload` (boolean), and `ttl` (idle seconds, `0` means
-never) fields in each model's existing `model.inference.json` descriptor.
+never) fields in each model's `model.inference.yaml` descriptor.
 Members of the same named group replace each other; named groups can coexist.
 Restart `inference-api` after editing installed descriptors.
 
@@ -85,35 +85,34 @@ See [model-deployment ADR](decisions/0004-model-deployment.md).
 ## Directory layout
 
 `generative-ai.models.directory` defaults to `/var/lib/generative-ai/models`. At startup, `inference-api.service`
-scans it recursively for `*.inference.json` files and generates the llama-swap configuration. The installer copies
+scans it recursively for `*.inference.yaml` files and generates the llama-swap configuration.
+The installer copies
 each selected ISO bundle with its descriptor if present. Original Hugging Face filenames are preserved:
 
 ```text
 /var/lib/generative-ai/models/
 └── text-generation/Qwen3.8-Flash-Next/
     ├── UD-Q4_K_XL/    # Four GGUF shards
-    ├── model.inference.json
+    ├── model.inference.yaml
     ├── Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf
     └── …             # Image projector directly in the Qwen directory
 ```
 
 ### Add a local model
 
-Put a file such as `my-model.inference.json` anywhere under the model root:
+Put a file such as `my-model.inference.yaml` anywhere under the model root:
 
-```json
-{
-  "id": "my-model",
-  "type": "llm",
-  "model": "/mnt/ssd/models/my-model.gguf",
-  "context": 8192
-}
+```yaml
+id: my-model
+type: llm
+model: /mnt/ssd/models/my-model.gguf
+context: 8192
 ```
 
 Paths are absolute or relative to the descriptor and must not contain spaces. The `gufo` service user needs read
 access to the files and traversal access to their parent directories. For split GGUFs, point to the first shard and
 keep all shards together. Optional `draft` (DFlash2) and `mmproj` fields point to matching sidecars. For image models,
-use `"type": "image"` and point `model` at the model directory. Backend forwarding is configured in NixOS, not in model descriptors.
+use `type: image` and point `model` at the model directory. Backend forwarding is configured in NixOS, not in model descriptors.
 
 Run `sudo systemctl restart inference-api.service` and check `curl http://localhost:4000/v1/models`.
 Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`). No rebuild or lockfile edit is needed.

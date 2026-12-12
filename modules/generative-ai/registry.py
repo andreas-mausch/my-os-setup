@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import sys
 
+import yaml
+
 
 def compile_config(root, gufo, peers=None):
     peers = peers or {}
@@ -19,20 +21,20 @@ def compile_config(root, gufo, peers=None):
     for directory, dirs, files in os.walk(root, onerror=lambda e: log(e.filename, e)):
         dirs.sort()
         for name in sorted(files):
-            if not name.endswith(".inference.json"):
+            if not name.endswith(".inference.yaml"):
                 continue
             descriptor = Path(directory) / name
             try:
                 if not descriptor.is_file():
                     raise ValueError("not a regular file")
-                data = json.loads(descriptor.read_text())
+                data = yaml.safe_load(descriptor.read_text())
                 model_id, entry = compile_model(data, descriptor.parent, gufo)
                 if model_id in seen:
                     raise ValueError(f"duplicate model ID {model_id!r}")
                 seen.add(model_id)
                 config["models"][model_id] = entry
                 policy[model_id] = {key: data[key] for key in ("group", "preload", "ttl") if key in data}
-            except (OSError, ValueError, KeyError, TypeError) as error:
+            except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
                 log(descriptor, error)
     apply_policy(config, policy)
     return config

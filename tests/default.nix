@@ -73,7 +73,7 @@ let
 in
 {
   inference-registry-tests =
-    pkgs.runCommand "inference-registry-tests" { nativeBuildInputs = [ pkgs.python3 ]; }
+    pkgs.runCommand "inference-registry-tests" { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pyyaml ])) ]; }
       ''
         PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${../modules/generative-ai} python ${./test_inference_registry.py}
         touch "$out"

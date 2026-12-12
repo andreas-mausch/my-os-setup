@@ -12,7 +12,7 @@ let
   start = pkgs.writeShellApplication {
     name = "start-inference-api";
     text = ''
-      ${lib.getExe pkgs.python3} ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} > "$RUNTIME_DIRECTORY/config.json"
+      ${lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))} ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} > "$RUNTIME_DIRECTORY/config.json"
       exec ${pkgs.llama-swap}/bin/llama-swap -listen 0.0.0.0:4000 -config "$RUNTIME_DIRECTORY/config.json"
     '';
   };
