@@ -58,25 +58,23 @@ nix-store --add-fixed sha256 ./lustify-v10-krea-turbo-Q4_0.gguf
 
 Check `sd-server --list-devices` before starting. If it only lists CPU,
 make the system's Vulkan ICD available (for example with `VK_DRIVER_FILES`)
-and check again. Start the existing Vulkan `sd-server` locally:
+and check again. Start the shared Vulkan `sd-server` locally:
 
 ```sh
-sd-server --listen-ip 127.0.0.1 --listen-port 4002 \
-  --model-dir /var/lib/generative-ai/models/image-generation/Lustify-Krea2-V10-Turbo \
-  --backend vulkan0 --params-backend disk
+sudo systemctl start hyperflow-h3-flash
 ```
 
 The packaged server exposes an API, not a Web UI. Submit a job locally:
 
 ```sh
-curl -fsS http://127.0.0.1:4002/sdcpp/v1/img_gen \
+curl -fsS http://127.0.0.1:4001/sdcpp/v1/img_gen \
   -H 'Content-Type: application/json' -d '{
     "prompt":"A red ceramic mug by a sunlit window",
     "width":512,"height":512,"seed":42,"batch_count":1,"output_format":"png",
     "model":{"recipe":"krea2-turbo","models":{
-      "diffusion_model":"diffusion_models/lustify-v10-krea-turbo-Q4_0.gguf",
-      "llm":"text_encoders/qwen3-vl-4b-heretic-Q4_K_M.gguf",
-      "vae":"vae/wan_2.1_vae.safetensors","tae":""}},
+      "diffusion_model":"image-generation/Lustify-Krea2-V10-Turbo/diffusion_models/lustify-v10-krea-turbo-Q4_0.gguf",
+      "llm":"image-generation/Lustify-Krea2-V10-Turbo/text_encoders/qwen3-vl-4b-heretic-Q4_K_M.gguf",
+      "vae":"image-generation/Lustify-Krea2-V10-Turbo/vae/wan_2.1_vae.safetensors","tae":""}},
     "sample_params":{"sample_method":"euler","scheduler":"discrete",
       "sample_steps":8,"guidance":{"txt_cfg":1}}
   }'
@@ -84,8 +82,8 @@ curl -fsS http://127.0.0.1:4002/sdcpp/v1/img_gen \
 
 GET the returned `poll_url` on the same server until `status` is `completed`.
 Decode `.result.images[0].b64_json` with `base64 -d` to save the PNG.
-This leaves HyperFlow on port 4001 unchanged and does not expose Lustify
-through the LAN API.
+On the trusted LAN, use `http://<host>:4000/upstream/video/lustify-krea2-v10-turbo/`
+as the API base instead. Append `img_gen` or `jobs/<id>` to that base.
 
 ## HyperFlow H3 Flash video
 
@@ -101,16 +99,19 @@ Ref2VA Q4_K_M GGUFs in `diffusion_models/`, the shared H3 text encoder in
 `video-generation/HyperFlow-H3-Flash` inside the configured model root.
 Make the directories traversable and the files readable by the service.
 
-Run `sudo systemctl start hyperflow-h3-flash` and open
-<http://127.0.0.1:4001>. Select the FL2VA or Ref2VA recipe and its model
-files in the web UI. Both variants share a single job queue; finish or
-cancel pending jobs before switching models. The server listens only on
-localhost and runs independently of the Gufo router. On a trusted LAN,
+Run `sudo systemctl start hyperflow-h3-flash`. Send the FL2VA or Ref2VA
+recipe and its model files with each `vid_gen` request. Paths are relative
+to the shared model root: prefix the component paths with
+`video-generation/HyperFlow-H3-Flash/`. Both variants share one queue with
+Lustify. The requested recipe becomes active when the job starts; an
+explicit management switch still requires an idle queue. The server listens
+only on localhost and runs independently of Gufo. On a trusted LAN,
 the router exposes the native API at
 `http://<host>:4000/upstream/video/hyperflow-h3-flash/` (for example,
 `POST .../vid_gen` and `GET .../jobs/<id>`). Prefix the `jobs/<id>` part
-of the returned `poll_url` with that same router URL. The Web UI stays
-local. LAN clients can submit jobs and switch models without authentication.
+of the returned `poll_url` with that same router URL. LAN clients can submit
+jobs and switch models without authentication. The shared queue does not
+coordinate GPU use with Gufo.
 
 ## Files and integrity
 

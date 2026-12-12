@@ -20,8 +20,11 @@ detail, but we have not compared the models on our hardware.
 
 Replace V7 with an optional offline bundle containing v10 Turbo Q4_0 GGUF, the
 Qwen3-VL-4B Heretic Q4_K_M encoder and the Wan 2.1 VAE. Use the existing nixpkgs
-stable-diffusion.cpp Vulkan package with its `krea2-turbo` recipe. Do not add
-ComfyUI, change the package pin, or expose Lustify through the LAN API.
+stable-diffusion.cpp Vulkan package with its `krea2-turbo` recipe. Reuse
+the HyperFlow service and its llama-swap peer for both bundles. Requests
+select a recipe and its components; the shared queue switches recipes when
+the requesting job starts. Do not add ComfyUI or change the package pin.
+Gufo remains independent and can still use the GPU concurrently.
 
 Use DreamFast's Heretic GGUF rather than the stock Instruct encoder. Start
 with Q4_K_M to save about 1.66 GiB over Q8_0; no image-quality comparison
@@ -46,6 +49,8 @@ using `--backend vulkan0 --params-backend disk`. The three server-side job
 times were 41.717, 42.252 and 42.288 seconds, excluding server startup and
 result transfer. Local testing required an explicit Vulkan ICD path. The
 packaged server provides an API but no bundled Web UI.
+The shared service and peer configuration evaluate on AI and Full; a mixed
+HyperFlow → Lustify → HyperFlow runtime test remains outstanding.
 
 The Civitai download returned HTTP 401 without authentication. A verified
 local checkpoint can seed the fixed-output store path for ISO builds. Verify
