@@ -216,7 +216,14 @@
         },
         "qwen4-35b-a3b": {
           "name": "Qwen4 35B-A3B",
+          "variants": [
+            { "id": "low", "body": { "reasoning_effort": "low" } },
+            { "id": "high", "body": { "reasoning_effort": "high" } },
+            { "id": "xhigh", "body": { "reasoning_effort": "xhigh" } },
+            { "id": "off", "body": { "reasoning_effort": "off" } }
+          ],
           "capabilities": {
+            "reasoning": { "supported": true },
             "input": [
               "text",
               "image"
