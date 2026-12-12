@@ -30,7 +30,10 @@ let
       map (file: {
         name = "${directory}/${file.destination or file.path}";
         path = pkgs.fetchurl {
-          url = "https://huggingface.co/${component.source.hf}/resolve/${component.source.revision}/${file.path}";
+          name = builtins.baseNameOf file.path;
+          url =
+            component.source.url
+              or "https://huggingface.co/${component.source.hf}/resolve/${component.source.revision}/${file.path}";
           sha256 = file.sha256;
         };
       }) component.files
@@ -45,6 +48,7 @@ assert
           "qwen4-35b-a3b"
           "qwen-image-2.1"
           "hyperflow-h3-flash"
+          "lustify-krea2-v10-turbo"
         ]
       );
     }

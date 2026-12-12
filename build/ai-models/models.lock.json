@@ -234,6 +234,39 @@
         ]
       }
     },
+    "lustify-krea2-v10-turbo": {
+      "weights": {
+        "source": {
+          "url": "https://civitai.com/api/download/models/3112728?fileId=3002352"
+        },
+        "include": ["lustify-v10-krea-turbo-Q4_0.gguf"],
+        "exclude": [],
+        "files": [
+          {
+            "path": "lustify-v10-krea-turbo-Q4_0.gguf",
+            "destination": "diffusion_models/lustify-v10-krea-turbo-Q4_0.gguf",
+            "size": 8311164960,
+            "sha256": "29de9543afd89548e1e630cf0759b7ddca2c7fdb321a97aaa527fe608624376d"
+          }
+        ]
+      },
+      "encoder": {
+        "source": { "hf": "DreamFast/Qwen3-VL-4b-Heretic-GGUF", "revision": "56823a8313168481afa14fa7319f54a10ed2f6e3" },
+        "include": ["qwen3-vl-4b-heretic-Q4_K_M.gguf"],
+        "exclude": [],
+        "files": [
+          { "path": "qwen3-vl-4b-heretic-Q4_K_M.gguf", "destination": "text_encoders/qwen3-vl-4b-heretic-Q4_K_M.gguf", "size": 2497281696, "sha256": "f98bb854272a6e66cda692046c433a4253bd2d11e8d7fa818849d0cad3145518" }
+        ]
+      },
+      "vae": {
+        "source": { "hf": "Comfy-Org/Wan_2.1_ComfyUI_repackaged", "revision": "d6258323e18f14c60d37899da97ca555f3118259" },
+        "include": ["split_files/vae/wan_2.1_vae.safetensors"],
+        "exclude": [],
+        "files": [
+          { "path": "split_files/vae/wan_2.1_vae.safetensors", "destination": "vae/wan_2.1_vae.safetensors", "size": 253815318, "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b" }
+        ]
+      }
+    },
     "hyperflow-h3-flash": {
       "checkpoints": {
         "source": { "hf": "VideoRebirthAI/hyperflow-h3-flash", "revision": "6834923e1a9ca4d15a2349a622b6677bea1404cb" },

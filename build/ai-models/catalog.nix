@@ -39,6 +39,9 @@
       model = ".";
     };
   };
+  lustify-krea2-v10-turbo = {
+    directory = "image-generation/Lustify-Krea2-V10-Turbo";
+  };
   hyperflow-h3-flash = {
     directory = "video-generation/HyperFlow-H3-Flash";
   };

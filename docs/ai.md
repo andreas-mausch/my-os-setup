@@ -44,6 +44,49 @@ this policy. The HyperFlow peer is unaffected.
 Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `qwen-image-2.1`
 on `/v1/images/generations` or `/v1/images/edits` at the same API address.
 
+## Lustify v10 image generation
+
+Select **Lustify v10 (Krea 2 Turbo, Q4_0 GGUF)** in Calamares or add
+`lustify-krea2-v10-turbo` to `aiModels` to copy the checkpoint, text encoder
+and VAE (about 10.3 GiB). The Civitai download requires authentication. If
+you already have the checksum-matching checkpoint, seed the Nix store on the
+ISO build machine before building:
+
+```sh
+nix-store --add-fixed sha256 ./lustify-v10-krea-turbo-Q4_0.gguf
+```
+
+Check `sd-server --list-devices` before starting. If it only lists CPU,
+make the system's Vulkan ICD available (for example with `VK_DRIVER_FILES`)
+and check again. Start the existing Vulkan `sd-server` locally:
+
+```sh
+sd-server --listen-ip 127.0.0.1 --listen-port 4002 \
+  --model-dir /var/lib/generative-ai/models/image-generation/Lustify-Krea2-V10-Turbo \
+  --backend vulkan0 --params-backend disk
+```
+
+The packaged server exposes an API, not a Web UI. Submit a job locally:
+
+```sh
+curl -fsS http://127.0.0.1:4002/sdcpp/v1/img_gen \
+  -H 'Content-Type: application/json' -d '{
+    "prompt":"A red ceramic mug by a sunlit window",
+    "width":512,"height":512,"seed":42,"batch_count":1,"output_format":"png",
+    "model":{"recipe":"krea2-turbo","models":{
+      "diffusion_model":"diffusion_models/lustify-v10-krea-turbo-Q4_0.gguf",
+      "llm":"text_encoders/qwen3-vl-4b-heretic-Q4_K_M.gguf",
+      "vae":"vae/wan_2.1_vae.safetensors","tae":""}},
+    "sample_params":{"sample_method":"euler","scheduler":"discrete",
+      "sample_steps":8,"guidance":{"txt_cfg":1}}
+  }'
+```
+
+GET the returned `poll_url` on the same server until `status` is `completed`.
+Decode `.result.images[0].b64_json` with `base64 -d` to save the PNG.
+This leaves HyperFlow on port 4001 unchanged and does not expose Lustify
+through the LAN API.
+
 ## HyperFlow H3 Flash video
 
 AI and Full include a separate Vulkan `sd-server` for MiniMax H3 video.

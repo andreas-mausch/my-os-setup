@@ -178,21 +178,33 @@ let
         id = "qwen4-35b-a3b";
         name = "Qwen4-35B-A3B (GGUF, UD-Q4_K_XL + DFlash2)";
         description = "Copy the model, DFlash2 draft and BF16 projector offline. Requires about 35 GiB of additional storage.";
-        "description[de]" = "Modell, DFlash2-Draft und BF16-Projektor offline kopieren. Benötigt etwa 35 GiB zusätzlichen Speicherplatz.";
+        "description[de]" =
+          "Modell, DFlash2-Draft und BF16-Projektor offline kopieren. Benötigt etwa 35 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
       {
         id = "qwen-image-2.1";
         name = "Qwen-Image-2.1";
         description = "Copy the image generation and editing model offline. Requires about 31 GiB of additional storage.";
-        "description[de]" = "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 31 GiB zusätzlichen Speicherplatz.";
+        "description[de]" =
+          "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 31 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
-    ] ++ lib.optional (modelCatalog ? hyperflow-h3-flash) {
+    ]
+    ++ lib.optional (modelCatalog ? lustify-krea2-v10-turbo) {
+      id = "lustify-krea2-v10-turbo";
+      name = "Lustify v10 (Krea 2 Turbo, Q4_0 GGUF)";
+      description = "Copy the image model, text encoder and VAE offline. Requires about 10.3 GiB of additional storage.";
+      "description[de]" =
+        "Bildmodell, Textencoder und VAE offline kopieren. Benötigt etwa 10,3 GiB zusätzlichen Speicherplatz.";
+      screenshot = "";
+    }
+    ++ lib.optional (modelCatalog ? hyperflow-h3-flash) {
       id = "hyperflow-h3-flash";
       name = "HyperFlow H3 Flash (FL2VA + Ref2VA, Q4_K_M)";
       description = "Copy both video models and their shared encoder and VAEs offline. Requires about 40 GiB of additional storage.";
-      "description[de]" = "Beide Videomodelle mit gemeinsamem Textencoder und VAEs offline kopieren. Benötigt etwa 40 GiB zusätzlichen Speicherplatz.";
+      "description[de]" =
+        "Beide Videomodelle mit gemeinsamem Textencoder und VAEs offline kopieren. Benötigt etwa 40 GiB zusätzlichen Speicherplatz.";
       screenshot = "";
     };
   };
@@ -320,9 +332,11 @@ let
     stage = "install";
     source = "${offlineSource}";
     target = variantName;
-    storePathCount = toString (pkgs.runCommand "installer-store-path-count" { } ''
-      wc -l < ${pkgs.closureInfo { rootPaths = [ offlineSystem ]; }}/store-paths > "$out"
-    '');
+    storePathCount = toString (
+      pkgs.runCommand "installer-store-path-count" { } ''
+        wc -l < ${pkgs.closureInfo { rootPaths = [ offlineSystem ]; }}/store-paths > "$out"
+      ''
+    );
     inherit withModels repositoryRemote modelCatalog;
   };
   validateSettings = yaml "desktop-validate.conf" {

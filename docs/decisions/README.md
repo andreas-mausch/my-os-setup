@@ -36,6 +36,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0021 | [GPG passphrase handling on the desktop](0021-gpg-passphrase-presetting.md) | Keep `pam-gnupg`; do not maintain a KDE patch for KWallet | ✅ `accepted` | 2026-12-10 | none       |
 | 0022 | [HyperFlow video serving](0022-hyperflow-video-serving.md)                   | One Vulkan video server with explicit model switching | ✅ `accepted` | 2026-12-11 | none       |
 | 0023 | [Desktop terminal startup](0023-desktop-terminal-startup.md)                   | foot replaces Ghostty for faster startup on Wayland   | ✅ `accepted` | 2026-12-11 | ADR-0018   |
+| 0024 | [Lustify model selection](0024-lustify-model-selection.md)                     | Krea 2 Turbo on the existing Vulkan sd.cpp package   | ✅ `accepted` | 2026-12-12 | none       |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence
