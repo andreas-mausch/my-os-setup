@@ -9,7 +9,7 @@ import sys
 
 def compile_config(root, gufo, peers=None):
     peers = peers or {}
-    config = {"healthCheckTimeout": 600, "models": {}, "peers": peers}
+    config = {"healthCheckTimeout": 600, "sendLoadingState": True, "models": {}, "peers": peers}
     seen = {model for peer in peers.values() for model in peer["models"]}
 
     def log(path, error):
