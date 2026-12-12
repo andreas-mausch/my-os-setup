@@ -41,8 +41,10 @@
   };
   lustify-krea2-v10-turbo = {
     directory = "image-generation/Lustify-Krea2-V10-Turbo";
+    descriptor.backend = "sdcpp";
   };
   hyperflow-h3-flash = {
     directory = "video-generation/HyperFlow-H3-Flash";
+    descriptor.backend = "sdcpp";
   };
 }

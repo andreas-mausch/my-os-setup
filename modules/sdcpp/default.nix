@@ -1,21 +1,16 @@
 { config, pkgs, ... }:
 let
-  catalog = import ../../build/ai-models/catalog.nix;
-  models = [
-    "hyperflow-h3-flash"
-    "lustify-krea2-v10-turbo"
-  ];
   directory = config.generative-ai.models.directory;
   port = "4001";
 in
 {
-  generative-ai.peers.video = {
+  generative-ai.peers.sdcpp = {
     proxy = "http://127.0.0.1:${port}/sdcpp/v1";
-    inherit models;
+    models = [ ];
   };
-  systemd.services.hyperflow-h3-flash = {
+  systemd.services.stable-diffusion = {
     description = "Shared stable-diffusion.cpp image and video server";
-    unitConfig.ConditionPathIsDirectory = map (id: "|${directory}/${catalog.${id}.directory}") models;
+    unitConfig.ConditionPathIsDirectory = directory;
     serviceConfig = {
       DynamicUser = true;
       SupplementaryGroups = [ "render" ];

@@ -22,6 +22,18 @@ class RegistryTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(yaml.safe_dump(data))
 
+    def test_sdcpp_descriptors_register_only_on_the_shared_peer(self):
+        self.write("custom/model", id="custom", backend="sdcpp", requiredFiles={"weights.gguf": 3})
+        (self.root / "custom/weights.gguf").write_bytes(b"abc")
+        self.write("incomplete", id="incomplete", backend="sdcpp", requiredFiles={"missing.gguf": 3})
+        self.write("redirect", id="redirect", backend="sdcpp", proxy="http://example.org")
+        peers = {"sdcpp": {"proxy": "http://127.0.0.1:4001/sdcpp/v1", "models": []}}
+        with contextlib.redirect_stderr(io.StringIO()):
+            config = compile_config(self.root, "/bin/gufo", peers)
+        self.assertEqual(config["peers"]["sdcpp"]["models"], ["custom"])
+        self.assertEqual(config["models"], {})
+        self.assertEqual(peers["sdcpp"]["models"], [])
+
     def test_relative_and_external_weights(self):
         external = self.root / "external.gguf"
         external.touch()

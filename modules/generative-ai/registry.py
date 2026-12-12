@@ -10,7 +10,7 @@ import yaml
 
 
 def compile_config(root, gufo, peers=None):
-    peers = peers or {}
+    peers = {name: {**peer, "models": list(peer["models"])} for name, peer in (peers or {}).items()}
     config = {"healthCheckTimeout": 600, "sendLoadingState": False, "models": {}, "peers": peers}
     seen = {model for peer in peers.values() for model in peer["models"]}
     policy = {}
@@ -28,16 +28,58 @@ def compile_config(root, gufo, peers=None):
                 if not descriptor.is_file():
                     raise ValueError("not a regular file")
                 data = yaml.safe_load(descriptor.read_text())
-                model_id, entry = compile_model(data, descriptor.parent, gufo)
+                backend = data.get("backend") if isinstance(data, dict) else None
+                if isinstance(data, dict) and "backend" in data:
+                    model_id = compile_peer_model(data, descriptor.parent, peers)
+                else:
+                    model_id, entry = compile_model(data, descriptor.parent, gufo)
                 if model_id in seen:
                     raise ValueError(f"duplicate model ID {model_id!r}")
                 seen.add(model_id)
+                if backend is not None:
+                    peers[backend]["models"].append(model_id)
+                    continue
                 config["models"][model_id] = entry
                 policy[model_id] = {key: data[key] for key in ("group", "preload", "ttl") if key in data}
             except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
                 log(descriptor, error)
+    config["peers"] = {name: peer for name, peer in peers.items() if peer["models"]}
     apply_policy(config, policy)
     return config
+
+
+def compile_peer_model(data, directory, peers):
+    if set(data) - {"backend", "id", "requiredFiles"}:
+        raise ValueError("unknown peer descriptor field")
+    backend = data["backend"]
+    if not isinstance(backend, str) or backend not in peers:
+        raise ValueError(f"backend {backend!r} is not a configured peer")
+    model_id = data["id"]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", model_id):
+        raise ValueError("invalid peer model ID")
+
+    def weight(filename):
+        relative = Path(filename)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError(f"invalid component path: {filename}")
+        path = directory / relative
+        if not path.is_file() or not os.access(path, os.R_OK):
+            raise ValueError(f"missing or unreadable: {path}")
+        return path
+
+    validate_required_files(data, weight)
+    return model_id
+
+
+def validate_required_files(data, weight):
+    required = data.get("requiredFiles", {})
+    if not isinstance(required, dict):
+        raise ValueError("requiredFiles must be an object")
+    for filename, size in required.items():
+        if type(size) is not int or size < 0:
+            raise ValueError(f"invalid file size: {filename}")
+        if weight(filename).stat().st_size != size:
+            raise ValueError(f"unexpected file size: {filename}")
 
 
 def apply_policy(config, policy):
@@ -89,12 +131,7 @@ def compile_model(data, directory, gufo):
             raise ValueError(f"missing or unreadable: {path}")
         return path
 
-    required = data.get("requiredFiles", {})
-    if not isinstance(required, dict):
-        raise ValueError("requiredFiles must be an object")
-    for filename, size in required.items():
-        if weight(filename).stat().st_size != size:
-            raise ValueError(f"unexpected file size: {filename}")
+    validate_required_files(data, weight)
 
     args = [gufo, "serve", "--host", "127.0.0.1", "--port", "${PORT}", kind,
             "--model", str(weight(data["model"], is_dir=kind == "image"))]

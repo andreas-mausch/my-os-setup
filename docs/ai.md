@@ -61,7 +61,7 @@ make the system's Vulkan ICD available (for example with `VK_DRIVER_FILES`)
 and check again. Start the shared Vulkan `sd-server` locally:
 
 ```sh
-sudo systemctl start hyperflow-h3-flash
+sudo systemctl start stable-diffusion
 ```
 
 The packaged server exposes an API, not a Web UI. Submit a job locally:
@@ -82,8 +82,29 @@ curl -fsS http://127.0.0.1:4001/sdcpp/v1/img_gen \
 
 GET the returned `poll_url` on the same server until `status` is `completed`.
 Decode `.result.images[0].b64_json` with `base64 -d` to save the PNG.
-On the trusted LAN, use `http://<host>:4000/upstream/video/lustify-krea2-v10-turbo/`
+On the trusted LAN, use `http://<host>:4000/upstream/sdcpp/lustify-krea2-v10-turbo/`
 as the API base instead. Append `img_gen` or `jobs/<id>` to that base.
+
+### Register your own sd.cpp model
+
+Place compatible weights under the shared model root. No ISO catalog entry
+is needed. For a local request on port 4001, specify the recipe and file paths
+directly. To also register a named route on the trusted LAN, put a
+`model.inference.yaml` beside the weights:
+
+```yaml
+id: my-image-model
+backend: sdcpp
+```
+
+Optionally add `requiredFiles`, a mapping from paths relative to the
+descriptor to exact byte sizes. Restart `inference-api.service` to discover
+new descriptors. The route is `/upstream/sdcpp/my-image-model/`; it forwards
+to the shared server, so requests still supply the recipe and paths relative
+to the shared model root. A route name does not restrict which recipe the
+client can request. Existing ISO installations need the descriptors added
+or copied from an updated bundle to retain their named routes.
+Update clients from `/upstream/video/` to `/upstream/sdcpp/`.
 
 ## HyperFlow H3 Flash video
 
@@ -99,7 +120,7 @@ Ref2VA Q4_K_M GGUFs in `diffusion_models/`, the shared H3 text encoder in
 `video-generation/HyperFlow-H3-Flash` inside the configured model root.
 Make the directories traversable and the files readable by the service.
 
-Run `sudo systemctl start hyperflow-h3-flash`. Send the FL2VA or Ref2VA
+Run `sudo systemctl start stable-diffusion`. Send the FL2VA or Ref2VA
 recipe and its model files with each `vid_gen` request. Paths are relative
 to the shared model root: prefix the component paths with
 `video-generation/HyperFlow-H3-Flash/`. Both variants share one queue with
@@ -107,7 +128,7 @@ Lustify. The requested recipe becomes active when the job starts; an
 explicit management switch still requires an idle queue. The server listens
 only on localhost and runs independently of Gufo. On a trusted LAN,
 the router exposes the native API at
-`http://<host>:4000/upstream/video/hyperflow-h3-flash/` (for example,
+`http://<host>:4000/upstream/sdcpp/hyperflow-h3-flash/` (for example,
 `POST .../vid_gen` and `GET .../jobs/<id>`). Prefix the `jobs/<id>` part
 of the returned `poll_url` with that same router URL. LAN clients can submit
 jobs and switch models without authentication. The shared queue does not
