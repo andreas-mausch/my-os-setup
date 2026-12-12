@@ -9,10 +9,6 @@ let
   );
   catalog = import ./catalog.nix;
   qwen4 = manifest.models.qwen4-35b-a3b;
-  qwenImage = manifest.models."qwen-image-2.1";
-  upstreamQwenImage = builtins.fromJSON (
-    builtins.readFile (gufo + "/src/models/qwen_image_21/models.lock.json")
-  );
   upstreamQwen4 = builtins.fromJSON (
     builtins.readFile (gufo + "/src/models/qwen4_35b_a3b/models.lock.json")
   );
@@ -46,7 +42,7 @@ assert
       models = builtins.mapAttrs (_: withoutReadmes) (
         builtins.removeAttrs manifest.models [
           "qwen4-35b-a3b"
-          "qwen-image-2.1"
+          "qwen-image-2.1-turbo"
           "hyperflow-h3-flash"
           "lustify-krea2-v10-turbo"
         ]
@@ -61,14 +57,6 @@ assert
     }
   );
 assert withoutReadmes qwen4 == builtins.removeAttrs upstreamQwen4.models.qwen4-35b-a3b-q4 [ "mtp" ];
-assert
-  qwenImage == {
-    weights = upstreamQwenImage.models."qwen-image-2.1".weights // {
-      files = builtins.filter (
-        file: file.path != ".gitattributes"
-      ) upstreamQwenImage.models."qwen-image-2.1".weights.files;
-    };
-  };
 assert builtins.attrNames catalog == builtins.attrNames manifest.models;
 pkgs.linkFarm "iso-ai-models" (
   pkgs.lib.concatMap (

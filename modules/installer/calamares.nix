@@ -183,11 +183,11 @@ let
         screenshot = "";
       }
       {
-        id = "qwen-image-2.1";
-        name = "Qwen-Image-2.1";
-        description = "Copy the image generation and editing model offline. Requires about 31 GiB of additional storage.";
+        id = "qwen-image-2.1-turbo";
+        name = "Qwen-Image-2.1-Turbo (Q4_K_M)";
+        description = "Copy the image generation and editing model offline. Requires about 10 GiB of additional storage.";
         "description[de]" =
-          "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 31 GiB zusätzlichen Speicherplatz.";
+          "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 10 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
     ]

@@ -30,14 +30,9 @@
       context = 262144;
     };
   };
-  "qwen-image-2.1" = {
-    directory = "image-generation/Qwen-Image-2.1";
-    descriptor = {
-      type = "image";
-      group = "image";
-      preload = true;
-      model = ".";
-    };
+  "qwen-image-2.1-turbo" = {
+    directory = "image-generation/Qwen-Image-2.1-Turbo";
+    descriptor.backend = "sdcpp";
   };
   lustify-krea2-v10-turbo = {
     directory = "image-generation/Lustify-Krea2-V10-Turbo";

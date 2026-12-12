@@ -40,9 +40,15 @@ five idle minutes without reloading Qwen4. Gufo uploads image weights to the
 GPU on demand. Verify that the models fit together under load before using
 this policy. The HyperFlow peer is unaffected.
 
-**Qwen-Image-2.1** is another optional package (about 31 GiB). Select it in
-Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `qwen-image-2.1`
-on `/v1/images/generations` or `/v1/images/edits` at the same API address.
+**Qwen-Image-2.1-Turbo (Q4_K_M)** replaces the Gufo image bundle. Select it
+in Calamares or add `qwen-image-2.1-turbo` to `aiModels` (about 10 GiB).
+Use the shared `stable-diffusion` service and recipe `qwen-image-21-turbo`.
+The native `img_gen` endpoint supports generation and reference-based editing
+(`ref_images`). On the LAN use `/upstream/sdcpp/qwen-image-2.1-turbo/img_gen`.
+This is not a drop-in replacement for the old Gufo `/v1/images/*` routes.
+On existing installations, move the old `model.inference.yaml` out of the
+model root to stop Gufo from registering it, then restart `inference-api`.
+The old weights are not deleted automatically.
 
 ## Lustify v10 image generation
 
