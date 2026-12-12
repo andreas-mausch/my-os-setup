@@ -29,7 +29,16 @@ which adds about 35 GiB. In a CLI install plan, select it with
 `aiModels: [qwen4-35b-a3b]`; add `qwen3.8-flash-next` to install both. Its API
 model ID is `Qwen4-35B-A3B` (case-sensitive, matching Gufo's name for the GGUF).
 It is configured for two sessions with up to 262,144 tokens each. The router
-loads one model at a time.
+uses optional `group`, `preload` (boolean), and `ttl` (idle seconds, `0` means
+never) fields in each model's existing `model.inference.json` descriptor.
+Members of the same named group replace each other; named groups can coexist.
+Restart `inference-api` after editing installed descriptors.
+
+The [catalog](../build/ai-models/catalog.nix) preloads Qwen4 and Qwen Image,
+swaps the two text models on request, and unloads Qwen3.8 after
+five idle minutes without reloading Qwen4. Gufo uploads image weights to the
+GPU on demand. Verify that the models fit together under load before using
+this policy. The HyperFlow peer is unaffected.
 
 **Qwen-Image-2.1** is another optional package (about 31 GiB). Select it in
 Calamares or add `qwen-image-2.1` to `aiModels`. Use model ID `qwen-image-2.1`

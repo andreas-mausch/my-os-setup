@@ -45,6 +45,22 @@ class RegistryTest(unittest.TestCase):
         for reason in ("duplicate model ID", "unexpected file size", "unknown descriptor field", "missing or unreadable"):
             self.assertIn(reason, log.getvalue())
 
+    def test_warm_qwen(self):
+        qwen4, qwen38, image = "Qwen4-35B-A3B", "Qwen3.8 Flash Next", "qwen-image-2.1"
+        (self.root / "weights.gguf").touch()
+        self.assertNotIn("hooks", compile_config(self.root, "/bin/gufo"))
+        self.write("a", id=qwen4, type="llm", model="weights.gguf", group="text", preload=True)
+        self.write("b", id=qwen38, type="llm", model="weights.gguf", group="text", ttl=300)
+        self.write("c", id=image, type="image", model=".", group="image", preload=True)
+        config = compile_config(self.root, "/bin/gufo")
+        self.assertEqual(config["hooks"]["on_startup"]["preload"], [qwen4, image])
+        groups = config["routing"]["router"]["settings"]["groups"]
+        self.assertEqual(groups["text"], {"swap": True, "exclusive": False, "members": [qwen4, qwen38]})
+        self.assertEqual(groups["image"]["members"], [image])
+        self.assertFalse(groups["image"]["exclusive"])
+        self.assertEqual(config["models"][qwen38]["ttl"], 300)
+        self.assertNotIn("ttl", config["models"][qwen4])
+
     def test_only_nix_config_can_register_peers(self):
         self.write("image/model", id="Image model", type="image", model=".")
         self.write("video/model", id="example-video", type="peer", peer="video", port=4001, basePath="/sdcpp/v1")

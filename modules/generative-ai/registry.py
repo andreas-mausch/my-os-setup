@@ -11,6 +11,7 @@ def compile_config(root, gufo, peers=None):
     peers = peers or {}
     config = {"healthCheckTimeout": 600, "sendLoadingState": False, "models": {}, "peers": peers}
     seen = {model for peer in peers.values() for model in peer["models"]}
+    policy = {}
 
     def log(path, error):
         print(f"Skipping model descriptor {path}: {error}", file=sys.stderr)
@@ -30,9 +31,28 @@ def compile_config(root, gufo, peers=None):
                     raise ValueError(f"duplicate model ID {model_id!r}")
                 seen.add(model_id)
                 config["models"][model_id] = entry
+                policy[model_id] = {key: data[key] for key in ("group", "preload", "ttl") if key in data}
             except (OSError, ValueError, KeyError, TypeError) as error:
                 log(descriptor, error)
+    apply_policy(config, policy)
     return config
+
+
+def apply_policy(config, policy):
+    models = config["models"]
+    groups, preload = {}, []
+    for model, entry in policy.items():
+        group = entry.get("group")
+        if group is not None:
+            groups.setdefault(group, {"swap": True, "exclusive": False, "members": []})["members"].append(model)
+        if entry.get("preload", False):
+            preload.append(model)
+        if "ttl" in entry:
+            models[model]["ttl"] = entry["ttl"]
+    if groups:
+        config["routing"] = {"router": {"use": "group", "settings": {"groups": groups}}}
+    if preload:
+        config["hooks"] = {"on_startup": {"preload": preload}}
 
 
 def compile_model(data, directory, gufo):
@@ -48,8 +68,14 @@ def compile_model(data, directory, gufo):
     }
     if kind not in fields:
         raise ValueError(f"unsupported model type: {kind!r}")
-    if set(data) - ({"id", "type", "requiredFiles"} | fields[kind]):
+    if set(data) - ({"id", "type", "requiredFiles", "group", "preload", "ttl"} | fields[kind]):
         raise ValueError("unknown descriptor field")
+    if "group" in data and (not isinstance(data["group"], str) or not data["group"].strip()):
+        raise ValueError("group must be a non-empty string")
+    if "preload" in data and type(data["preload"]) is not bool:
+        raise ValueError("preload must be a boolean")
+    if "ttl" in data and (type(data["ttl"]) is not int or data["ttl"] < 0):
+        raise ValueError("ttl must be a non-negative integer")
 
     def weight(value, is_dir=False):
         path = directory / value
