@@ -64,6 +64,16 @@ class RegistryTest(unittest.TestCase):
         self.assertIn(f"--model {self.root}/nested/shard.gguf", models["Local model"]["cmd"])
         self.assertIn(f"--dflash-model {external}", models["Local model"]["cmd"])
 
+    def test_mmproj_declares_image_input(self):
+        (self.root / "weights.gguf").touch()
+        (self.root / "mmproj.gguf").touch()
+        self.write("vision", id="Vision", type="llm", model="weights.gguf", mmproj="mmproj.gguf")
+        self.write("plain", id="Plain", type="llm", model="weights.gguf")
+        models = compile_config(self.root, "/bin/gufo")["models"]
+        self.assertIn(f"--mmproj {self.root}/mmproj.gguf", models["Vision"]["cmd"])
+        self.assertEqual(models["Vision"]["capabilities"], {"in": ["text", "image"], "out": ["text"]})
+        self.assertNotIn("capabilities", models["Plain"])
+
     def test_speech_peers_require_installed_model_files(self):
         self.write("whisper/model", id="Systran/faster-whisper-small", backend="speaches",
                    requiredFiles={"cache/snapshots/rev/model.bin": 3})

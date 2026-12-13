@@ -156,7 +156,18 @@ def compile_model(data, directory, gufo):
         if data["reasoningEffort"] not in ("low", "medium", "high"):
             raise ValueError("invalid reasoning effort")
         args += ["--reasoning-effort", data["reasoningEffort"]]
-    return model_id, {"cmd": " ".join(args), "checkEndpoint": "/ready"}
+    entry = {"cmd": " ".join(args), "checkEndpoint": "/ready"}
+    if kind == "llm" and "mmproj" in data:
+        # gufo reports owned_by "gufo", so llama-swap's fallback prober only
+        # ever advertises text in/out; vision is never auto-detected for it.
+        # The mmproj file is exactly what enables image input, so declare the
+        # modalities here. llama-swap merges configured values over detected
+        # ones field by field, so the context length still comes from probing.
+        # Deliberately blunt workaround ("mmproj present => vision"); remove
+        # once llama-swap auto-detects gufo vision. See
+        # docs/issues/2026-12-13_llama-swap-gufo-vision-detection.md.
+        entry["capabilities"] = {"in": ["text", "image"], "out": ["text"]}
+    return model_id, entry
 
 
 def read_api_keys(path):
