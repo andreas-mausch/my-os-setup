@@ -45,6 +45,27 @@ class RegistryTest(unittest.TestCase):
         self.assertIn(f"--model {self.root}/nested/shard.gguf", models["Local model"]["cmd"])
         self.assertIn(f"--dflash-model {external}", models["Local model"]["cmd"])
 
+    def test_speech_peers_require_installed_model_files(self):
+        self.write("whisper/model", id="Systran/faster-whisper-small", backend="speaches",
+                   requiredFiles={"cache/snapshots/rev/model.bin": 3})
+        self.write("tts/model", id="qwen3-tts", backend="tts", requiredFiles={"weights.gguf": 3})
+        self.write("tts/invalid", id="tts/../model", backend="tts")
+        peers = {"speaches": {"proxy": "http://127.0.0.1:4004", "models": []},
+                 "tts": {"proxy": "http://127.0.0.1:4002", "models": []}}
+        (self.root / "tts/weights.gguf").write_bytes(b"abc")
+        with contextlib.redirect_stderr(io.StringIO()):
+            config = compile_config(self.root, "/bin/gufo", peers)
+        self.assertEqual(set(config["peers"]), {"tts"})
+        self.assertEqual(config["peers"]["tts"]["models"], ["qwen3-tts"])
+        snapshot = self.root / "whisper/cache/snapshots/rev"
+        snapshot.mkdir(parents=True)
+        (snapshot / "model.bin").write_bytes(b"abc")
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            config = compile_config(self.root, "/bin/gufo", peers)
+        self.assertIn("invalid peer model ID", log.getvalue())
+        self.assertEqual(config["peers"]["speaches"]["models"], ["Systran/faster-whisper-small"])
+        self.assertEqual(config["captureBuffer"], 0)
+
     def test_bad_descriptors_do_not_hide_valid_models(self):
         (self.root / "weights.gguf").touch()
         self.write("a", id="model", type="llm", model="weights.gguf")

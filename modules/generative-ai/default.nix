@@ -27,7 +27,7 @@ let
   ttsPath = "${modelsDirectory}/${ttsEntry.directory}/${ttsFile.destination or ttsFile.path}";
   audioConfig = (pkgs.formats.json { }).generate "inference-audio.json" {
     host = "127.0.0.1";
-    port = 4002;
+    port = 4003;
     backend = "vulkan";
     lazy_load = true;
     models = [
@@ -40,6 +40,12 @@ let
       )
     ];
   };
+  sttEntry = modelCatalog.faster-whisper-small;
+  sttSource = modelManifest.faster-whisper-small.snapshot.source;
+  sttCache = "${modelsDirectory}/${sttEntry.directory}";
+  sttModel = "${sttCache}/models--${
+    builtins.replaceStrings [ "/" ] [ "--" ] sttSource.hf
+  }/snapshots/${sttSource.revision}/model.bin";
 in
 {
   options.generative-ai.models.directory = lib.mkOption {
@@ -68,6 +74,16 @@ in
   };
 
   config = {
+    generative-ai.peers = {
+      tts = {
+        proxy = "http://127.0.0.1:4002";
+        models = [ ];
+      };
+      speaches = {
+        proxy = "http://127.0.0.1:4004";
+        models = [ ];
+      };
+    };
     hardware.graphics.enable = true;
     # The API is unauthenticated; expose it only on a trusted LAN.
     networking.firewall.allowedTCPPorts = [ 4000 ];
@@ -103,6 +119,10 @@ in
     ];
     systemd.services.inference-api = {
       description = "Inference API via llama-swap (manual start)";
+      wants = [
+        "inference-audio.service"
+        "inference-stt.service"
+      ];
       environment.GUFO_MODELS_DIR = modelsDirectory;
       serviceConfig = {
         User = "gufo";
@@ -118,13 +138,61 @@ in
         ExecStart = lib.getExe start;
       };
     };
-    systemd.services.inference-audio = {
+    systemd.services.inference-audio-backend = {
       description = "Local speech synthesis via audio.cpp (manual start)";
       unitConfig.ConditionPathExists = ttsPath;
+      partOf = [ "inference-audio.service" ];
       serviceConfig = {
         DynamicUser = true;
         SupplementaryGroups = [ "render" ];
         ExecStart = "${audioCppPackage}/bin/audiocpp_server --config ${audioConfig} --no-ui";
+      };
+    };
+    systemd.services.inference-audio = {
+      description = "Local streaming text-to-speech API (manual start)";
+      partOf = [ "inference-api.service" ];
+      unitConfig.ConditionPathExists = ttsPath;
+      bindsTo = [ "inference-audio-backend.service" ];
+      after = [ "inference-audio-backend.service" ];
+      path = [ pkgs.ffmpeg ];
+      environment = {
+        GATEWAY_PORT = "4002";
+        TTS_BACKEND = "http://127.0.0.1:4003";
+        TTS_STREAM_FORMAT = "audio";
+      };
+      serviceConfig = {
+        DynamicUser = true;
+        ExecStart = "${lib.getExe pkgs.python3} ${./tts-gateway.py}";
+      };
+    };
+    systemd.services.inference-stt = {
+      partOf = [ "inference-api.service" ];
+      unitConfig.ConditionPathExists = sttModel;
+    };
+    virtualisation.oci-containers = {
+      backend = "docker";
+      containers.speaches = {
+        image = "speaches:0.8.3-cpu";
+        imageFile = pkgs.dockerTools.pullImage {
+          imageName = "ghcr.io/speaches-ai/speaches";
+          imageDigest = "sha256:1d4f852ff5b148d675bcd751f414835c0bcef2541c1df8ffdeb43714968aafe6";
+          finalImageName = "speaches";
+          finalImageTag = "0.8.3-cpu";
+          hash = "sha256-4HeSgeJHvQNivXOwppL4JP9Qzs3iq5ofN3UYjmkQplE=";
+        };
+        serviceName = "inference-stt";
+        autoStart = false;
+        pull = "never";
+        ports = [ "127.0.0.1:4004:8000" ];
+        volumes = [ "${sttCache}:/models:ro" ];
+        environment = {
+          ENABLE_UI = "false";
+          HF_HUB_CACHE = "/models";
+          HF_HUB_OFFLINE = "1";
+          TRANSFORMERS_OFFLINE = "1";
+          WHISPER__INFERENCE_DEVICE = "cpu";
+          WHISPER__COMPUTE_TYPE = "int8";
+        };
       };
     };
   };

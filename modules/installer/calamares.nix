@@ -242,6 +242,15 @@ let
         "Beide Videomodelle mit gemeinsamem Textencoder und VAEs offline kopieren. Benötigt etwa 40 GiB zusätzlichen Speicherplatz.";
       screenshot = "";
     }
+    ++ lib.optional (modelCatalog ? faster-whisper-small) {
+      id = "faster-whisper-small";
+      name = "Faster Whisper Small (speech-to-text)";
+      "name[de]" = "Faster Whisper Small (Spracherkennung)";
+      description = "Copy the speech recognition model offline. Requires about 0.45 GiB of additional storage.";
+      "description[de]" =
+        "Spracherkennungsmodell offline kopieren. Benötigt etwa 0,45 GiB zusätzlichen Speicherplatz.";
+      screenshot = "";
+    }
     ++ lib.optional (modelCatalog ? "qwen3-tts-1.7b-customvoice") {
       id = "qwen3-tts-1.7b-customvoice";
       name = "Qwen3-TTS 1.7B CustomVoice (text-to-speech, Q8_0)";

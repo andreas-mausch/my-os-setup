@@ -124,8 +124,14 @@ let
     assert (target.systemd.services ? inference-api) == ai;
     assert (target.systemd.services ? inference-audio) == ai;
     assert !(live.systemd.services ? inference-audio);
+    assert (target.systemd.services ? inference-stt) == ai;
+    assert !(live.systemd.services ? inference-stt);
     assert !ai || target.systemd.services.inference-audio.wantedBy == [ ];
-    assert !ai || !(lib.elem 4002 target.networking.firewall.allowedTCPPorts);
+    assert !ai || target.systemd.services.inference-stt.wantedBy == [ ];
+    assert !ai || target.virtualisation.oci-containers.containers.speaches.pull == "never";
+    assert
+      !ai || target.virtualisation.oci-containers.containers.speaches.ports == [ "127.0.0.1:4004:8000" ];
+    assert lib.intersectLists [ 4002 4003 4004 ] target.networking.firewall.allowedTCPPorts == [ ];
     assert
       !ai
       ||

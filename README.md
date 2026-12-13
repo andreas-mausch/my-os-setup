@@ -25,7 +25,8 @@ local AI inference through Gufo. Install the selected profile offline with user-
 | Full    | Gaming + Gufo                | `iso-full`     | ❌ Steam                  |
 
 Every **live ISO** includes KDE and Calamares; the **installed Base system** does not include KDE or Firefox.
-AI and Full offer [offline speech synthesis](docs/ai.md#speech-synthesis) as an optional installer model.
+AI and Full offer optional offline [speech synthesis](docs/ai.md#speech-synthesis)
+and [speech recognition](docs/ai.md#speech-recognition) models in the installer.
 
 Firefox's uBlock Origin and PassFF packages come from rycee's maintained
 Firefox add-on catalog, pinned by the `firefox-addons` input in `flake.lock`.

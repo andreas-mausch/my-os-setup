@@ -3,25 +3,50 @@
 [Project overview](../README.md). AI/Full install a manually started, LAN-exposed inference API on port 4000;
 weights are optional during installation and are not part of the installed system's package closure.
 
+## Ports
+
+| TCP  | Service                     | Access               |
+| ---- | --------------------------- | -------------------- |
+| 4000 | llama-swap / OpenAI API     | LAN, unauthenticated |
+| 4001 | sd.cpp (image and video)    | Localhost only       |
+| 4002 | TTS gateway                 | Localhost only       |
+| 4003 | audio.cpp (TTS backend)     | Localhost only       |
+| 4004 | Speaches (speech-to-text)   | Localhost only       |
+
+LAN clients only need `http://<host>:4000/v1` as their OpenAI API base URL.
+
 ## Speech synthesis
 
 AI/Full bundle **Qwen3-TTS 1.7B CustomVoice Q8_0** with built-in voices as an optional
 offline choice in Calamares (about 2.6 GiB). For a CLI install plan, use
-`aiModels: [qwen3-tts-1.7b-customvoice]`. The homeserver's private voice preset,
-MP3/Opus gateway and Speaches/faster-whisper transcription service are not included.
+`aiModels: [qwen3-tts-1.7b-customvoice]`. No private voice presets are included.
 
-On the installed system, start the Vulkan audio.cpp service manually after
-installing the weights. It is independent of Gufo and listens only on
-`127.0.0.1:4002`, not on the LAN inference router.
+Start `inference-api.service` to serve the installed speech models on the same
+LAN base URL as the language models: `http://<host>:4000/v1`. The TTS gateway
+streams PCM from the Vulkan audio.cpp backend through FFmpeg. It supports MP3,
+Opus-in-Ogg (`opus` or `ogg`, default Opus), AAC, FLAC, WAV and raw PCM.
 
 ```sh
-sudo systemctl start inference-audio
-curl -fsS http://127.0.0.1:4002/v1/models
-curl -fsS http://127.0.0.1:4002/v1/audio/speech \
+sudo systemctl start inference-api
+base=http://nixos:4000/v1  # Replace nixos with the installed host name or IP.
+curl -fsS "$base/models"
+curl -fsS "$base/audio/speech" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"qwen3-tts-1.7b-customvoice","input":"Hallo, das ist ein Test.","response_format":"wav"}' \
-  -o speech.wav
-sudo systemctl stop inference-audio
+  -d '{"model":"qwen3-tts-1.7b-customvoice","input":"Hallo, das ist ein Test.","response_format":"ogg"}' \
+  -o speech.ogg
+```
+
+## Speech recognition
+
+Select **Faster Whisper Small** in Calamares or use `faster-whisper-small`
+in `aiModels` (about 0.45 GiB of weights). Speaches runs with CPU/INT8 and
+loads the bundled image and pinned model without pulling anything at runtime.
+llama-swap forwards transcription and synthesis to separate local services.
+Only port `4000` is exposed; speech backend ports `4002`–`4004` stay on loopback.
+
+```sh
+curl -fsS "$base/audio/transcriptions" \
+  -F 'file=@input.wav' -F 'model=Systran/faster-whisper-small' -F 'language=de'
 ```
 
 ## Service
@@ -35,6 +60,8 @@ sudo systemctl stop inference-api.service
 The service does not start at boot. llama-swap exposes the OpenAI-compatible API at `http://<host>:4000/v1`
 and starts Gufo on loopback when a request selects `qwen3.8-flash-next`.
 The router only lists models whose required files are readable and match the pinned sizes when the service starts.
+If upgrading from the standalone TTS setup, copy its new `model.inference.yaml`
+from the ISO bundle into the installed model directory to register it with the router.
 Restart `inference-api.service` after adding weights. The listener has no authentication and port 4000 is open, so use it only on
 trusted LANs. Configuration uses two sessions with the model-native 262,144-token context each and DFlash2;
 reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is passed

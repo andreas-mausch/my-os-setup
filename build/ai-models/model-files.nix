@@ -19,12 +19,25 @@ let
       files = builtins.filter (file: file.path != "README.md") component.files;
     }
   );
+  snapshotDirectory =
+    component:
+    "models--${
+      builtins.replaceStrings [ "/" ] [ "--" ] component.source.hf
+    }/snapshots/${component.source.revision}";
+  relativeFile =
+    entry: component: file:
+    pkgs.lib.optionalString (entry.huggingFaceCache or false) "${snapshotDirectory component}/"
+    + (file.destination or file.path);
   filesFor =
-    directory: components:
+    entry: components:
     pkgs.lib.concatMap (
       component:
+      let
+        cached = entry.huggingFaceCache or false;
+        cacheDirectory = builtins.dirOf (builtins.dirOf (snapshotDirectory component));
+      in
       map (file: {
-        name = "${directory}/${file.destination or file.path}";
+        name = "${entry.directory}/${relativeFile entry component file}";
         path = pkgs.fetchurl {
           name = builtins.baseNameOf file.path;
           url =
@@ -33,6 +46,10 @@ let
           sha256 = file.sha256;
         };
       }) component.files
+      ++ pkgs.lib.optional cached {
+        name = "${entry.directory}/${cacheDirectory}/refs/main";
+        path = pkgs.writeText "hf-main-ref" component.source.revision;
+      }
     ) (builtins.attrValues components);
 in
 assert
@@ -46,6 +63,7 @@ assert
           "hyperflow-h3-flash"
           "lustify-krea2-v10-turbo"
           "qwen3-tts-1.7b-customvoice"
+          "faster-whisper-small"
         ]
       );
     }
@@ -65,15 +83,23 @@ pkgs.linkFarm "iso-ai-models" (
     let
       entry = catalog.${id};
       components = manifest.models.${id};
-      files = pkgs.lib.concatMap (component: component.files) (builtins.attrValues components);
       requiredFiles = builtins.listToAttrs (
-        map (file: {
-          name = file.destination or file.path;
-          value = file.size;
-        }) (builtins.filter (file: file.path != "README.md") files)
+        pkgs.lib.concatMap (
+          component:
+          map
+            (file: {
+              name = relativeFile entry component file;
+              value = file.size;
+            })
+            (
+              builtins.filter (
+                file: file.path != "README.md" || (entry.huggingFaceCache or false)
+              ) component.files
+            )
+        ) (builtins.attrValues components)
       );
     in
-    filesFor entry.directory components
+    filesFor entry components
     ++ pkgs.lib.optional (entry ? descriptor) {
       name = "${entry.directory}/model.inference.yaml";
       path = (pkgs.formats.yaml { }).generate "model.inference.yaml" (

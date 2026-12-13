@@ -11,7 +11,7 @@ import yaml
 
 def compile_config(root, gufo, peers=None):
     peers = {name: {**peer, "models": list(peer["models"])} for name, peer in (peers or {}).items()}
-    config = {"healthCheckTimeout": 600, "sendLoadingState": False, "models": {}, "peers": peers}
+    config = {"healthCheckTimeout": 600, "sendLoadingState": False, "captureBuffer": 0, "models": {}, "peers": peers}
     seen = {model for peer in peers.values() for model in peer["models"]}
     policy = {}
 
@@ -55,7 +55,7 @@ def compile_peer_model(data, directory, peers):
     if not isinstance(backend, str) or backend not in peers:
         raise ValueError(f"backend {backend!r} is not a configured peer")
     model_id = data["id"]
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", model_id):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:/[A-Za-z0-9][A-Za-z0-9_.-]*)*", model_id):
         raise ValueError("invalid peer model ID")
 
     def weight(filename):

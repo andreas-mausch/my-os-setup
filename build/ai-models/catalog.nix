@@ -42,12 +42,21 @@
     directory = "video-generation/HyperFlow-H3-Flash";
     descriptor.backend = "sdcpp";
   };
+  faster-whisper-small = {
+    directory = "speech-to-text/faster-whisper-small";
+    huggingFaceCache = true;
+    descriptor = {
+      id = "Systran/faster-whisper-small";
+      backend = "speaches";
+    };
+  };
   "qwen3-tts-1.7b-customvoice" = {
     directory = "text-to-speech/Qwen3-TTS-12Hz-1.7B-CustomVoice";
+    descriptor.backend = "tts";
     audio = {
       family = "qwen3_tts";
       task = "tts";
-      mode = "offline";
+      mode = "streaming";
       default_voice_preset.voice_id = "Vivian";
     };
   };
