@@ -159,7 +159,24 @@ def compile_model(data, directory, gufo):
     return model_id, {"cmd": " ".join(args), "checkEndpoint": "/ready"}
 
 
+def read_api_keys(path):
+    try:
+        keys = Path(path).read_text(encoding="ascii").splitlines()
+    except (OSError, UnicodeError):
+        raise ValueError("cannot read llama-swap API key credential") from None
+    # Exclude whitespace and llama-swap macro syntax from runtime secrets.
+    if not keys or any(not re.fullmatch(r"[A-Za-z0-9_-]{32,}", key) for key in keys):
+        raise ValueError("expected one API key per line (at least 32 ASCII letters, digits, hyphens or underscores)")
+    return keys
+
+
 if __name__ == "__main__":
-    root, gufo, peers_path = sys.argv[1:]
+    root, gufo, peers_path, keys_path = sys.argv[1:]
+    try:
+        keys = read_api_keys(keys_path)
+    except ValueError as error:
+        sys.exit(str(error))
     peers = json.loads(Path(peers_path).read_text())
-    json.dump(compile_config(root, gufo, peers), sys.stdout)
+    config = compile_config(root, gufo, peers)
+    config["apiKeys"] = keys
+    json.dump(config, sys.stdout)

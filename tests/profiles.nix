@@ -122,6 +122,18 @@ let
     assert allowsUnfree { pname = "steam-unwrapped"; } == gaming;
     assert !(allowsUnfree { pname = "unrelated-proprietary-app"; });
     assert (target.systemd.services ? inference-api) == ai;
+    assert (target.systemd.services ? inference-api-key-init) == ai;
+    assert
+      !ai || lib.elem "inference-api-key-init.service" target.systemd.services.inference-api.requires;
+    assert !ai || lib.elem "inference-api-key-init.service" target.systemd.services.inference-api.after;
+    assert !ai || target.systemd.services.inference-api-key-init.serviceConfig.Type == "oneshot";
+    assert !ai || target.systemd.services.inference-api-key-init.wantedBy == [ ];
+    assert !ai || target.systemd.services.inference-api.serviceConfig.RuntimeDirectoryMode == "0700";
+    assert
+      !ai
+      ||
+        target.systemd.services.inference-api.serviceConfig.LoadCredential
+        == "llama-swap-api-keys:/etc/generative-ai/llama-swap-api-keys";
     assert (target.systemd.services ? inference-audio) == ai;
     assert !(live.systemd.services ? inference-audio);
     assert (target.systemd.services ? inference-stt) == ai;

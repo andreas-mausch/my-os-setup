@@ -8,13 +8,37 @@
 }:
 let
   modelsDirectory = config.generative-ai.models.directory;
+  apiKeysFile = "/etc/generative-ai/llama-swap-api-keys";
+  initApiKey = pkgs.writeShellApplication {
+    name = "initialize-llama-swap-api-key";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      key_file=$1
+      if [[ -e "$key_file" || -L "$key_file" ]]; then
+        exit 0
+      fi
+
+      umask 077
+      directory=$(dirname -- "$key_file")
+      install -d -m 0700 -- "$directory"
+      temporary=$(mktemp -- "$directory/.llama-swap-api-keys.XXXXXXXX")
+      trap 'rm -f -- "$temporary"' EXIT
+      key=$(od -An -v -tx1 -N32 /dev/urandom | tr -d ' \n')
+      [[ "$key" =~ ^[a-f0-9]{64}$ ]]
+      printf 'sk-%s\n' "$key" > "$temporary"
+      # Publish the complete file atomically without replacing an existing key.
+      ln -T -- "$temporary" "$key_file"
+    '';
+  };
   peers = pkgs.writeText "inference-peers.json" (builtins.toJSON config.generative-ai.peers);
   start = pkgs.writeShellApplication {
     name = "start-inference-api";
     text = ''
+      umask 077
       ${
         lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))
-      } ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} > "$RUNTIME_DIRECTORY/config.json"
+      } ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} \
+        "$CREDENTIALS_DIRECTORY/llama-swap-api-keys" > "$RUNTIME_DIRECTORY/config.json"
       exec ${pkgs.llama-swap}/bin/llama-swap -listen 0.0.0.0:4000 -config "$RUNTIME_DIRECTORY/config.json"
     '';
   };
@@ -85,7 +109,7 @@ in
       };
     };
     hardware.graphics.enable = true;
-    # The API is unauthenticated; expose it only on a trusted LAN.
+    # API keys are sent over HTTP; expose it only on a trusted LAN.
     networking.firewall.allowedTCPPorts = [ 4000 ];
     nix.settings = import ./cache.nix;
     users.groups.gufo = { };
@@ -117,8 +141,17 @@ in
       "d /var/lib/gufo 0755 gufo gufo -"
       "d ${modelsDirectory} 0755 gufo gufo -"
     ];
+    systemd.services.inference-api-key-init = {
+      description = "Generate the initial llama-swap API key if absent";
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${lib.getExe initApiKey} ${apiKeysFile}";
+      };
+    };
     systemd.services.inference-api = {
       description = "Inference API via llama-swap (manual start)";
+      requires = [ "inference-api-key-init.service" ];
+      after = [ "inference-api-key-init.service" ];
       wants = [
         "inference-audio.service"
         "inference-stt.service"
@@ -133,6 +166,8 @@ in
         ];
         StateDirectory = "gufo";
         RuntimeDirectory = "inference-api";
+        RuntimeDirectoryMode = "0700";
+        LoadCredential = "llama-swap-api-keys:${apiKeysFile}";
         LimitMEMLOCK = "infinity";
         TimeoutStopSec = 60;
         ExecStart = lib.getExe start;

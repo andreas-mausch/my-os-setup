@@ -12,6 +12,7 @@
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
 - [Accept model files from alternative sources](#accept-model-files-from-alternative-sources)
 - [Validate Qwen Image Turbo on Strix Halo](#validate-qwen-image-turbo-on-strix-halo)
+- [Enable HTTPS for the LAN inference API](#enable-https-for-the-lan-inference-api)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
 - [Identify missing workstation modules and tools](#identify-missing-workstation-modules-and-tools)
 - [Verify AMD monitoring on Strix Halo](#verify-amd-monitoring-on-strix-halo)
@@ -20,6 +21,13 @@
 - [Investigate blank tty2 during remote LUKS unlock](#investigate-blank-tty2-during-remote-luks-unlock)
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
+
+## Enable HTTPS for the LAN inference API
+
+- [ ] Serve the llama-swap API over HTTPS so API keys and request contents
+  are encrypted in transit. Decide how LAN clients will trust the certificate,
+  keep private keys out of the repository and ISO, and close direct LAN access
+  to the HTTP listener once HTTPS is in place. Verify audio and chat streaming.
 
 ## Validate Qwen Image Turbo on Strix Halo
 

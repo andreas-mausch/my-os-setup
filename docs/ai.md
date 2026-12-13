@@ -5,15 +5,46 @@ weights are optional during installation and are not part of the installed syste
 
 ## Ports
 
-| TCP  | Service                     | Access               |
-| ---- | --------------------------- | -------------------- |
-| 4000 | llama-swap / OpenAI API     | LAN, unauthenticated |
-| 4001 | sd.cpp (image and video)    | Localhost only       |
-| 4002 | TTS gateway                 | Localhost only       |
-| 4003 | audio.cpp (TTS backend)     | Localhost only       |
-| 4004 | Speaches (speech-to-text)   | Localhost only       |
+| TCP  | Service                     | Access                |
+| ---- | --------------------------- | --------------------- |
+| 4000 | llama-swap / OpenAI API     | LAN, API key required |
+| 4001 | sd.cpp (image and video)    | Localhost only        |
+| 4002 | TTS gateway                 | Localhost only        |
+| 4003 | audio.cpp (TTS backend)     | Localhost only        |
+| 4004 | Speaches (speech-to-text)   | Localhost only        |
 
-LAN clients only need `http://<host>:4000/v1` as their OpenAI API base URL.
+LAN clients use `http://<host>:4000/v1` as their OpenAI API base URL.
+
+## API key setup
+
+On the installed host, start the service. If there is no key file, systemd
+generates a random key and saves it in a root-only file. Retrieve the key
+on the host to configure your client:
+
+```sh
+sudo systemctl start inference-api.service
+sudo cat /etc/generative-ai/llama-swap-api-keys
+```
+
+The key survives service restarts and reboots. An existing file is never
+overwritten; if it is empty or invalid, the service refuses to start.
+Use one key per line (at least 32 ASCII letters, digits, hyphens or
+underscores). To rotate a key, add the new one, restart `inference-api`, migrate
+clients, then remove the old one and restart again. The file is read at runtime;
+do not include it in the repository or ISO.
+
+Set the key in your client's OpenAI API key field. For the examples below,
+read the key into Bash without echoing it or putting it in shell history:
+
+```bash
+read -r -s -p 'API key: ' api_key; printf '\n'
+api_curl() { curl -fsS -H @- "$@" <<< "Authorization: Bearer $api_key"; }
+base=http://nixos:4000/v1  # Replace nixos with the installed host name or IP.
+api_curl "$base/models"
+```
+
+**HTTP only:** The key and request contents travel unencrypted. Use this
+listener only on a trusted LAN; do not forward it to the internet.
 
 ## Speech synthesis
 
@@ -27,10 +58,7 @@ streams PCM from the Vulkan audio.cpp backend through FFmpeg. It supports MP3,
 Opus-in-Ogg (`opus` or `ogg`, default Opus), AAC, FLAC, WAV and raw PCM.
 
 ```sh
-sudo systemctl start inference-api
-base=http://nixos:4000/v1  # Replace nixos with the installed host name or IP.
-curl -fsS "$base/models"
-curl -fsS "$base/audio/speech" \
+api_curl "$base/audio/speech" \
   -H 'Content-Type: application/json' \
   -d '{"model":"qwen3-tts-1.7b-customvoice","input":"Hallo, das ist ein Test.","response_format":"ogg"}' \
   -o speech.ogg
@@ -45,7 +73,7 @@ llama-swap forwards transcription and synthesis to separate local services.
 Only port `4000` is exposed; speech backend ports `4002`–`4004` stay on loopback.
 
 ```sh
-curl -fsS "$base/audio/transcriptions" \
+api_curl "$base/audio/transcriptions" \
   -F 'file=@input.wav' -F 'model=Systran/faster-whisper-small' -F 'language=de'
 ```
 
@@ -62,8 +90,8 @@ and starts Gufo on loopback when a request selects `qwen3.8-flash-next`.
 The router only lists models whose required files are readable and match the pinned sizes when the service starts.
 If upgrading from the standalone TTS setup, copy its new `model.inference.yaml`
 from the ISO bundle into the installed model directory to register it with the router.
-Restart `inference-api.service` after adding weights. The listener has no authentication and port 4000 is open, so use it only on
-trusted LANs. Configuration uses two sessions with the model-native 262,144-token context each and DFlash2;
+Restart `inference-api.service` after adding weights. Configuration uses two
+sessions with the model-native 262,144-token context each and DFlash2;
 reasoning is enabled at low effort with prior reasoning replayed. The BF16 image projector is passed
 explicitly because the layout places it beside the shard directory rather than beside the model file. Stop the
 service before demanding games to release GPU/model memory. Run `gufo diagnose` on actual target hardware.
@@ -233,7 +261,7 @@ access to the files and traversal access to their parent directories. For split 
 keep all shards together. Optional `draft` (DFlash2) and `mmproj` fields point to matching sidecars. For image models,
 use `type: image` and point `model` at the model directory. Backend forwarding is configured in NixOS, not in model descriptors.
 
-Run `sudo systemctl restart inference-api.service` and check `curl http://localhost:4000/v1/models`.
+Run `sudo systemctl restart inference-api.service` and check `api_curl "$base/models"`.
 Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`). No rebuild or lockfile edit is needed.
 
 If copying was declined, download the pinned files separately, verify their checksums and add the descriptor.

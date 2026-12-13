@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,6 +22,24 @@ class RegistryTest(unittest.TestCase):
         path = self.root / f"{name}.inference.yaml"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(yaml.safe_dump(data))
+
+    def test_cli_requires_valid_api_key_credential(self):
+        keys = self.root / "keys"
+        peers = self.root / "peers.json"
+        peers.write_text("{}")
+        command = [sys.executable, str(Path(sys.modules["registry"].__file__)),
+                   str(self.root), "/bin/gufo", str(peers), str(keys)]
+        for invalid in (None, b"", b"short\n", b"${env.KEY}" + b"a" * 32, b"\xff"):
+            with self.subTest(invalid=invalid):
+                if invalid is not None:
+                    keys.write_bytes(invalid)
+                result = subprocess.run(command, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+        expected = ["sk-" + "a" * 32, "sk-" + "b" * 32]
+        keys.write_text("\n".join(expected) + "\n")
+        result = subprocess.run(command, capture_output=True, check=True)
+        self.assertEqual(json.loads(result.stdout)["apiKeys"], expected)
 
     def test_sdcpp_descriptors_register_only_on_the_shared_peer(self):
         self.write("custom/model", id="custom", backend="sdcpp", requiredFiles={"weights.gguf": 3})
