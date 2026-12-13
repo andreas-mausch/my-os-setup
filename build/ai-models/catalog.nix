@@ -50,14 +50,16 @@
       backend = "speaches";
     };
   };
-  "qwen3-tts-1.7b-customvoice" = {
-    directory = "text-to-speech/Qwen3-TTS-12Hz-1.7B-CustomVoice";
+  # Base clones a voice from a reference recording; no built-in voice presets
+  # exist. The reference lives in the server-level voice_dir on the target,
+  # never in this repository or the Nix store.
+  "qwen3-tts-1.7b-base" = {
+    directory = "text-to-speech/Qwen3-TTS-12Hz-1.7B-Base";
     descriptor.backend = "tts";
     audio = {
       family = "qwen3_tts";
       task = "tts";
       mode = "streaming";
-      default_voice_preset.voice_id = "Vivian";
     };
   };
 }

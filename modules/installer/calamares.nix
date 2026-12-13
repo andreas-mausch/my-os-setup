@@ -251,13 +251,13 @@ let
         "Spracherkennungsmodell offline kopieren. Benötigt etwa 0,45 GiB zusätzlichen Speicherplatz.";
       screenshot = "";
     }
-    ++ lib.optional (modelCatalog ? "qwen3-tts-1.7b-customvoice") {
-      id = "qwen3-tts-1.7b-customvoice";
-      name = "Qwen3-TTS 1.7B CustomVoice (text-to-speech, Q8_0)";
-      "name[de]" = "Qwen3-TTS 1.7B CustomVoice (Sprachausgabe, Q8_0)";
-      description = "Copy the speech generation model with built-in voices offline. Requires about 2.6 GiB of additional storage.";
+    ++ lib.optional (modelCatalog ? "qwen3-tts-1.7b-base") {
+      id = "qwen3-tts-1.7b-base";
+      name = "Qwen3-TTS 1.7B Base (text-to-speech, Q8_0)";
+      "name[de]" = "Qwen3-TTS 1.7B Base (Sprachausgabe, Q8_0)";
+      description = "Copy the speech model offline. Clone voices from your own reference recordings; no voices are bundled. Requires about 2.5 GiB of additional storage.";
       "description[de]" =
-        "Sprachmodell mit eingebauten Stimmen offline kopieren. Benötigt etwa 2,6 GiB zusätzlichen Speicherplatz.";
+        "Sprachmodell offline kopieren. Eigene Stimmen per Referenzaufnahme klonen; keine Stimmen enthalten. Benötigt etwa 2,5 GiB zusätzlichen Speicherplatz.";
       screenshot = "";
     };
   };

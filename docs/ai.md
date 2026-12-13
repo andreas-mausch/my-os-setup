@@ -48,9 +48,46 @@ listener only on a trusted LAN; do not forward it to the internet.
 
 ## Speech synthesis
 
-AI/Full bundle **Qwen3-TTS 1.7B CustomVoice Q8_0** with built-in voices as an optional
-offline choice in Calamares (about 2.6 GiB). For a CLI install plan, use
-`aiModels: [qwen3-tts-1.7b-customvoice]`. No private voice presets are included.
+AI/Full bundle **Qwen3-TTS 1.7B Base Q8_0** as an optional offline choice in
+Calamares (about 2.5 GiB). For a CLI install plan, use
+`aiModels: [qwen3-tts-1.7b-base]`. Base clones a voice from a reference
+recording; no voices are bundled.
+
+### Adding your own voice
+
+The audio.cpp backend reads its voice library from
+`/var/lib/generative-ai/tts-voices/`, outside the Nix store. Copy a reference
+recording there as `<name>.wav` — `default.wav` is a sensible name for the
+voice clients should get when they do not pick one — and optionally append a
+`<name>|<transcript>` line to the `prompt_text` file in the same directory;
+the transcript improves cloning quality. Then restart the service:
+
+```sh
+sudo cp default.wav /var/lib/generative-ai/tts-voices/
+echo 'default|Transkript des Referenztexts.' | sudo tee -a /var/lib/generative-ai/tts-voices/prompt_text
+sudo systemctl restart inference-audio.service
+```
+
+Requests name a voice with `"voice": "<name>"`. The repository prescribes no
+default voice; set one without rebuilding by adding an override for the
+gateway service:
+
+```sh
+sudo systemctl edit inference-audio.service
+```
+
+```ini
+[Service]
+Environment=TTS_DEFAULT_VOICE=default
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl restart inference-audio.service
+```
+
+The gateway then fills the name in for voiceless requests. The override lives
+outside the managed configuration; this repository does not track it.
 
 Start `inference-api.service` to serve the installed speech models on the same
 LAN base URL as the language models: `http://<host>:4000/v1`. The TTS gateway
@@ -60,7 +97,7 @@ Opus-in-Ogg (`opus` or `ogg`, default Opus), AAC, FLAC, WAV and raw PCM.
 ```sh
 api_curl "$base/audio/speech" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"qwen3-tts-1.7b-customvoice","input":"Hallo, das ist ein Test.","response_format":"ogg"}' \
+  -d '{"model":"qwen3-tts-1.7b-base","voice":"default","input":"Hallo, das ist ein Test.","response_format":"ogg"}' \
   -o speech.ogg
 ```
 

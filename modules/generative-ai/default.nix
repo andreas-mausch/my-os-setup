@@ -45,15 +45,20 @@ let
   modelCatalog = import ../../build/ai-models/catalog.nix;
   modelManifest =
     (builtins.fromJSON (builtins.readFile ../../build/ai-models/models.lock.json)).models;
-  ttsId = "qwen3-tts-1.7b-customvoice";
+  ttsId = "qwen3-tts-1.7b-base";
   ttsEntry = modelCatalog.${ttsId};
   ttsFile = lib.head modelManifest.${ttsId}.weights.files;
   ttsPath = "${modelsDirectory}/${ttsEntry.directory}/${ttsFile.destination or ttsFile.path}";
+  # Personal voice references never enter the repository or the Nix store.
+  # Users place <name>.wav (and a prompt_text transcript line) here; audio.cpp
+  # resolves a request "voice" name against this library at request time.
+  voicesDirectory = "/var/lib/generative-ai/tts-voices";
   audioConfig = (pkgs.formats.json { }).generate "inference-audio.json" {
     host = "127.0.0.1";
     port = 4003;
     backend = "vulkan";
     lazy_load = true;
+    voice_dir = voicesDirectory;
     models = [
       (
         ttsEntry.audio
@@ -140,6 +145,7 @@ in
     systemd.tmpfiles.rules = [
       "d /var/lib/gufo 0755 gufo gufo -"
       "d ${modelsDirectory} 0755 gufo gufo -"
+      "d ${voicesDirectory} 0755 root root -"
     ];
     systemd.services.inference-api-key-init = {
       description = "Generate the initial llama-swap API key if absent";
@@ -194,6 +200,9 @@ in
         GATEWAY_PORT = "4002";
         TTS_BACKEND = "http://127.0.0.1:4003";
         TTS_STREAM_FORMAT = "audio";
+        # TTS_DEFAULT_VOICE is deliberately not set here: the repository
+        # prescribes no default voice. Users set it through a systemd
+        # override for inference-audio.service (docs/ai.md).
       };
       serviceConfig = {
         DynamicUser = true;

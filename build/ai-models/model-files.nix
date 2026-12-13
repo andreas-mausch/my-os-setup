@@ -62,7 +62,7 @@ assert
           "qwen-image-2.1-turbo"
           "hyperflow-h3-flash"
           "lustify-krea2-v10-turbo"
-          "qwen3-tts-1.7b-customvoice"
+          "qwen3-tts-1.7b-base"
           "faster-whisper-small"
         ]
       );

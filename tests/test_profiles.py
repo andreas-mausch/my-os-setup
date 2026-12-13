@@ -36,7 +36,7 @@ for index in range(1, len(sys.argv), 4):
     assert (modules / "desktop-models.conf").exists() == ai, name
     if ai:
         model_choices = json.loads((modules / "desktop-models.conf").read_text())
-        assert {"qwen3-tts-1.7b-customvoice", "faster-whisper-small"} <= {
+        assert {"qwen3-tts-1.7b-base", "faster-whisper-small"} <= {
             item["id"] for item in model_choices["items"]
         }, name
     assert not (modules / "desktop-copy-models.conf").exists(), name
