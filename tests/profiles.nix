@@ -154,7 +154,8 @@ let
       || lib.elem "d /var/lib/generative-ai/tts-voices 0755 root root -" target.systemd.tmpfiles.rules;
     # The repository prescribes no default voice; users set TTS_DEFAULT_VOICE
     # through a systemd override (docs/ai.md).
-    assert !ai || !builtins.hasAttr "TTS_DEFAULT_VOICE" target.systemd.services.inference-audio.environment;
+    assert
+      !ai || !builtins.hasAttr "TTS_DEFAULT_VOICE" target.systemd.services.inference-audio.environment;
     assert !(target.systemd.services ? gufo);
     assert (target.users.users ? gufo) == ai;
     assert

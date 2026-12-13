@@ -57,16 +57,20 @@ recording; no voices are bundled.
 
 The audio.cpp backend reads its voice library from
 `/var/lib/generative-ai/tts-voices/`, outside the Nix store. Copy a reference
-recording there as `<name>.wav` — `default.wav` is a sensible name for the
-voice clients should get when they do not pick one — and optionally append a
-`<name>|<transcript>` line to the `prompt_text` file in the same directory;
-the transcript improves cloning quality. Then restart the service:
+recording there as `<name>.wav` and add a `<name>|<transcript>` line to the
+`prompt_text` file in the same directory. The default cloning mode requires
+the transcript to match what is spoken in the recording. This example uses
+`default` as the voice name:
 
 ```sh
 sudo cp default.wav /var/lib/generative-ai/tts-voices/
 echo 'default|Transkript des Referenztexts.' | sudo tee -a /var/lib/generative-ai/tts-voices/prompt_text
 sudo systemctl restart inference-audio.service
 ```
+
+To use a recording without a transcript, include
+`"options": {"x_vector_only_mode": true}` in the speech request. This uses
+only the speaker embedding instead of the default cloning mode.
 
 Requests name a voice with `"voice": "<name>"`. The repository prescribes no
 default voice; set one without rebuilding by adding an override for the
