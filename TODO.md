@@ -3,21 +3,39 @@
 **Contents**
 
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
-- [Install from a host over SSH](#install-from-a-host-over-ssh)
+- [Evaluate host-side disk preparation over SSH](#evaluate-host-side-disk-preparation-over-ssh)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
-- [Carry live-session Wi-Fi credentials into the installed system](#carry-live-session-wi-fi-credentials-into-the-installed-system)
+- [Investigate Wi-Fi autoconnect after installation](#investigate-wi-fi-autoconnect-after-installation)
 - [Tag joint flake and module releases](#tag-joint-flake-and-module-releases)
 - [Generate separate SBOMs for target systems and live ISOs](#generate-separate-sboms-for-target-systems-and-live-isos)
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
 - [Accept model files from alternative sources](#accept-model-files-from-alternative-sources)
+- [Validate Qwen Image Turbo on Strix Halo](#validate-qwen-image-turbo-on-strix-halo)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
 - [Identify missing workstation modules and tools](#identify-missing-workstation-modules-and-tools)
-- [Add AMD monitoring tools for Strix Halo](#add-amd-monitoring-tools-for-strix-halo)
+- [Verify AMD monitoring on Strix Halo](#verify-amd-monitoring-on-strix-halo)
 - [Measure VM test bottlenecks before optimizing](#measure-vm-test-bottlenecks-before-optimizing)
 - [Revisit Plymouth password-label redraw if prioritized](#revisit-plymouth-password-label-redraw-if-prioritized)
+- [Investigate blank tty2 during remote LUKS unlock](#investigate-blank-tty2-during-remote-luks-unlock)
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
+
+## Validate Qwen Image Turbo on Strix Halo
+
+- [ ] Benchmark Qwen-Image-2.1-Turbo Q4_K_M on sd.cpp/Vulkan without
+  HyperFlow running and compare it with the old Gufo deployment on Strix Halo
+  with Qwen4 loaded. Measure peak memory, cold-start time to first image,
+  and warm generation time at matching resolutions using each model's
+  recommended sampling settings. Use the [historical Gufo timings](docs/benchmarks/qwen-image-2.1-gufo-rocm-strix-halo.md)
+  as context, not as a substitute for matching measurements.
+- [ ] Check small text, fine textures, and whether targeted edits preserve
+  untouched areas. If Q4 shows visible regressions, compare against Q5 with
+  the same text encoder, VAE, and sampling settings to isolate quantization.
+- [ ] If existing clients still use `/v1/images/generations` or
+  `/v1/images/edits`, migrate them to the native `img_gen` endpoint and
+  verify generation and reference-based editing. The new API is not a
+  drop-in replacement.
 
 ## Evaluate a TUI installer for SSH provisioning
 
@@ -26,15 +44,12 @@
   confirmation. Keep target modules UI-independent. Reassess flake support in
   candidates such as nixos-wizard; see [ADR 0001](docs/decisions/0001-installation-interface.md).
 
-## Install from a host over SSH
+## Evaluate host-side disk preparation over SSH
 
-- [ ] Support installation from a host onto a target booted into a minimal
-  live or rescue system with SSH, without the Desktop ISO or Calamares.
-- [ ] Have the host prepare and mount the explicitly selected target disk
-  over SSH as a separate step, build and transfer the NixOS system closure,
-  and invoke `my-os-install` on the target to finish installation.
-- [ ] Verify installation and boot from the target disk without the target
-  needing internet access.
+- [ ] Decide whether to add a separate host-side step to partition, format,
+  and mount an explicitly selected target disk over SSH. The existing
+  [SSH installer](docs/nixos-install-via-ssh.md) assumes the disk is already
+  prepared and mounted; reboot also remains manual.
 
 ## Validate manual partitioning in Calamares
 
@@ -43,13 +58,11 @@
   configuration. Keep manual partitioning disabled until manual layouts,
   including LUKS, are validated. Document options that remain unavailable.
 
-## Carry live-session Wi-Fi credentials into the installed system
+## Investigate Wi-Fi autoconnect after installation
 
-- [x] When the user connects to Wi-Fi in the live session, transfer that
-  connection profile and its credentials to the installed system so it can
-  reconnect after reboot without another password prompt. Keep credentials in
-  protected target-side storage, out of the Nix Store, install plan and logs.
-- [ ] Verify reconnection after reboot without the live ISO on Wi-Fi hardware.
+- [ ] Find out why the saved profile did not autoconnect on the Bosgame M5.
+  Manually selecting it on the installed system worked without a password
+  prompt. Verify automatic connection after reboot without the live ISO.
 
 ## Tag joint flake and module releases
 
@@ -113,10 +126,8 @@
   installer selection of Desktop + Development + Virtualization with optional
   Gaming and AI instead of separate ISOs for each combination.
 
-## Add AMD monitoring tools for Strix Halo
+## Verify AMD monitoring on Strix Halo
 
-- [x] Have the shared installer add `amdgpu_top` when it detects a GPU using
-  the `amdgpu` driver. Base includes `lm_sensors` on all hardware.
 - [ ] Verify GPU utilization with `amdgpu_top` and check which temperature,
   power and fan readings are exposed on the hardware with `sensors`.
 
@@ -131,6 +142,17 @@
 
 - [ ] Revisit inconsistent Plymouth password-label redraw only if prioritized;
   see the [VT return investigation](docs/issues/2026-12-05_plymouth-vt-return.md).
+
+## Investigate blank tty2 during remote LUKS unlock
+
+- [ ] On the Bosgame M5, switching to `tty2` with `Ctrl+Alt+F2` during
+  the LUKS prompt showed a black screen or a frozen image, depending on
+  whether Plymouth was visible. Pressing `Esc` did not reveal the expected
+  Wi-Fi and network logs. SSH on port 2222 remained reachable after the
+  screen stopped updating, so the initramfs was still running.
+- [ ] At the next suitable reboot, test once without Plymouth. If `tty2`
+  is still blank, verify VT switching and initramfs journal forwarding to
+  `/dev/tty2` separately. Plymouth is a suspected cause, not a confirmed one.
 
 ## Review Firefox Privacy-Handbuch settings before migrating
 
