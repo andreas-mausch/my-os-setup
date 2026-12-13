@@ -3,6 +3,27 @@
 [Project overview](../README.md). AI/Full install a manually started, LAN-exposed inference API on port 4000;
 weights are optional during installation and are not part of the installed system's package closure.
 
+## Speech synthesis
+
+AI/Full bundle **Qwen3-TTS 1.7B CustomVoice Q8_0** with built-in voices as an optional
+offline choice in Calamares (about 2.6 GiB). For a CLI install plan, use
+`aiModels: [qwen3-tts-1.7b-customvoice]`. The homeserver's private voice preset,
+MP3/Opus gateway and Speaches/faster-whisper transcription service are not included.
+
+On the installed system, start the Vulkan audio.cpp service manually after
+installing the weights. It is independent of Gufo and listens only on
+`127.0.0.1:4002`, not on the LAN inference router.
+
+```sh
+sudo systemctl start inference-audio
+curl -fsS http://127.0.0.1:4002/v1/models
+curl -fsS http://127.0.0.1:4002/v1/audio/speech \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-tts-1.7b-customvoice","input":"Hallo, das ist ein Test.","response_format":"wav"}' \
+  -o speech.wav
+sudo systemctl stop inference-audio
+```
+
 ## Service
 
 ```bash

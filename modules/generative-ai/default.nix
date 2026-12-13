@@ -12,9 +12,33 @@ let
   start = pkgs.writeShellApplication {
     name = "start-inference-api";
     text = ''
-      ${lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))} ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} > "$RUNTIME_DIRECTORY/config.json"
+      ${
+        lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))
+      } ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} > "$RUNTIME_DIRECTORY/config.json"
       exec ${pkgs.llama-swap}/bin/llama-swap -listen 0.0.0.0:4000 -config "$RUNTIME_DIRECTORY/config.json"
     '';
+  };
+  modelCatalog = import ../../build/ai-models/catalog.nix;
+  modelManifest =
+    (builtins.fromJSON (builtins.readFile ../../build/ai-models/models.lock.json)).models;
+  ttsId = "qwen3-tts-1.7b-customvoice";
+  ttsEntry = modelCatalog.${ttsId};
+  ttsFile = lib.head modelManifest.${ttsId}.weights.files;
+  ttsPath = "${modelsDirectory}/${ttsEntry.directory}/${ttsFile.destination or ttsFile.path}";
+  audioConfig = (pkgs.formats.json { }).generate "inference-audio.json" {
+    host = "127.0.0.1";
+    port = 4002;
+    backend = "vulkan";
+    lazy_load = true;
+    models = [
+      (
+        ttsEntry.audio
+        // {
+          id = ttsId;
+          path = ttsPath;
+        }
+      )
+    ];
   };
 in
 {
@@ -92,6 +116,15 @@ in
         LimitMEMLOCK = "infinity";
         TimeoutStopSec = 60;
         ExecStart = lib.getExe start;
+      };
+    };
+    systemd.services.inference-audio = {
+      description = "Local speech synthesis via audio.cpp (manual start)";
+      unitConfig.ConditionPathExists = ttsPath;
+      serviceConfig = {
+        DynamicUser = true;
+        SupplementaryGroups = [ "render" ];
+        ExecStart = "${audioCppPackage}/bin/audiocpp_server --config ${audioConfig} --no-ui";
       };
     };
   };

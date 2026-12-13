@@ -42,4 +42,13 @@
     directory = "video-generation/HyperFlow-H3-Flash";
     descriptor.backend = "sdcpp";
   };
+  "qwen3-tts-1.7b-customvoice" = {
+    directory = "text-to-speech/Qwen3-TTS-12Hz-1.7B-CustomVoice";
+    audio = {
+      family = "qwen3_tts";
+      task = "tts";
+      mode = "offline";
+      default_voice_preset.voice_id = "Vivian";
+    };
+  };
 }

@@ -122,6 +122,15 @@ let
     assert allowsUnfree { pname = "steam-unwrapped"; } == gaming;
     assert !(allowsUnfree { pname = "unrelated-proprietary-app"; });
     assert (target.systemd.services ? inference-api) == ai;
+    assert (target.systemd.services ? inference-audio) == ai;
+    assert !(live.systemd.services ? inference-audio);
+    assert !ai || target.systemd.services.inference-audio.wantedBy == [ ];
+    assert !ai || !(lib.elem 4002 target.networking.firewall.allowedTCPPorts);
+    assert
+      !ai
+      ||
+        customAI.config.systemd.services.inference-audio.unitConfig.ConditionPathExists
+        == "/srv/ai/models/text-to-speech/Qwen3-TTS-12Hz-1.7B-CustomVoice/qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf";
     assert !(target.systemd.services ? gufo);
     assert (target.users.users ? gufo) == ai;
     assert

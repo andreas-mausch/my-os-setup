@@ -199,6 +199,22 @@
         ]
       }
     },
+    "qwen3-tts-1.7b-customvoice": {
+      "weights": {
+        "source": {
+          "hf": "audio-cpp/audio.cpp-gguf",
+          "revision": "d10b30545a7488e023baf7e34833c26a431734d7"
+        },
+        "files": [
+          {
+            "path": "Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF/qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf",
+            "destination": "qwen3-tts-12hz-1.7b-customvoice-q8_0.gguf",
+            "size": 2817055200,
+            "sha256": "c8ac3f94b6e73f137c0e7ecc9270bc8faec7a476ff799b87e48844d1d0987ac3"
+          }
+        ]
+      }
+    },
     "hyperflow-h3-flash": {
       "checkpoints": {
         "source": { "hf": "VideoRebirthAI/hyperflow-h3-flash", "revision": "6834923e1a9ca4d15a2349a622b6677bea1404cb" },

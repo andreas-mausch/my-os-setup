@@ -34,6 +34,9 @@ for index in range(1, len(sys.argv), 4):
     assert ("packagechooser@models" in shown) == ai, name
     assert jobs == ["desktop@validate", "partition", "mount", "desktop@install", "umount"], name
     assert (modules / "desktop-models.conf").exists() == ai, name
+    if ai:
+        model_choices = json.loads((modules / "desktop-models.conf").read_text())
+        assert any(item["id"] == "qwen3-tts-1.7b-customvoice" for item in model_choices["items"]), name
     assert not (modules / "desktop-copy-models.conf").exists(), name
     install = json.loads((modules / "desktop-install.conf").read_text())
     validate = json.loads((modules / "desktop-validate.conf").read_text())

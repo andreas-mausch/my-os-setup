@@ -241,6 +241,15 @@ let
       "description[de]" =
         "Beide Videomodelle mit gemeinsamem Textencoder und VAEs offline kopieren. Benötigt etwa 40 GiB zusätzlichen Speicherplatz.";
       screenshot = "";
+    }
+    ++ lib.optional (modelCatalog ? "qwen3-tts-1.7b-customvoice") {
+      id = "qwen3-tts-1.7b-customvoice";
+      name = "Qwen3-TTS 1.7B CustomVoice (text-to-speech, Q8_0)";
+      "name[de]" = "Qwen3-TTS 1.7B CustomVoice (Sprachausgabe, Q8_0)";
+      description = "Copy the speech generation model with built-in voices offline. Requires about 2.6 GiB of additional storage.";
+      "description[de]" =
+        "Sprachmodell mit eingebauten Stimmen offline kopieren. Benötigt etwa 2,6 GiB zusätzlichen Speicherplatz.";
+      screenshot = "";
     };
   };
   partitionSettings = yaml "partition.conf" {
