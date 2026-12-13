@@ -145,7 +145,9 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(choice=choice):
                 context = {}
                 spice = "spice" if choice else None
+                map_choice = "copy" if code else ""
                 gs = self.storage(packagechooser_models=choice, packagechooser_ssh="ssh",
+                                  packagechooser_maps=map_choice,
                                   packagechooser_spice=spice)
 
                 def start(command, **kwargs):
@@ -153,6 +155,7 @@ class AdapterTests(unittest.TestCase):
                     self.assertIn("--progress-events", command)
                     plan = json.loads(Path(command[command.index("--plan") + 1]).read_text())
                     self.assertEqual(plan["aiModels"], sorted(choice.split(",")) if choice else [])
+                    self.assertEqual(plan["copyOfflineMaps"], bool(map_choice))
                     self.assertEqual(plan["ssh"], ["ssh"])
                     self.assertEqual(plan["guestIntegration"], spice)
                     self.assertNotIn("spice", plan)
@@ -169,11 +172,80 @@ class AdapterTests(unittest.TestCase):
                 with patch.object(adapter, "host"), patch.object(adapter.subprocess, "Popen", side_effect=start):
                     if code:
                         with self.assertRaises(subprocess.CalledProcessError):
-                            adapter.deploy(gs, {"modelCatalog": catalog}, context)
+                            adapter.deploy(gs, {"modelCatalog": catalog, "withMaps": True}, context)
                         self.assertTrue(context["modelsFailed"])
                     else:
                         adapter.deploy(gs, {"modelCatalog": catalog}, context)
                     child.__enter__.return_value.stdin.write.assert_called_once_with(gs.value("password") + "\n")
+
+    def test_offline_map_selection_requires_a_bundle(self):
+        self.assertFalse(adapter.copy_maps_selected(self.storage(), True))
+        with self.assertRaisesRegex(ValueError, "Invalid offline map selection"):
+            adapter.copy_maps_selected(self.storage(packagechooser_maps="copy"), False)
+        with self.assertRaisesRegex(ValueError, "does not include offline maps"):
+            installer_engine.offline_map_files({"copyOfflineMaps": True}, {})
+        with self.assertRaisesRegex(ValueError, "must be true or false"):
+            installer_engine.offline_map_files({"copyOfflineMaps": "yes"}, {})
+
+    def test_offline_map_bundle_is_validated_and_copied(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bundle = Path(directory) / "bundle"
+            bundle.mkdir()
+            content = {"my-region.obf": b"map", "another-region.wiki.obf": b"wiki"}
+            for name, data in content.items():
+                (bundle / name).write_bytes(data)
+            manifest = bundle / "manifest.json"
+            manifest.write_text(json.dumps({name: len(data) for name, data in content.items()}))
+            config = {"offlineMaps": str(bundle)}
+            self.assertEqual(installer_engine.offline_map_files({}, config), [])
+            plan = {"copyOfflineMaps": True}
+            files = installer_engine.offline_map_files(plan, config)
+            root = Path(directory) / "target"
+            progress = Mock()
+            engine = installer_engine.Installer(lambda *args: subprocess.run(args, check=True), progress, Mock(), str)
+            engine.copy_offline_maps(root, files, {})
+            copied = root / "var/lib/offline-maps"
+            self.assertEqual({path.name: path.read_bytes() for path in copied.iterdir()}, content)
+            progress.assert_called_with(1.0)
+            (bundle / next(iter(content))).write_bytes(b"")
+            with self.assertRaisesRegex(ValueError, "bundle is incomplete or invalid"):
+                installer_engine.offline_map_files(plan, config)
+
+    def test_cli_checks_map_space_before_installing_and_again_before_copying(self):
+        import io
+
+        gib = 1024**3
+        for available_at_start, expected_code in [(8, 1), (32, 21)]:
+            with self.subTest(available_at_start=available_at_start), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                plan = root / "plan.yaml"
+                plan.write_text(json.dumps({"version": 1, "username": "test", "fullname": "Test",
+                                            "hostname": "test", "timezone": "UTC", "locale": "en_US",
+                                            "keyboardLayouts": ["us"], "copyOfflineMaps": True}))
+                (root / "image.json").write_text('{"target": "full"}')
+                args = ["my-os-install", "--root", str(root), "--plan", str(plan)]
+                stats = [SimpleNamespace(f_bavail=blocks, f_frsize=gib) for blocks in (available_at_start, 8)]
+                error_output = io.StringIO()
+                with patch.object(sys, "argv", args), patch.object(sys, "stdin", io.StringIO("long-password\n")), \
+                        patch.object(sys, "stderr", error_output), \
+                        patch.dict(sys.modules, {"yaml": SimpleNamespace(safe_load=json.loads)}), \
+                        patch.object(installer_engine, "__file__", str(root / "installer_engine.py")), \
+                        patch.object(installer_engine.os, "geteuid", return_value=0), \
+                        patch.object(installer_engine.os, "statvfs", side_effect=stats), \
+                        patch.object(installer_engine, "validate_target"), \
+                        patch.object(installer_engine.subprocess, "run"), \
+                        patch.object(installer_engine, "carry_live_wifi"), \
+                        patch.object(installer_engine.Installer, "deploy_system") as deploy, \
+                        patch.object(installer_engine.Installer, "copy_file") as copy, \
+                        patch.object(installer_engine, "offline_map_files", return_value=[(root / "map.obf", 16 * gib)]):
+                    self.assertEqual(installer_engine.cli(), expected_code)
+                self.assertIn("16.0 GiB required, 8.0 GiB available", error_output.getvalue())
+                copy.assert_not_called()
+                if expected_code == 1:
+                    deploy.assert_not_called()
+                else:
+                    deploy.assert_called_once()
+                    self.assertIn("NixOS was installed; offline map copying is incomplete", error_output.getvalue())
 
     def deploy_system(self, gs, config):
         installation = adapter.identity(gs) | {"variant": config.get("target", "desktop")}
@@ -492,7 +564,7 @@ class AdapterTests(unittest.TestCase):
                                            "modelCatalog": {"qwen3.8-flash-next": "flash-next-q4"},
                                            "modelsDirectory": "/var/lib/generative-ai/models"}
             with patch.object(adapter, "host") as host, patch.object(adapter, "deploy") as deploy, \
-                    patch.object(adapter.installer, "copy_model_file") as copy, \
+                    patch.object(adapter.installer, "copy_file") as copy, \
                     patch.object(calamares.utils, "debug") as debug, \
                     patch.object(calamares.job, "setprogress") as progress:
                 self.assertIsNone(adapter.run())
@@ -525,10 +597,10 @@ class AdapterTests(unittest.TestCase):
                         subprocess.TimeoutExpired("cp", 0.25), exit_code]
                     if exit_code:
                         with self.assertRaises(subprocess.CalledProcessError) as raised:
-                            adapter.installer.copy_model_file(source, target, 8, 16)
+                            adapter.installer.copy_file(source, target, 8, 16)
                         self.assertEqual(raised.exception.returncode, exit_code)
                     else:
-                        adapter.installer.copy_model_file(source, target, 8, 16)
+                        adapter.installer.copy_file(source, target, 8, 16)
                     progress.assert_called_once_with(0.75)
 
     def test_model_copy_speed_reports_every_three_seconds_across_files(self):
@@ -560,7 +632,7 @@ class AdapterTests(unittest.TestCase):
             (models / "flash-next-q4").mkdir()
             (models / "flash-next-q4/weights.gguf").write_bytes(b"weights")
             with patch.object(adapter, "host") as host, \
-                    patch.object(adapter.installer, "copy_model_file") as copy, \
+                    patch.object(adapter.installer, "copy_file") as copy, \
                     patch.object(calamares.utils, "debug") as debug:
                 adapter.copy_models(self.storage(packagechooser_models="qwen3.8-flash-next"), {"models": temporary,
                                     "modelCatalog": {"qwen3.8-flash-next": "flash-next-q4"},
@@ -580,7 +652,7 @@ class AdapterTests(unittest.TestCase):
             qwen = models / "text-generation/Qwen3.8-Flash-Next"
             qwen.mkdir(parents=True)
             (qwen / "UD-Q4_K_XL").symlink_to(weights, target_is_directory=True)
-            with patch.object(adapter, "host"), patch.object(adapter.installer, "copy_model_file") as copy:
+            with patch.object(adapter, "host"), patch.object(adapter.installer, "copy_file") as copy:
                 adapter.copy_models(self.storage(packagechooser_models="qwen3.8-flash-next"), {"models": str(models),
                                     "modelCatalog": {"qwen3.8-flash-next": "text-generation/Qwen3.8-Flash-Next"},
                                     "modelsDirectory": "/var/lib/generative-ai/models"}, {})

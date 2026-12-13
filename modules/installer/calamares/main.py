@@ -92,6 +92,7 @@ def install_progress(line, phases, context):
         "install": _("System installation"),
         "finalize": _("Preserving initial system generation"),
         "models": _("Copying model weights"),
+        "maps": _("Copying offline maps"),
     }[phase]
     phase_progress(phases, phase, fraction)
     return phase
@@ -150,9 +151,19 @@ def model_choices(gs, catalog):
     return sorted(selected)
 
 
-def validate_selection(gs, model_catalog=None):
+def copy_maps_selected(gs, with_maps):
+    selection = gs.value("packagechooser_maps")
+    if not selection:
+        return False
+    if selection != "copy" or not with_maps:
+        raise ValueError(_("Invalid offline map selection."))
+    return True
+
+
+def validate_selection(gs, model_catalog=None, with_maps=False):
     ssh_choices(gs)
     model_choices(gs, model_catalog or {})
+    copy_maps_selected(gs, with_maps)
     if gs.value("firmwareType") != "efi":
         raise ValueError(_("Boot the USB drive in UEFI mode; disable Secure Boot."))
     choices = gs.value("partitionChoices") or {}
@@ -223,6 +234,7 @@ def deploy(gs, config, context=None):
         "guestIntegration": "spice" if gs.value("packagechooser_spice") == "spice" else None,
         "ssh": sorted(ssh_choices(gs)),
         "aiModels": model_choices(gs, config.get("modelCatalog", {})),
+        "copyOfflineMaps": copy_maps_selected(gs, config.get("withMaps", False)),
     }
     context["phase"] = _("System installation")
     try:
@@ -232,6 +244,8 @@ def deploy(gs, config, context=None):
     phases = dict.fromkeys(("prepare", "install", "finalize"), 0)
     if plan["aiModels"]:
         phases["models"] = 0
+    if plan["copyOfflineMaps"]:
+        phases["maps"] = 0
     store_copy = StoreCopyProgress(lambda fraction: phase_progress(phases, "install", fraction),
                                    estimated_total)
     tracking_copy = False
@@ -266,6 +280,8 @@ def deploy(gs, config, context=None):
                 error.diagnostics_path = log.name
                 if code == 20:
                     context["modelsFailed"] = True
+                if code == 21:
+                    context["mapsFailed"] = True
                 raise error
     progress(1.0)
 
@@ -328,7 +344,8 @@ def run():
     installation_started = stage in {"install", "models"}
     try:
         gs = libcalamares.globalstorage
-        validate_selection(gs, libcalamares.job.configuration.get("modelCatalog", {}))
+        config = libcalamares.job.configuration
+        validate_selection(gs, config.get("modelCatalog", {}), config.get("withMaps", False))
         if stage == "validate" and "initramfs" in ssh_choices(gs):
             host(REMOTE_UNLOCK_HARDWARE, "--help", capture=True)
             host(REMOTE_UNLOCK_PROVISION, "--help", capture=True)
@@ -366,13 +383,20 @@ def run():
         phase = context["phase"]
         logger.error("Desktop installer: %s: %s", phase, detail)
         state = (
+            _("NixOS has already been installed; offline map copying is incomplete. Do not reformat to retry.")
+            if context.get("mapsFailed") else
             _("NixOS has already been installed; model copying is incomplete. Do not reinstall or format the disk to retry the model copy.")
             if stage == "models" or context.get("modelsFailed") else
             _("The target disk has already been partitioned; installation is incomplete. Do not reinstall or format again without checking the disk first.")
             if installation_started else
             _("Preflight checks failed before partitioning.")
         )
-        title = _("Model copying failed") if stage == "models" or context.get("modelsFailed") else _("NixOS installation failed")
+        if context.get("mapsFailed"):
+            title = _("Offline map copying failed")
+        elif stage == "models" or context.get("modelsFailed"):
+            title = _("Model copying failed")
+        else:
+            title = _("NixOS installation failed")
         diagnostics_path = getattr(error, "diagnostics_path", None)
         excerpt = diagnostic_excerpt(diagnostics_path)
         original_error = (

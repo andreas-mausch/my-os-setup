@@ -145,6 +145,7 @@ keyboardLayouts: [eu, de]
 ssh: []
 guestIntegration: null
 copyAiModelWeights: false
+copyOfflineMaps: false
 ```
 
 Supply the new user's password as one line on stdin from a protected file
@@ -165,6 +166,8 @@ fails instead of prompting. The ISO determines the installed profile.
 - `guestIntegration`: `null` or an omitted field disables guest integration.
   Set to `"spice"` to enable it when a SPICE channel is present.
 - `copyAiModelWeights`: Set to `true` only on an ISO that includes the weights.
+- `copyOfflineMaps`: Set to `true` on a [map-enabled ISO](docs/building.md#iso-with-offline-maps)
+  to copy all bundled `.obf` files, including any Wikipedia maps, to `/var/lib/offline-maps`.
 
 ### Prepare an encrypted test disk over SSH
 

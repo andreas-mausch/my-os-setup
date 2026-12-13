@@ -93,6 +93,7 @@
         full = {
           profile = ./profiles/full.nix;
           ai = true;
+          offlineMaps = true;
         };
       };
       mkTarget =
@@ -137,6 +138,7 @@
             system
             name
             profileSpec
+            offlineMapsPackage
             ssh-keys
             repository
             docsets
@@ -146,6 +148,7 @@
           mkTarget = mkTarget name profileSpec;
         };
       builds = builtins.mapAttrs mkProfile profiles;
+      offlineMapsPackage = import ./build/offline-maps { inherit pkgs; };
     in
     {
       nixosConfigurations =
@@ -186,6 +189,7 @@
           calamares-extensions = builds.full.calamaresExtensions;
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
+          offline-maps = offlineMapsPackage;
           docset-mcp = import ./modules/development/docset-mcp/package.nix {
             inherit pkgs;
             src = docset-mcp;

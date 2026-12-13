@@ -13,6 +13,7 @@
   name,
   profileSpec,
   ssh-keys,
+  offlineMapsPackage,
   repository,
   docsets,
   docset-mcp,
@@ -60,8 +61,14 @@ let
   modelFiles = import ./ai-models/model-files.nix {
     inherit pkgs gufo;
   };
+  mapFiles = if profileSpec.offlineMaps or false then offlineMapsPackage else null;
   installerInputs = {
-    inherit pkgs lib offlineSource;
+    inherit
+      pkgs
+      lib
+      offlineSource
+      mapFiles
+      ;
     repositoryRemote = "https://github.com/${projectSource.owner}/${projectSource.repo}.git";
     variantName = name;
     modelFiles = if profileSpec.ai then modelFiles else null;
@@ -71,11 +78,14 @@ let
       builtins.mapAttrs (_: entry: entry.directory) (import ./ai-models/catalog.nix)
     );
   };
-  installerCli = import ../modules/installer/cli.nix installerInputs;
+  installerCli = import ../modules/installer/cli.nix (installerInputs // { mapFiles = null; });
+  isoInstallerCli =
+    if mapFiles == null then installerCli else import ../modules/installer/cli.nix installerInputs;
   calamares = import ../modules/installer/calamares.nix (
     installerInputs
     // {
-      inherit installerCli offlineSystem;
+      inherit offlineSystem;
+      installerCli = isoInstallerCli;
       sshKeysFile = ssh-keys + "/authorized_keys";
       withModels = profileSpec.ai;
     }
@@ -86,12 +96,12 @@ let
     specialArgs = {
       inherit
         calamaresExtensions
-        installerCli
         offlineSystem
         offlineTools
         repository
         ;
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
+      installerCli = isoInstallerCli;
       homeManager = home-manager;
       sshKeysFile = ssh-keys + "/authorized_keys";
       modelFiles = if profileSpec.ai then modelFiles else null;

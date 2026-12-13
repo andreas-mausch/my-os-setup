@@ -296,7 +296,7 @@ class Installer:
         self.host("rm", destination / "repository")
 
 
-    def copy_model_file(self, source, target, completed, total, report=None):
+    def copy_file(self, source, target, completed, total, report=None):
         # Reset an existing file so its old size cannot inflate retry progress.
         self.host("install", "-m", "0644", "/dev/null", target)
         command = list(self.copy_prefix) + ["cp", "--reflink=never", "-L", str(source), str(target)]
@@ -315,6 +315,22 @@ class Installer:
                 break
         if report is not None:
             report(completed + source.stat().st_size)
+
+
+    def copy_offline_maps(self, root, files, context):
+        context["phase"] = self.translate("Copying offline maps")
+        destination = root / OFFLINE_MAPS_DIRECTORY
+        total = sum(size for _, size in files)
+        check_offline_map_space(destination, total)
+        self.host("install", "-d", "-m", "0755", destination)
+        completed = 0
+        for source, size in files:
+            with tempfile.TemporaryDirectory(prefix=".copy-", dir=destination) as staging:
+                target = Path(staging) / source.name
+                self.copy_file(source, target, completed, total)
+                target.replace(destination / source.name)
+            completed += size
+            self.progress(completed / total)
 
 
     def model_copy_reporter(self, total):
@@ -366,7 +382,7 @@ class Installer:
                 name=str(relative), bytes=size, gib=size / 1024**3,
                 target=str(models_directory / relative)))
             self.host("mkdir", "-p", target.parent)
-            self.copy_model_file(source, target, completed, total, report)
+            self.copy_file(source, target, completed, total, report)
             completed += size
             self.progress(min(0.99, completed / total))
         self.host("chmod", "-R", "u+rwX,go+rX,go-w", target_models)
@@ -407,6 +423,57 @@ def validate_target(host, root, remote_unlock):
             raise InstallerInputError('Cannot verify root encryption. Check the mounts or remove "initramfs" from "ssh".')
         if "crypt" not in types:
             raise InstallerInputError('Initramfs SSH requires an encrypted target root. Remove "initramfs" from "ssh" to install without it.')
+
+
+OFFLINE_MAPS_DIRECTORY = Path("var/lib/offline-maps")
+
+
+class OfflineMapSpaceError(Exception):
+    pass
+
+
+def check_offline_map_space(destination, required):
+    # The target directory may not exist until activation. Check its filesystem.
+    while True:
+        try:
+            stats = os.statvfs(destination)
+            break
+        except FileNotFoundError:
+            if destination == destination.parent:
+                raise
+            destination = destination.parent
+    available = stats.f_bavail * stats.f_frsize
+    if required > available:
+        raise OfflineMapSpaceError(
+            f"Not enough space for offline maps: {required / 1024**3:.1f} GiB required, "
+            f"{available / 1024**3:.1f} GiB available. Free up space or deselect offline maps."
+        )
+
+
+def offline_map_files(plan, config):
+    selected = plan.get("copyOfflineMaps", False)
+    if type(selected) is not bool:
+        raise InstallerInputError('"copyOfflineMaps" must be true or false.')
+    if not selected:
+        return []
+    if not config.get("offlineMaps"):
+        raise InstallerInputError("This ISO does not include offline maps.")
+    directory = Path(config["offlineMaps"])
+    try:
+        manifest = json.loads((directory / "manifest.json").read_text())
+        if not isinstance(manifest, dict) or not manifest:
+            raise ValueError
+        files = []
+        for name, size in sorted(manifest.items()):
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.obf", name):
+                raise ValueError
+            path = directory / name
+            if type(size) is not int or size <= 0 or not path.is_file() or path.stat().st_size != size:
+                raise ValueError
+            files.append((path, size))
+        return files
+    except (OSError, ValueError):
+        raise InstallerInputError("The ISO's offline map bundle is incomplete or invalid.") from None
 
 
 def cli():
@@ -524,11 +591,14 @@ def cli():
             models = bool(directories)
         if models and (not config.get("models") or not Path(config["models"]).is_dir()):
             raise InstallerInputError('This ISO has no model weights. Use an ISO with weights or set "copyAiModelWeights" to false.')
+        maps = offline_map_files(plan, config)
         installation = {key: plan[key] for key in (*fields, "keyboardLayouts")} | {"variant": config["target"]}
         if args.prepare_only:
             installer.deploy_system(root, config, installation, spice, set(ssh), None, context,
                                     prepare_only=True)
             return 0
+        if maps:
+            check_offline_map_space(root / OFFLINE_MAPS_DIRECTORY, sum(size for _, size in maps))
         if args.system and (not re.fullmatch(r"/nix/store/[0-9a-z]{32}-[a-zA-Z0-9+._?=-]+", args.system)
                             or not (root / args.system.lstrip("/") / "bin/switch-to-configuration").is_file()):
             raise InstallerInputError("Import the prebuilt NixOS system into the target store first.")
@@ -550,10 +620,17 @@ def cli():
             installer.phase("models", 0)
             installer.progress = lambda fraction: event(phase="models", fraction=fraction)
             installer.copy_model_weights(root, config, context, directories)
+        if maps:
+            context["mapsStarted"] = True
+            installer.phase("maps", 0)
+            installer.progress = lambda fraction: event(phase="maps", fraction=fraction)
+            installer.copy_offline_maps(root, maps, context)
         return 0
     except InstallerInputError as error:
         print(f"Installation failed: {error}", file=sys.stderr)
         return 1
+    except OfflineMapSpaceError as error:
+        detail = str(error)
     except subprocess.CalledProcessError as error:
         detail = f"A required command failed (exit status {error.returncode}). Review the preceding output."
     except OSError as error:
@@ -561,6 +638,9 @@ def cli():
     except (ValueError, KeyError, TypeError, AttributeError):
         detail = "Unexpected installer data. Check the installation plan and use an intact live ISO."
     print(f"Installation failed during {context['phase']}: {detail}", file=sys.stderr)
+    if context.get("mapsStarted"):
+        print("NixOS was installed; offline map copying is incomplete. Do not reformat to retry.", file=sys.stderr)
+        return 21
     if installed:
         print("NixOS was installed; model copying is incomplete. Do not reformat to retry.", file=sys.stderr)
     return 20 if installed else 1

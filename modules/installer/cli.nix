@@ -7,6 +7,7 @@
   modelFiles,
   modelsDirectory,
   modelCatalog,
+  mapFiles,
 }:
 let
   hardwareGenerator = import ./hardware-generator.nix { inherit pkgs; };
@@ -33,6 +34,9 @@ let
       // lib.optionalAttrs (modelFiles != null) {
         models = "${modelFiles}";
         inherit modelsDirectory modelCatalog;
+      }
+      // lib.optionalAttrs (mapFiles != null) {
+        offlineMaps = "${mapFiles}";
       }
     )
   );

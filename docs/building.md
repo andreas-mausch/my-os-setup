@@ -84,6 +84,48 @@ privileges. Only authorize trusted keys. Server host keys are generated at boot,
 not shared across images. Find the address with `ip -br addr` locally; host-side
 libvirt DHCP lease discovery is another option.
 
+## ISO with offline maps
+
+The Full ISO includes the `offline-maps` package, using the OsmAnd archive
+URLs and hashes in [the map manifest](../build/offline-maps/maps.lock.json).
+Build `iso-full` using the same `repository` and, if applicable, `ssh-keys`
+inputs as above. No additional input or ISO build script is needed.
+
+```bash
+nix build .#iso-full --out-link result-full \
+  --override-input repository "path:$repository_dir" --no-write-lock-file
+```
+
+Nix reuses the maps if they are still in the store and only downloads missing
+archives; it does not check for newer versions. If OsmAnd replaces an archive
+before it can be fetched, the hash check fails. Keep a build result or a
+separate `nix build .#offline-maps --out-link result-offline-maps` to protect
+the unpacked snapshot from garbage collection. Other ISO profiles and the
+standalone SSH installer do not pull maps. Check redistribution terms before
+sharing a Full ISO.
+
+On a map-enabled ISO, Calamares offers **Offline Maps → Copy bundled maps**
+(off by default). For `my-os-install`, set `copyOfflineMaps: true` in the YAML
+plan. The installer copies all bundled maps to `/var/lib/offline-maps` without
+downloading anything. Allow enough space for the selected snapshot on the
+build host and the target, in addition to the system and any model weights.
+Calamares shows the additional space required for maps. The installer checks
+free space on the mounted target before installing and again before copying
+maps, because installation and model weights may consume that space.
+
+To refresh maps for future ISOs, select the archive-name prefixes from the
+[OsmAnd catalog](https://osmand.net/get_indexes) with `--region` (repeatable).
+The following command downloads standard and available Wikipedia archives,
+seeds the local store, and writes a new manifest for review:
+
+```bash
+python3 scripts/pin-offline-maps.py local/maps-next.json --region Germany
+```
+
+Replace `build/offline-maps/maps.lock.json` with the reviewed manifest when
+you want to switch the ISO to that snapshot. `nix flake update` does not
+refresh the map manifest or the maps on an installed system.
+
 ## Outputs
 
 Names below are for `x86_64-linux`; `<profile>` is `base`, `desktop`, `gaming`, `ai` or `full`.

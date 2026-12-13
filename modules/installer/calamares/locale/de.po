@@ -46,6 +46,18 @@ msgstr "Gepinnte Konfiguration fehlt im Image."
 msgid "Model weights are missing from the image."
 msgstr "Modellgewichte fehlen im Image."
 
+msgid "Copying offline maps"
+msgstr "Offline-Karten kopieren"
+
+msgid "Invalid offline map selection."
+msgstr "Ungültige Auswahl für Offline-Karten."
+
+msgid "Offline map copying failed"
+msgstr "Kopieren der Offline-Karten fehlgeschlagen"
+
+msgid "NixOS has already been installed; offline map copying is incomplete. Do not reformat to retry."
+msgstr "NixOS ist bereits installiert; die Offline-Karten wurden nicht vollständig kopiert. Für einen erneuten Versuch nicht formatieren."
+
 msgid "Preparing target configuration"
 msgstr "Zielkonfiguration vorbereiten"
 

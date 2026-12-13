@@ -64,6 +64,18 @@ The password hash stays outside the repository/store at `/var/lib/nixos-secrets/
 password changes, replace that root-protected hash file; `users.mutableUsers = false` means plain `passwd` is not a
 persistent change. Keep root login locked and never commit the hash or copy it into a development checkout.
 
+## Offline maps
+
+The Full profile creates `/var/lib/offline-maps` on activation.
+If the ISO includes maps, select **Offline Maps → Copy bundled maps**
+in Calamares to copy them during installation. You can also add extracted OsmAnd
+`.obf` and `.wiki.obf` files later, for example with
+`sudo install -m 0644 region.obf /var/lib/offline-maps/`. The installed copies
+stay outside Git and the target's Nix store. Neither boot nor
+`nix flake update` followed by `nixos-rebuild` downloads or changes these maps.
+Download and replace the `.obf` files manually when you want newer maps.
+No map updater or MCP server is installed.
+
 ## Update shared modules and dependencies online
 
 An offline installation initially pins Flake inputs to retained local store paths. Original GitHub URLs stay in

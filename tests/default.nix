@@ -73,7 +73,8 @@ let
 in
 {
   inference-registry-tests =
-    pkgs.runCommand "inference-registry-tests" { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pyyaml ])) ]; }
+    pkgs.runCommand "inference-registry-tests"
+      { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.pyyaml ])) ]; }
       ''
         PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${../modules/generative-ai} python ${./test_inference_registry.py}
         touch "$out"
@@ -153,6 +154,7 @@ in
         export PYTHONPATH=${../modules/installer}
         python3 ${./test_calamares.py} ${../modules/installer/calamares/main.py}
         python3 ${./test_repository.py} ${../modules/installer/calamares/main.py}
+        python3 ${./test_offline_maps.py} ${../scripts/pin-offline-maps.py}
         touch "$out"
       '';
   time-sync-tests =

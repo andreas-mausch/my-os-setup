@@ -7,12 +7,14 @@
   modelFiles,
   modelsDirectory,
   modelCatalog,
+  mapFiles,
   sshKeysFile,
   repositoryRemote,
   installerCli,
   offlineSystem,
 }:
 let
+  withMaps = mapFiles != null;
   # Reuse NixOS' Calamares configuration and native view/storage modules.
   # Only replace the generic configuration generator with our flake adapter.
   yaml = name: value: pkgs.writeText name (builtins.toJSON value);
@@ -50,6 +52,13 @@ let
         id = "models";
         config = "desktop-models.conf";
       }
+    ]
+    ++ lib.optionals withMaps [
+      {
+        module = "packagechooser";
+        id = "maps";
+        config = "desktop-maps.conf";
+      }
     ];
     sequence = [
       {
@@ -61,6 +70,7 @@ let
           "partition"
         ]
         ++ lib.optional withModels "packagechooser@models"
+        ++ lib.optional withMaps "packagechooser@maps"
         ++ [
           "packagechooser@ssh"
           "summary"
@@ -158,6 +168,31 @@ let
   spice = import ../spice.nix {
     inherit pkgs;
     settings = calamaresConfig;
+  };
+  mapSizeGiB =
+    let
+      gib = 1073741824;
+      tenths = builtins.div (mapFiles.unpackedBytes * 10 + builtins.div gib 2) gib;
+      whole = builtins.div tenths 10;
+      fraction = tenths - whole * 10;
+    in
+    separator: "${toString whole}${separator}${toString fraction}";
+  mapSettings = yaml "desktop-maps.conf" {
+    mode = "optionalmultiple";
+    method = "legacy";
+    labels.step = "Offline Maps";
+    labels."step[de]" = "Offline-Karten";
+    items = [
+      {
+        id = "copy";
+        name = "Copy bundled maps";
+        "name[de]" = "Mitgelieferte Karten kopieren";
+        description = "Copy all bundled OBF files, including any Wikipedia maps. Requires about ${mapSizeGiB "."} GiB of additional storage.";
+        "description[de]" =
+          "Alle mitgelieferten OBF-Dateien einschließlich vorhandener Wikipedia-Karten kopieren. Benötigt etwa ${mapSizeGiB ","} GiB zusätzlichen Speicherplatz.";
+        screenshot = "";
+      }
+    ];
   };
   modelSettings = yaml "desktop-models.conf" {
     mode = "optionalmultiple";
@@ -337,11 +372,16 @@ let
         wc -l < ${pkgs.closureInfo { rootPaths = [ offlineSystem ]; }}/store-paths > "$out"
       ''
     );
-    inherit withModels repositoryRemote modelCatalog;
+    inherit
+      withMaps
+      withModels
+      repositoryRemote
+      modelCatalog
+      ;
   };
   validateSettings = yaml "desktop-validate.conf" {
     stage = "validate";
-    inherit withModels modelCatalog;
+    inherit withMaps withModels modelCatalog;
   };
   welcomeModule = pkgs.stdenv.mkDerivation {
     pname = "calamares-uefi-welcome";
@@ -380,6 +420,9 @@ let
       cp ${mountSettings} $out/etc/calamares/modules/mount.conf
       ${lib.optionalString withModels ''
         cp ${modelSettings} $out/etc/calamares/modules/desktop-models.conf
+      ''}
+      ${lib.optionalString withMaps ''
+        cp ${mapSettings} $out/etc/calamares/modules/desktop-maps.conf
       ''}
       cp ${installSettings} $out/etc/calamares/modules/desktop-install.conf
       cp ${validateSettings} $out/etc/calamares/modules/desktop-validate.conf
