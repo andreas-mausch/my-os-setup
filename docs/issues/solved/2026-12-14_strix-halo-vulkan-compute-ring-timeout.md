@@ -1,6 +1,6 @@
 ---
-status: open
-status-description: "Workload boundary mapped; host-local amdgpu.lockup_timeout workaround pending verification after reboot"
+status: solved
+status-description: "Host-local amdgpu.lockup_timeout raise verified; 106 M-pixel job completes after reboot"
 ---
 
 # Strix Halo video generation wedges the amdgpu compute ring above ~64 M pixels per job
@@ -11,7 +11,7 @@ MiniMax-H3 video generation (`sd-server`, Vulkan/RADV on Strix Halo) fails on la
 workloads with `diffusion compute failed` after roughly 20 s, in the first diffusion step.
 Probing the same Ref2VA recipe across canvas and frame counts on 2026-12-14 mapped a hard
 boundary (details and timings in
-[the benchmark](../benchmarks/hyperflow-h3-flash.md#strix-halo-workload-boundary-radrvulkan)):
+[the benchmark](../../benchmarks/hyperflow-h3-flash.md#strix-halo-workload-boundary-radrvulkan)):
 
 | Canvas   | Frames | Total pixels | Result                          |
 | -------- | -----: | -----------: | ------------------------------- |
@@ -83,9 +83,9 @@ but that fix touched the VAE path and would not necessarily change this DiT fail
 short SHA did not resolve through either GitHub API, and the derivation was garbage
 collected on the host, so the exact source revision is unconfirmed.
 
-## Planned workaround (host-local, pending verification)
+## Workaround (host-local, verified)
 
-Same pattern as the [TTM limit fix](solved/2026-12-12_strix-halo-gtt-limit.md): raise the
+Same pattern as the [TTM limit fix](2026-12-12_strix-halo-gtt-limit.md): raise the
 hang timeout in the host's `/etc/nixos/configuration.nix` and reboot:
 
 ```nix
@@ -100,14 +100,17 @@ persistent until the parameter is removed and the system rebooted again. Hardwar
 limited: a genuinely wedged GPU would stay wedged longer before the kernel declares it
 dead. The setting is host-local, not a shared profile default.
 
-## Next checks
+## Verification (2026-12-14, after reboot)
 
-1. After reboot, confirm `cat /sys/module/amdgpu/parameters/lockup_timeout` shows the four
-   values, then rerun the 736×416/345-frame Ref2VA job.
-2. If it completes, the threshold hypothesis is confirmed for this host; record the result
-   in the benchmark and keep the workaround documented as host-local.
-3. If it still hangs, the timeout is not the only factor; collect a verbose log and
-   consider an upstream issue with the boundary data, or upstream dispatch chunking for
-   the MiniMax-H3 DiT path.
-4. The RTX 4070 Ti (CUDA) completed smaller jobs without this failure; a large-shape run
-   there would separate the RADV timeout behavior from the workload itself.
+- `cat /sys/module/amdgpu/parameters/lockup_timeout` shows `10000,60000,10000,10000`,
+  and the parameter is present on the kernel command line.
+- The previously failing 736×416/345-frame Ref2VA job (106 M total frame pixels, the
+  largest probe) completed in 2229 s: sampling ~260 s/step, no ring timeout, no wedged
+  device. RAM peaked at 83,797 MiB with ~42.7 GiB available, consistent with earlier runs.
+- The threshold hypothesis is confirmed for this host: the failures were the kernel's
+  hang detection misreading long-but-progressing dispatches, not a hardware limit.
+- Untested after the raise: the 90 M and 100 M probes. Given the mechanism, they are
+  expected to complete too, at correspondingly longer step times.
+- One reboot side effect surfaced separately: `sd-server` started before `amdgpu` was
+  ready and cached "no Vulkan devices"; see
+  [the boot-race issue](../2026-12-14_stable-diffusion-vulkan-boot-race.md).

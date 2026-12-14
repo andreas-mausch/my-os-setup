@@ -54,6 +54,7 @@ Observations:
 | ------------------- | ------ | ------ | ----- | ------- | ------ | -------- | --------------------- |
 | Strix Halo (Vulkan) | Ref2VA | Q4_K_M |     6 | 512×512 |    243 |  1046 s  | completed, WebM+Opus  |
 | Strix Halo (Vulkan) | Ref2VA | Q4_K_M |     6 | 736×416 |    209 |  1000 s  | completed, WebM+Opus  |
+| Strix Halo (Vulkan) | Ref2VA | Q4_K_M |     6 | 736×416 |    345 |  2229 s  | completed, WebM+Opus  |
 
 Run details (2026-12-14): recipe `hyperflow-h3-flash-ref2va`, reference conditioning (`ref_images`) with a
 photorealistic winter-cabin image (1024×1024 PNG) referenced as `<Picture 1>`, prompt describing a woman walking
@@ -88,23 +89,30 @@ rounded up by the server to 209 frames (17n+5 grid) ≈ 8.7 s. Phases: load ~150
 (~105 s/step, identical to the 243-frame run at the same total pixel load), tiling/decode ~205 s, encoding
 ~15 s; 1000 s total, 2.8 MB WebM. RAM peaked at 90,817 MiB with ~36.6 GiB available.
 
+Third run (2026-12-14), same scene extended after raising the amdgpu hang timeout (see the boundary section
+below): 736×416, 345 frames (on the 17n+5 grid) ≈ 14.4 s, 106 M total frame pixels. Phases: load ~310 s
+(cold, service freshly restarted), sampling ~1560 s (~260 s/step), tiling/decode ~310 s, encoding ~35 s;
+2229 s total, 4.2 MB WebM. RAM peak 83,797 MiB with ~42.7 GiB available. Step time grows superlinearly
+with the workload: 1.65× the pixels of the 64 M runs cost ~2.5× the time per step.
+
 ## Strix Halo workload boundary (RADV/Vulkan)
 
-Probing the same Ref2VA recipe across canvas and frame counts mapped a hard workload boundary on Strix Halo:
+Probing the same Ref2VA recipe across canvas and frame counts mapped a workload boundary on Strix Halo:
 
-| Canvas   | Frames | Total pixels  | Result                              |
-| -------- | -----: | ------------: | ----------------------------------- |
-| 768×768  |     73 |          43 M | completed (FL2VA)                   |
-| 512×512  |    243 |          64 M | completed (Ref2VA)                  |
-| 736×416  |    209 |          64 M | completed (Ref2VA)                  |
-| 736×416  |    294 |          90 M | hang, first diffusion step          |
-| 736×416  |    328 |         100 M | hang, first diffusion step          |
-| 736×416  |    345 |         106 M | hang, first diffusion step          |
-| 1344×768 |    124 |         128 M | failed (FL2VA, recipe defaults)     |
+| Canvas   | Frames | Total pixels  | Result                               |
+| -------- | -----: | ------------: | ------------------------------------ |
+| 768×768  |     73 |          43 M | completed (FL2VA)                    |
+| 512×512  |    243 |          64 M | completed (Ref2VA)                   |
+| 736×416  |    209 |          64 M | completed (Ref2VA)                   |
+| 736×416  |    294 |          90 M | hang, first diffusion step           |
+| 736×416  |    328 |         100 M | hang, first diffusion step           |
+| 736×416  |    345 |         106 M | hang, first diffusion step           |
+| 736×416  |    345 |         106 M | completed after timeout raise        |
+| 1344×768 |    124 |         128 M | failed (FL2VA, recipe defaults)      |
 
-The boundary sits between 64 M and 90 M total frame pixels per job. The two successful 64 M runs took the
-same ~105 s per sampling step despite different canvases, so the load that matters is total pixels per step,
-not per-frame resolution.
+With default kernel settings the boundary sits between 64 M and 90 M total frame pixels per job. The two
+successful 64 M runs took the same ~105 s per sampling step despite different canvases, so the load that
+matters is total pixels per step, not per-frame resolution.
 
 The failures are GPU dispatch timeouts, not host memory limits: 36–42 GiB of RAM stayed available while the
 hangs happened, and successful runs peaked near 90 GiB of 124 GiB. The kernel logs
@@ -113,3 +121,11 @@ hangs happened, and successful runs peaked near 90 GiB of 124 GiB. The kernel lo
 reset succeeds but the process keeps failing on the wedged device, the service ends in `failed` state, and
 `sudo systemctl restart stable-diffusion` is required before the next job. A retry against the wedged device
 fails identically in under 20 s.
+
+The boundary is the kernel's hang-detection threshold, not a hardware capability limit. Raising
+`amdgpu.lockup_timeout` in the host's kernel parameters (host-local, in `/etc/nixos/configuration.nix`:
+`amdgpu.lockup_timeout=10000,60000,10000,10000`, following
+[stable-diffusion.cpp#2000](https://github.com/leejet/stable-diffusion.cpp/issues/2000)) let the
+106 M-pixel 345-frame job complete on 2026-12-14. The dispatches were slow, not dead. Details and the
+verification steps are in
+[the issue](../issues/solved/2026-12-14_strix-halo-vulkan-compute-ring-timeout.md).
