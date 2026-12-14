@@ -257,6 +257,9 @@ as the API base instead. Append `img_gen` or `jobs/<id>` to that base.
 The shared service selects Vulkan but leaves weight placement to sd.cpp's
 auto-fit. It does not force disk-backed weights: sd.cpp can retain weights
 on the compute device and fall back to RAM or the model files as needed.
+The service releases idle model weights from RAM and GPU memory after 30
+seconds with no running or queued job. The server stays up, and the next job
+loads the weights it needs. This does not change completed job retention.
 
 ### Register your own sd.cpp model
 
