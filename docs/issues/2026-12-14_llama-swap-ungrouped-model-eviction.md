@@ -46,9 +46,11 @@ prematurely during load; llama-swap answered HTTP 500
 (`upstream command exited prematurely`) and then reloaded Qwen4 ten seconds
 later without instruction. The self-healing works, but the space reclamation
 happens after a failed request and a crashed process, not before a planned
-start. The groups router cannot express "evict the image first, then start
-Qwen3.8"; that is capacity-router territory (declared pools, per-model
-requirements, `evict_cost`).
+start. The capacity router could coordinate this, but it was considered and
+rejected as a direction on 2026-12-14: the collision window is narrow (the
+image TTL clears the model after about two minutes), the failure path
+self-heals, and statically declared per-model capacities would either
+reproduce the crash with false confidence or evict unnecessarily.
 
 ## What worked
 
@@ -71,14 +73,10 @@ under the group router, and `type: image` descriptors do not get a group by
 default. The old, disabled gufo image descriptor did carry `group: image`,
 which is why the regression only appeared with the new hand-written one.
 
-Candidate follow-ups (not decided):
+Candidate follow-up (not decided):
 
 - `registry.py`: emit a default group for managed models that define none,
   or reject ungrouped descriptors once every descriptor has one.
-- Evaluate the capacity router before adopting it: the per-model
-  `capacities` would have to be measured per model and context setting, and
-  under-declared requirements reproduce the crash with false confidence.
-  See the TODO entry.
 
 ## Evidence
 
