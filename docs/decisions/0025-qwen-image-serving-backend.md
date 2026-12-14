@@ -155,17 +155,19 @@ wall times were `curl` totals; its version was not captured.
 
 </details>
 
-### Lustify v10 on the shared Strix Halo service (2026-12-14)
+### Lustify v10 reference timings (2026-12-14)
 
-Reference measurements for the shared sd.cpp service, taken the same day
-over the LAN through the llama-swap peer route
-`/upstream/sdcpp/lustify-krea2-v10-turbo/`. One image per job: `krea2-turbo`
-recipe, eight Euler steps, discrete scheduler, Turbo sigmas, CFG 1,
-seed 42.
+Reference measurements for the same recipe on two hosts, taken the same
+day: the shared sd.cpp service on the Bosgame M5 over the LAN through
+the llama-swap peer route `/upstream/sdcpp/lustify-krea2-v10-turbo/`,
+and the RTX 4070 Ti gaming desktop through its own sd-server job API.
+One image per job: `krea2-turbo` recipe, eight Euler steps, discrete
+scheduler, Turbo sigmas, CFG 1, seed 42.
 
 | Hardware / backend      | Image model | Diffusion |       512×512 | 1024×1024 | Peak process RAM | Peak GPU memory  |
 | ----------------------- | ----------- | --------- | ------------: | --------: | ---------------: | ---------------- |
 | Strix Halo / sd.cpp     | Lustify v10 | Q4_0      |       13.0 s  |   59.5 s  |         ~2 GiB   | ~15 GiB shared   |
+| RTX 4070 Ti / sd.cpp    | Lustify v10 | Q4_0      |        3.4 s  |   12.1 s  | shared process   | ~8.9 GiB added   |
 
 - **sd.cpp:** the pinned Vulkan build from the table above on the Bosgame
   M5 (Strix Halo). Timings are warm LAN wall-time medians: 512×512 runs
@@ -180,11 +182,33 @@ seed 42.
   conventions of the table above. Process RAM is the sd-server
   high-water mark (`VmHWM`) of about 2 GiB. GTT counters are
   system-wide; deltas were attributed while no other job ran.
-- **Weights:** the ADR-0024 pins (checkpoint, Qwen3-VL-4B Heretic
-  encoder, Wan 2.1 VAE), installed manually after the host was set up;
-  all three SHA-256 values matched the repository lockfile on the host.
-- **Scope:** these runs measure Lustify on the shared service on this
-  hardware. They are not part of the Qwen engine comparison above; the
+- **Weights (Bosgame M5):** the ADR-0024 pins (checkpoint, Qwen3-VL-4B
+  Heretic encoder, Wan 2.1 VAE), installed manually after the host was
+  set up; all three SHA-256 values matched the repository lockfile on
+  the host.
+- **Gaming desktop:** the pinned `f93d45b` build from the environment
+  list above, driven through its own sd-server job API (`/sdcpp/v1/img_gen`)
+  with the `krea2-turbo` recipe; the diffusion checkpoint SHA-256 matched
+  the repository lockfile on the host. The encoder was the desktop's
+  `qwen3-vl-4b-heretic.safetensors`, not the Q4_K_M GGUF pin used on the
+  Bosgame M5. Prompt: "A red ceramic mug by a sunlit window". Timings are
+  server-internal job run times, warm: 512×512 ran 3.63, 3.38, 3.43 s
+  (median 3.4 s); the 1024×1024 runs 13.06, 12.08, 12.10 s (median
+  12.1 s). Client wall time matched the internal time within 0.1 s.
+  Cold start was not measured: a warm-up job had already loaded the
+  weights. The GPU power limit was 180 W during these runs (default
+  285 W); a 1024×1024 job pinned it at about 181 W with the SM clock
+  at 2430 MHz against a 3105 MHz maximum, so the desktop times are
+  conservative relative to the default limit.
+- **Gaming desktop memory:** the sd-server process also hosts the
+  HyperFlow default model, so its process RAM (flat at about 16.3 GiB
+  across the runs) is not attributable to Lustify. GPU memory rose from
+  a 1488 MiB baseline to a 10432 MiB peak during the 1024×1024 jobs,
+  about 8.9 GiB added; the job-loaded weights were evicted back to the
+  baseline afterwards.
+- **Scope:** the Strix Halo rows measure Lustify on the shared service;
+  the desktop row measures the same recipe on the RTX host documented
+  above. They are not part of the Qwen engine comparison above; the
   ~42 s figure for 512×512 in ADR-0024 came from a Radeon 780M test.
 
 ## Follow-up validation
