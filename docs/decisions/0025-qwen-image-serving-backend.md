@@ -107,7 +107,7 @@ in isolation.
   projector (`f982a07559d4a2f6c8744d840bf6fccab30eea96`) and BF16 VAE
   (`3e5813474be0f7646f3956c6c052964905cb7478`). All four SHA-256 values
   matched on both hosts. Filenames and checksums are in the
-  [repository model lockfile](../../build/ai-models/models.lock.json).
+  [model lockfile before the Gufo switch](https://github.com/andreas-mausch/my-os-setup/blob/2d6fe1fb89375876af347a66f161b20c06355ce6/build/ai-models/models.lock.json).
 - **Gufo weights:** `Qwen/Qwen-Image-2.1` BF16 at
   `b3179ad355be050328e483a9dfdd9e60cd62adfa` (all 26 installed files
   verified); `Qwen/Qwen-Image-2.1-Turbo` BF16 at
