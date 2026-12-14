@@ -50,4 +50,34 @@ Observations:
 
 ## Ref2VA
 
-No measurements yet. Variants to be added.
+| Machine             | Model  | Quant  | Steps | Canvas  | Frames | Duration | Result                |
+| ------------------- | ------ | ------ | ----- | ------- | ------ | -------- | --------------------- |
+| Strix Halo (Vulkan) | Ref2VA | Q4_K_M |     6 | 512×512 |    243 |  1046 s  | completed, WebM+Opus  |
+
+Run details (2026-12-14): recipe `hyperflow-h3-flash-ref2va`, reference conditioning (`ref_images`) with a
+photorealistic winter-cabin image (1024×1024 PNG) referenced as `<Picture 1>`, prompt describing a woman walking
+through the snow and entering the cabin, 512×512, 243 frames at 24 fps (10.1 s; the 17n+5 grid rounds 240 up),
+recipe-default sampling, WebM output.
+
+Phase breakdown:
+
+| Phase                      | Duration |
+| -------------------------- | -------: |
+| Model loading              |   ~135 s |
+| Sampling (6 steps)         |   ~627 s |
+| Tiling/decode (243 frames) |   ~260 s |
+| Output encoding            |    ~20 s |
+| Job total                  |  1046 s  |
+
+Result: completed WebM (VP9 video, Opus stereo audio), 512×512, 243 frames at 24 fps, 2.2 MB. Reference
+conditioning held: frame 0 shows the cabin unpopulated, a woman in a winter jacket crosses the snow to the door,
+and the last frame follows her through the doorway into the interior.
+
+Observations:
+
+- RAM sampled every 10 s over SSH from `/proc/meminfo`: baseline ~56.5 GiB, ~89 GiB during the run, peak
+  89,886 MiB with ~37.5 GiB still available. The jump happens at model load; sampling and decode hold the level.
+- An earlier attempt at identical parameters was lost when the service was cleanly restarted mid-sampling
+  (in-memory queue); this run completed without intervention.
+- Sampling costs roughly 105 s per step here versus roughly 60 s for the 73-frame 768×768 FL2VA run, tracking
+  the total frame-pixel count rather than the per-frame resolution alone.
