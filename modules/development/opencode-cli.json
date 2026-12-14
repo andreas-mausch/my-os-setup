@@ -3,5 +3,8 @@
   "mouse": true,
   "tabs": {
     "mode": "off"
+  },
+  "session": {
+    "image_preview": true
   }
 }
