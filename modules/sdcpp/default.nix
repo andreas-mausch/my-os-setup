@@ -1,6 +1,18 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   directory = config.generative-ai.models.directory;
+  catalog = import ../../build/ai-models/catalog.nix;
+  bundles = lib.filter (entry: (entry.descriptor.backend or null) == "sdcpp") (
+    builtins.attrValues catalog
+  );
+  # sd-server only searches recognized category directories directly below each root.
+  modelRoots = [ directory ] ++ map (entry: "${directory}/${entry.directory}") bundles;
+  modelArgs = lib.concatMapStringsSep " " (root: "--model-dir ${root}") modelRoots;
   port = "4001";
 in
 {
@@ -14,7 +26,7 @@ in
     serviceConfig = {
       DynamicUser = true;
       SupplementaryGroups = [ "render" ];
-      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} --model-dir ${directory} --backend vulkan0 --params-backend disk";
+      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0";
     };
   };
 }

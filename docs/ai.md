@@ -162,6 +162,7 @@ in Calamares or add `qwen-image-2.1-turbo` to `aiModels` (about 10 GiB).
 Use the shared `stable-diffusion` service and recipe `qwen-image-21-turbo`.
 The native `img_gen` endpoint supports generation and reference-based editing
 (`ref_images`). On the LAN use `/upstream/sdcpp/qwen-image-2.1-turbo/img_gen`.
+Use the component IDs returned by `model-files` on the same API base.
 This is not a drop-in replacement for the old Gufo `/v1/images/*` routes.
 On existing installations, move the old `model.inference.yaml` out of the
 model root to stop Gufo from registering it, then restart `inference-api`.
@@ -187,20 +188,29 @@ and check again. Start the shared Vulkan `sd-server` locally:
 sudo systemctl start stable-diffusion
 ```
 
-The packaged server exposes an API, not a Web UI. Submit a job locally:
+The packaged server exposes an API, not a Web UI. Look up the component IDs
+in `model-files` before submitting a job. Bundled models have individual
+model roots, and sd.cpp qualifies their IDs with a root identifier. Use the
+returned `id` values as-is, not paths relative to the shared model directory.
 
 ```sh
-curl -fsS http://127.0.0.1:4001/sdcpp/v1/img_gen \
-  -H 'Content-Type: application/json' -d '{
+base=http://127.0.0.1:4001/sdcpp/v1
+catalog=$(curl -fsS "$base/model-files")
+model_id() {
+  printf '%s\n' "$catalog" | jq -er --arg path "$1" \
+    '[.files[] | select(.relative_path == $path) | .id] | if length == 1 then .[0] else error("missing or ambiguous model: " + $path) end'
+}
+diffusion=$(model_id diffusion_models/lustify-v10-krea-turbo-Q4_0.gguf) &&
+llm=$(model_id text_encoders/qwen3-vl-4b-heretic-Q4_K_M.gguf) &&
+vae=$(model_id vae/wan_2.1_vae.safetensors) &&
+jq -n --arg diffusion "$diffusion" --arg llm "$llm" --arg vae "$vae" '{
     "prompt":"A red ceramic mug by a sunlit window",
     "width":512,"height":512,"seed":42,"batch_count":1,"output_format":"png",
     "model":{"recipe":"krea2-turbo","models":{
-      "diffusion_model":"image-generation/Lustify-Krea2-V10-Turbo/diffusion_models/lustify-v10-krea-turbo-Q4_0.gguf",
-      "llm":"image-generation/Lustify-Krea2-V10-Turbo/text_encoders/qwen3-vl-4b-heretic-Q4_K_M.gguf",
-      "vae":"image-generation/Lustify-Krea2-V10-Turbo/vae/wan_2.1_vae.safetensors","tae":""}},
+      "diffusion_model":$diffusion,"llm":$llm,"vae":$vae,"tae":""}},
     "sample_params":{"sample_method":"euler","scheduler":"discrete",
       "sample_steps":8,"guidance":{"txt_cfg":1}}
-  }'
+  }' | curl -fsS "$base/img_gen" -H 'Content-Type: application/json' -d @-
 ```
 
 GET the returned `poll_url` on the same server until `status` is `completed`.
@@ -208,11 +218,16 @@ Decode `.result.images[0].b64_json` with `base64 -d` to save the PNG.
 On the trusted LAN, use `http://<host>:4000/upstream/sdcpp/lustify-krea2-v10-turbo/`
 as the API base instead. Append `img_gen` or `jobs/<id>` to that base.
 
+The shared service selects Vulkan but leaves weight placement to sd.cpp's
+auto-fit. It does not force disk-backed weights: sd.cpp can retain weights
+on the compute device and fall back to RAM or the model files as needed.
+
 ### Register your own sd.cpp model
 
-Place compatible weights under the shared model root. No ISO catalog entry
-is needed. For a local request on port 4001, specify the recipe and file paths
-directly. To also register a named route on the trusted LAN, put a
+Place compatible weights under categories directly inside the shared model
+root, e.g. `diffusion_models/`, `text_encoders/` or `vae/`. No ISO catalog entry
+is needed. For a local request on port 4001, specify the recipe and component
+IDs from `model-files`. To register a named route on the trusted LAN, put a
 `model.inference.yaml` beside the weights:
 
 ```yaml
@@ -223,15 +238,15 @@ backend: sdcpp
 Optionally add `requiredFiles`, a mapping from paths relative to the
 descriptor to exact byte sizes. Restart `inference-api.service` to discover
 new descriptors. The route is `/upstream/sdcpp/my-image-model/`; it forwards
-to the shared server, so requests still supply the recipe and paths relative
-to the shared model root. A route name does not restrict which recipe the
+to the shared server, so requests still supply the recipe and component IDs.
+A route name does not restrict which recipe the
 client can request. Existing ISO installations need the descriptors added
 or copied from an updated bundle to retain their named routes.
 Update clients from `/upstream/video/` to `/upstream/sdcpp/`.
 
 ## HyperFlow H3 Flash video
 
-AI and Full include a separate Vulkan `sd-server` for MiniMax H3 video.
+AI and Full use the shared Vulkan `sd-server` for MiniMax H3 video.
 The `iso-ai` and `iso-full` builds fetch and bundle the weights and offer one offline installer choice,
 **HyperFlow H3 Flash** (`hyperflow-h3-flash` in `aiModels`), with both checkpoints
 and the shared components (about 40 GiB). Review the [MiniMax H3 license](https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash/blob/6834923e1a9ca4d15a2349a622b6677bea1404cb/LICENSE)
@@ -244,17 +259,16 @@ Ref2VA Q4_K_M GGUFs in `diffusion_models/`, the shared H3 text encoder in
 Make the directories traversable and the files readable by the service.
 
 Run `sudo systemctl start stable-diffusion`. Send the FL2VA or Ref2VA
-recipe and its model files with each `vid_gen` request. Paths are relative
-to the shared model root: prefix the component paths with
-`video-generation/HyperFlow-H3-Flash/`. Both variants share one queue with
+recipe and its component IDs from `model-files` with each `vid_gen` request.
+Both variants share one queue with
 Lustify. The requested recipe becomes active when the job starts; an
 explicit management switch still requires an idle queue. The server listens
 only on localhost and runs independently of Gufo. On a trusted LAN,
 the router exposes the native API at
 `http://<host>:4000/upstream/sdcpp/hyperflow-h3-flash/` (for example,
 `POST .../vid_gen` and `GET .../jobs/<id>`). Prefix the `jobs/<id>` part
-of the returned `poll_url` with that same router URL. LAN clients can submit
-jobs and switch models without authentication. The shared queue does not
+of the returned `poll_url` with that same router URL. LAN clients need an
+[API key](#api-key-setup). The shared queue does not
 coordinate GPU use with Gufo.
 
 ## Files and integrity
