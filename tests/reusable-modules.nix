@@ -70,6 +70,7 @@ let
         == ../modules/firefox/userChrome.css
         && config.home-manager.users.consumer.programs.firefox.profiles.default.settings."toolkit.legacyUserProfileCustomizations.stylesheets"
         && builtins.elem pkgs.passff-host config.programs.firefox.nativeMessagingHosts.packages
+        && builtins.elem pkgs.tridactyl-native config.programs.firefox.nativeMessagingHosts.packages
         &&
           config.programs.firefox.policies.ExtensionSettings."uBlock0@raymondhill.net" == {
             installation_mode = "normal_installed";
@@ -83,9 +84,9 @@ let
             updates_disabled = true;
           }
         &&
-          config.programs.firefox.policies.ExtensionSettings."{d7742d87-e61d-4b78-b8a1-b469842139fa}" == {
+          config.programs.firefox.policies.ExtensionSettings."tridactyl.vim@cmcaine.co.uk" == {
             installation_mode = "normal_installed";
-            install_url = "file://${firefoxAddons.vimium}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/{d7742d87-e61d-4b78-b8a1-b469842139fa}.xpi";
+            install_url = "file://${firefoxAddons.tridactyl}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/tridactyl.vim@cmcaine.co.uk.xpi";
             updates_disabled = true;
           }
         &&

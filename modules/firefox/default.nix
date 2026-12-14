@@ -13,7 +13,10 @@
     sharedModules = [ ./home.nix ];
   };
   programs.firefox.enable = true;
-  programs.firefox.nativeMessagingHosts.packages = [ pkgs.passff-host ];
+  programs.firefox.nativeMessagingHosts.packages = [
+    pkgs.passff-host
+    pkgs.tridactyl-native
+  ];
   # Store references in the policy keep the build-time downloads in the ISO
   # and installed-system closures. Firefox installs from these local files.
   programs.firefox.policies = (import ./privacy-policies.nix { inherit lib; }) // {

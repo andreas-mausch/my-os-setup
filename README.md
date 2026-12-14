@@ -28,7 +28,7 @@ Every **live ISO** includes KDE and Calamares; the **installed Base system** doe
 AI and Full offer optional offline [speech synthesis](docs/ai.md#speech-synthesis)
 and [speech recognition](docs/ai.md#speech-recognition) models in the installer.
 
-Firefox's uBlock Origin, PassFF and Vimium packages come from rycee's maintained
+Firefox's uBlock Origin, PassFF and Tridactyl packages come from rycee's maintained
 Firefox add-on catalog, pinned by the `firefox-addons` input in `flake.lock`.
 `nix flake update` updates this catalog along with the other inputs; the next
 build fetches the selected XPI versions with SHA256 verification. The ISO and
@@ -46,18 +46,17 @@ Conflicting unmanaged configuration files are saved with a
 into the declarative profile list. Profile data is not removed, but existing
 users should migrate their profile registration before switching to this setup.
 
-**Optional Vimium shortcut:** If you use [Vimium](https://github.com/philc/vimium), add this line under
-**Vimium Options → Custom key mappings** and save:
-
-```text
-map c passNextKey
-```
-
-Think `c` for “char”: the next keystroke goes to the website instead of
-Vimium. On YouTube, `c` then `f` toggles fullscreen and `c` then `c` toggles
-captions. Pressing `f` alone still opens Vimium's link hints.
-Vimium stores this setting in its own extension storage; the mapping is not
-applied automatically.
+**Tridactyl:** Tridactyl loads the Home Manager-provided `tridactylrc` through
+the packaged native messaging host when Firefox starts with Tridactyl already
+installed. On a fresh profile, Firefox installs the add-on on the first launch;
+the settings take effect the next time Firefox starts. No account, network
+connection, or manual editing of add-on settings is needed.
+`c` passes the next keystroke through: on YouTube, `c` then `f` toggles fullscreen
+and `c` then `c` toggles captions. `f` alone still opens link hints. The normal
+mode indicator is hidden; other mode indicators are unchanged.
+Tridactyl replaces Firefox's new-tab page. Removing Vimium from the policy does
+not uninstall it from existing profiles; if it is still active, disable or
+remove it to avoid overlapping keybindings.
 
 Home Manager also manages Helix, lazygit, bat, tig and foot configuration
 in Base and derived profiles.

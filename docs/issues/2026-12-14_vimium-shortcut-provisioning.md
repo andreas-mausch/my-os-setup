@@ -1,9 +1,12 @@
 ---
-status: open
-status-description: "Vimium 2.4.2 does not read Firefox policies for custom key mappings; waiting for upstream support"
+status: closed
+status-description: "Superseded by Tridactyl with a managed tridactylrc; Vimium policy support remains unresolved upstream"
 ---
 
 # Provision the Vimium shortcut on new installations
+
+The setup now uses [Tridactyl](../../README.md) instead of Vimium. The rest of
+this issue records the original limitation and what would be needed to revisit it.
 
 ## Problem
 
@@ -32,9 +35,9 @@ Firefox's internal profile database. Under the current [PR #4817] design,
 the policy would lock the entire custom-mappings setting, not supply an
 editable default. Verify that behavior against the release before enabling it.
 
-## Current workaround
+## Previous workaround
 
-Follow the manual mapping instructions in the [README](../../README.md).
+Add `map c passNextKey` under **Vimium Options → Custom key mappings**.
 Firefox Sync requires a Mozilla account and network access, so it does not
 meet the offline installation goal. Do not seed Firefox's internal profile
 database as a workaround.
