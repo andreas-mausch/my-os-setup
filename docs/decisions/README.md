@@ -17,7 +17,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0002 | [System composition](0002-system-composition.md)                               | Composed profiles, independent modules, file imports  | ✅ `accepted` | 2026-11-26 | none       |
 | 0003 | [Offline system preparation](0003-offline-system-preparation.md)               | Prepared outputs, direct tools and archived inputs    | ✅ `accepted` | 2026-11-25 | none       |
 | 0004 | [Model deployment](0004-model-deployment.md)                                   | Pinned ISO weights with optional separate copying     | ✅ `accepted` | 2026-11-25 | none       |
-| 0005 | [Hardware and inference boundaries](0005-hardware-and-inference-boundaries.md) | Generated hardware settings, manual local inference   | ✅ `accepted` | 2026-11-25 | none       |
+| 0005 | [Hardware and inference boundaries](0005-hardware-and-inference-boundaries.md) | Generated hardware settings, manual local inference   | ⚠️ `partially-superseded` | 2026-11-25 | none       |
 | 0006 | [Host configuration and secrets](0006-host-configuration-and-secrets.md)       | Editable local Nix settings, external password hash   | ✅ `accepted` | 2026-11-25 | none       |
 | 0007 | [Package source trust](0007-package-source-trust.md)                           | Source-scoped ISO trust, normal signature checks      | ✅ `accepted` | 2026-11-25 | none       |
 | 0008 | [Installer extension boundaries](0008-installer-extension-boundaries.md)       | Shared package, public APIs, minimal local fixes      | ✅ `accepted` | 2026-11-26 | none       |
@@ -37,7 +37,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0022 | [HyperFlow video serving](0022-hyperflow-video-serving.md)                   | One Vulkan video server with explicit model switching | ✅ `accepted` | 2026-12-11 | none       |
 | 0023 | [Desktop terminal startup](0023-desktop-terminal-startup.md)                   | foot replaces Ghostty for faster startup on Wayland   | ✅ `accepted` | 2026-12-11 | ADR-0018   |
 | 0024 | [Lustify model selection](0024-lustify-model-selection.md)                     | Krea 2 Turbo on the existing Vulkan sd.cpp package   | ✅ `accepted` | 2026-12-12 | none       |
-| 0025 | [Qwen Image serving backend on Strix Halo](0025-qwen-image-serving-backend.md) | Keep sd.cpp pending the Gufo Turbo comparison        | 🕐 `proposed` | 2026-12-14 | none       |
+| 0025 | [Qwen Image serving backend on Strix Halo](0025-qwen-image-serving-backend.md) | Shared sd.cpp default; Gufo Turbo for batch testing   | ✅ `accepted` | 2026-12-14 | ADR-0005   |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence

@@ -1,9 +1,9 @@
 ---
-status: accepted
+status: partially-superseded
 date: 2026-11-25
 deciders: []
 supersedes: []
-superseded-by: []
+superseded-by: [ADR-0025]
 ---
 
 # 0005: Hardware and inference boundaries
@@ -49,6 +49,10 @@ so this trades the localhost boundary for trusted-LAN-only exposure, mirroring t
 and explicit resource use remain unchanged.
 
 ## Amendment (2026-12-11): Backend selection per model
+
+The Qwen Image backend selection on Strix Halo is superseded by
+[ADR-0025](0025-qwen-image-serving-backend.md). The other selections below
+are unaffected by that decision.
 
 | Model              | Backend                      | Decision                                      |
 | ------------------ | ---------------------------- | --------------------------------------------- |

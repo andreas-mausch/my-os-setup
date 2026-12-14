@@ -1,8 +1,8 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-14
 deciders: []
-supersedes: []
+supersedes: [ADR-0005]
 superseded-by: []
 ---
 
@@ -17,22 +17,33 @@ service; the old Gufo registration is disabled, but its weights were not
 deleted. Gufo also supports the official BF16 Turbo checkpoint. We need to
 choose between these two Turbo deployments on Strix Halo.
 
-## Proposed decision
+## Decision
 
-Keep the deployed sd.cpp Turbo route as the default pending a comparison
-over the same transport and a solution for Gufo's missing PNG metadata.
-The initial comparison used eight steps at 512×512 and 1024×1024 with the
-same prompt, seed and CFG. Judge the deployed setups,
-not the engines in isolation: BF16 and Q4_K_M use different weight formats,
-and the same seed does not guarantee identical noise or images.
+Keep Qwen Image 2.1 Turbo Q4_K_M on the shared Vulkan sd.cpp service as
+the default on Strix Halo. Keep Gufo Turbo as a candidate for dedicated
+Qwen image batches, not as a second default. Do not enable it for regular
+use until it reliably delivers a sidecar with the prompt and effective
+generation settings.
 
-Require the selected route to deliver the prompt and generation settings
-with each image: embedded metadata where possible, otherwise a sidecar.
-Keep LAN API-key enforcement in llama-swap and the backend on loopback.
-The current sd.cpp route does not use sd.cpp's own API-key support.
+Require prompt and generation settings with every delivered image. Enforce
+LAN API keys in llama-swap and keep the backend on loopback.
 
-This proposal only covers Qwen Image on Strix Halo. It does not change
-Gufo text serving, Lustify image serving, or HyperFlow video serving.
+This decision supersedes only the Qwen Image backend selection in
+ADR-0005 on Strix Halo. It does not change Gufo text serving, Lustify
+image serving, or HyperFlow video serving.
+
+## Rationale and consequences
+
+sd.cpp embeds DGL and prompt in delivered PNGs without extra processing.
+The shared service also lets Qwen, Lustify and HyperFlow take turns using
+GPU memory. The full mixed-workload switching sequence is still unverified.
+
+Gufo Turbo produced warm 1024×1024 images in about 22 s versus 48 s for
+sd.cpp, but used about 32 GiB rather than 15 GiB of shared GPU memory and
+did not deliver generation metadata with the PNGs. That makes Gufo worth
+evaluating for image batches, but not a replacement for the shared setup.
+The measurements used different transports and weight precisions, so they
+do not isolate engine performance.
 
 ## Options considered
 
@@ -144,10 +155,13 @@ wall times were `curl` totals; its version was not captured.
 
 </details>
 
-## Open questions
+## Follow-up validation
 
-- Repeat the comparison over the same transport to separate serving latency
-  from the LAN path. Keep the existing LAN results separate.
+- Run Qwen → HyperFlow → Qwen over the same transport for both setups.
+  Measure time to the first delivered result at each step, including model
+  switching, and track shared GPU memory. In the Gufo setup, check whether
+  Gufo releases its allocations before HyperFlow needs them or whether
+  both services retain GPU memory at the same time.
 - Define how the Gufo route would attach and deliver a metadata sidecar,
   then verify the actual delivery path.
 - Are the output quality and reference-edit behavior acceptable for the
