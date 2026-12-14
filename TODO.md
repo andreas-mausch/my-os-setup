@@ -3,6 +3,7 @@
 **Contents**
 
 - [Include metadata with all video and image files](#include-metadata-with-all-video-and-image-files)
+- [Evaluate lower Vulkan queue priority for sd.cpp](#evaluate-lower-vulkan-queue-priority-for-sdcpp)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
 - [Evaluate host-side disk preparation over SSH](#evaluate-host-side-disk-preparation-over-ssh)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
@@ -26,6 +27,14 @@
 ## Include metadata with all video and image files
 
 - [ ] Send metadata (DGL, prompt, etc.) with every video and image file.
+
+## Evaluate lower Vulkan queue priority for sd.cpp
+
+- [ ] Check whether the Strix Halo Vulkan compute queue supports global
+  priority `LOW`. The pinned sd.cpp build has no option for this and uses
+  the default `MEDIUM`. If supported, prototype a patch in ggml's Vulkan
+  backend and measure Gufo (ROCm) latency under concurrent sd.cpp load
+  against the default priority.
 
 ## Enable HTTPS for the LAN inference API
 
