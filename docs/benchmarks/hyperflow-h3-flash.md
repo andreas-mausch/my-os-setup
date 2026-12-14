@@ -1,44 +1,51 @@
-# HyperFlow H3 Flash benchmark: sd.cpp/Vulkan on Strix Halo
+# HyperFlow H3 Flash benchmark: sd.cpp on Strix Halo and RTX 4070 Ti
 
-Measured on Strix Halo (AMD, Vulkan `sd-server`) on 2026-12-14. Jobs went through the trusted-LAN router
+Measured on 2026-12-14. The Strix Halo runs (AMD, Vulkan `sd-server`) went through the trusted-LAN router
 route `http://<host>:4000/upstream/sdcpp/hyperflow-h3-flash/` to the shared `sd-server` on 127.0.0.1:4001. The
-bundle uses the Q4_K_M MiniMax-H3 diffusion GGUFs, the shared Qwen3-VL-32B Q4_K_M text encoder, the fp16 video VAE
-and the fp32 audio VAE. The route shares one queue with Lustify; switching recipes requires an idle queue.
+second machine is an RTX 4070 Ti (12 GB, CUDA) running the native `sd-server` API directly on Windows; its
+weights were already cached from earlier jobs there. The bundle uses the Q4_K_M MiniMax-H3 diffusion GGUFs, the
+shared Qwen3-VL-32B Q4_K_M text encoder, the fp16 video VAE and the fp32 audio VAE. The Strix Halo route shares
+one queue with Lustify; switching recipes requires an idle queue.
 
 This run was the first end-to-end validation of the deployed unit and the LAN route, which
 [ADR-0022](../decisions/0022-hyperflow-video-serving.md) left unverified.
 
 ## FL2VA
 
-| Machine                | Model      | Quant  | Steps | Canvas   | Frames | Duration | Result                 |
-| ---------------------- | ---------- | ------ | ----- | --------- | ------ | -------- | ---------------------- |
-| Strix Halo             | FL2VA      | Q4_K_M |     6 | 768×768  |     73 |   574 s  | completed, WebM+Opus   |
-| Strix Halo             | FL2VA      | Q4_K_M |     6 | 1344×768 |    124 |     n/a  | failed, server crashed |
+| Machine             | Model      | Quant  | Steps | Canvas   | Frames | Duration | Result                 |
+| ------------------- | ---------- | ------ | ----- | -------- | ------ | -------- | ---------------------- |
+| Strix Halo (Vulkan) | FL2VA      | Q4_K_M |     6 | 768×768  |     73 |   574 s  | completed, WebM+Opus   |
+| Strix Halo (Vulkan) | FL2VA      | Q4_K_M |     6 | 1344×768 |    124 |     n/a  | failed, server crashed |
+| RTX 4070 Ti (CUDA)  | FL2VA      | Q4_K_M |     6 | 768×768  |     73 |   224 s  | completed, WebM+Opus   |
 
-Run details for the completed row (2026-12-14): recipe `hyperflow-h3-flash-fl2va`, prompt describing the scene plus
-wind/waves/thunder, first-frame conditioning (`init_image`) with a Qwen-Image-2.1-Turbo oil-painting of a stormy
-lighthouse (1024×1024 PNG), 73 frames at 24 fps (17n+5 grid), recipe-default sampling, WebM output.
+Run details for the completed 768×768 runs (2026-12-14): recipe `hyperflow-h3-flash-fl2va`, prompt describing the
+scene plus wind/waves/thunder, first-frame conditioning (`init_image`) with a Qwen-Image-2.1-Turbo oil-painting of
+a stormy lighthouse (1024×1024 PNG), 73 frames at 24 fps (17n+5 grid), recipe-default sampling, WebM output.
 
-Phase breakdown of that run:
+Phase breakdown of the two 768×768 runs:
 
-| Phase               | Duration |
-| ------------------- | -------: |
-| Model loading       |   ~80 s  |
-| Sampling (6 steps)  |  ~365 s  |
-| Tiling/decode       |  ~135 s  |
-| Output encoding     |    4 s   |
-| Job total           |  574 s   |
+| Phase                      | Strix Halo (Vulkan) | RTX 4070 Ti (CUDA) |
+| -------------------------- | ------------------: | -----------------: |
+| Model loading / preparing  |              ~80 s  |           ~140 s   |
+| Sampling (6 steps)         |             ~365 s  |            ~50 s   |
+| Decode / tiling / encoding |             ~139 s  |            ~34 s   |
+| Job total                  |             574 s   |           224 s    |
 
-Result: completed WebM (VP9 video, Opus stereo audio), 73 frames at 24 fps, 960 KB. First-frame conditioning held:
-frame 0 matches the source image, then the lighthouse beam sweeps and waves break against the rocks.
+Result: both runs completed WebM (VP9 video, Opus stereo audio), 73 frames at 24 fps (960 KB and 834 KB).
+First-frame conditioning held on both machines: frame 0 matches the source image, then the lighthouse beam sweeps
+and waves break against the rocks.
 
 Observations:
 
-- Sampling dominates at roughly 60 s per step for 768×768 on Vulkan.
+- Sampling dominates the Strix Halo run at roughly 60 s per step; the RTX 4070 Ti managed the same six steps in
+  roughly 8 s each.
+- The 4070 Ti run benefited from cached weights; the Strix Halo run started cold after a server restart. The
+  sampling gap is compute, not cache. The longer `preparing` phase on the 4070 Ti likely reflects prompt encoding
+  with the 32B text encoder, which does not fit in 12 GB of VRAM.
 - Earlier attempts at recipe defaults (124 frames at 1344×768) failed with `diffusion compute failed` and
   `prompt encoding failed`; the first real job attempt crashed the `sd-server` mid-load and required
   `sudo systemctl start stable-diffusion` on the host. The smaller 768×768/73-frame run completed after the
-  restart. Heavy default parameters remain unverified on this host.
+  restart. Heavy default parameters remain unverified on Strix Halo.
 - The job queue is in-memory: a server restart loses queued and running jobs.
 
 ## Ref2VA
