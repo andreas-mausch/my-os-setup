@@ -182,9 +182,9 @@ never) fields in each model's `model.inference.yaml` descriptor.
 Members of the same named group replace each other; named groups can coexist.
 Restart `inference-api` after editing installed descriptors.
 
-The [catalog](../build/ai-models/catalog.nix) preloads Qwen4,
-swaps the two text models on request, and unloads Qwen3.8 after
-five idle minutes without reloading Qwen4. The Qwen Image model joins the
+The [catalog](../build/ai-models/catalog.nix) preloads Qwen4 and swaps the
+two text models on request. Neither has an idle TTL, so the last selected
+text model stays loaded while idle. The Qwen Image model joins the
 `image` group with a 120-second TTL and no preload, so it evicts rather than
 accumulates in shared GPU memory. Verify that the models fit
 together under load before using this policy. The HyperFlow peer is

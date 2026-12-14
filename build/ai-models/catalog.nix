@@ -4,7 +4,6 @@
     descriptor = {
       id = "Qwen3.8 Flash Next";
       group = "text";
-      ttl = 300;
       type = "llm";
       model = "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
       draft = "Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf";

@@ -121,15 +121,16 @@ class RegistryTest(unittest.TestCase):
         (self.root / "a.inference.yaml").write_text(
             f"id: {qwen4}\ntype: llm\nmodel: weights.gguf\ngroup: text\npreload: true\n"
         )
-        self.write("b", id=qwen38, type="llm", model="weights.gguf", group="text", ttl=300)
-        self.write("c", id=image, type="image", model=".", group="image", preload=True)
+        self.write("b", id=qwen38, type="llm", model="weights.gguf", group="text")
+        self.write("c", id=image, type="image", model=".", group="image", ttl=120)
         config = compile_config(self.root, "/bin/gufo")
-        self.assertEqual(config["hooks"]["on_startup"]["preload"], [qwen4, image])
+        self.assertEqual(config["hooks"]["on_startup"]["preload"], [qwen4])
         groups = config["routing"]["router"]["settings"]["groups"]
         self.assertEqual(groups["text"], {"swap": True, "exclusive": False, "members": [qwen4, qwen38]})
         self.assertEqual(groups["image"]["members"], [image])
         self.assertFalse(groups["image"]["exclusive"])
-        self.assertEqual(config["models"][qwen38]["ttl"], 300)
+        self.assertEqual(config["models"][image]["ttl"], 120)
+        self.assertNotIn("ttl", config["models"][qwen38])
         self.assertNotIn("ttl", config["models"][qwen4])
         self.assertNotIn("legacy", config["models"])
 
