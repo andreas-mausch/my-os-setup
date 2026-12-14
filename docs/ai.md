@@ -182,22 +182,11 @@ never) fields in each model's `model.inference.yaml` descriptor.
 Members of the same named group replace each other; named groups can coexist.
 Restart `inference-api` after editing installed descriptors.
 
-The [catalog](../build/ai-models/catalog.nix) preloads Qwen4 and Qwen Image,
+The [catalog](../build/ai-models/catalog.nix) preloads Qwen4,
 swaps the two text models on request, and unloads Qwen3.8 after
-five idle minutes without reloading Qwen4. Gufo uploads image weights to the
-GPU on demand. Verify that the models fit together under load before using
-this policy. The HyperFlow peer is unaffected.
-
-**Qwen-Image-2.1-Turbo (Q4_K_M)** replaces the Gufo image bundle. Select it
-in Calamares or add `qwen-image-2.1-turbo` to `aiModels` (about 10 GiB).
-Use the shared `stable-diffusion` service and recipe `qwen-image-21-turbo`.
-The native `img_gen` endpoint supports generation and reference-based editing
-(`ref_images`). On the LAN use `/upstream/sdcpp/qwen-image-2.1-turbo/img_gen`.
-Use the component IDs returned by `model-files` on the same API base.
-This is not a drop-in replacement for the old Gufo `/v1/images/*` routes.
-On existing installations, move the old `model.inference.yaml` out of the
-model root to stop Gufo from registering it, then restart `inference-api`.
-The old weights are not deleted automatically.
+five idle minutes without reloading Qwen4. Verify that the models fit
+together under load before using this policy. The HyperFlow peer is
+unaffected.
 
 ## Lustify v10 image generation
 

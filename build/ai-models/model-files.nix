@@ -59,7 +59,6 @@ assert
       models = builtins.mapAttrs (_: withoutReadmes) (
         builtins.removeAttrs manifest.models [
           "qwen4-35b-a3b"
-          "qwen-image-2.1-turbo"
           "hyperflow-h3-flash"
           "lustify-krea2-v10-turbo"
           "qwen3-tts-1.7b-base"

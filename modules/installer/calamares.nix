@@ -217,14 +217,6 @@ let
           "Modell, DFlash2-Draft und BF16-Projektor offline kopieren. Benötigt etwa 35 GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
-      {
-        id = "qwen-image-2.1-turbo";
-        name = "Qwen-Image-2.1-Turbo (Q4_K_M)";
-        description = "Copy the image generation and editing model offline. Requires about 10 GiB of additional storage.";
-        "description[de]" =
-          "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 10 GiB zusätzlichen Speicherplatz.";
-        screenshot = "";
-      }
     ]
     ++ lib.optional (modelCatalog ? lustify-krea2-v10-turbo) {
       id = "lustify-krea2-v10-turbo";

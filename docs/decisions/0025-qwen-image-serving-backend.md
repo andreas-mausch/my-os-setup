@@ -1,9 +1,9 @@
 ---
-status: accepted
+status: partially-superseded
 date: 2026-12-14
 deciders: []
 supersedes: [ADR-0005]
-superseded-by: []
+superseded-by: [ADR-0026]
 ---
 
 # 0025: Qwen Image serving backend on Strix Halo
