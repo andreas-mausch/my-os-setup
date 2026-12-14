@@ -31,7 +31,7 @@ in
     serviceConfig = {
       DynamicUser = true;
       SupplementaryGroups = [ "render" ];
-      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0 --weight-residency-ttl 30";
+      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0 --weight-residency-ttl 180";
     };
   };
 }

@@ -185,10 +185,11 @@ Restart `inference-api` after editing installed descriptors.
 The [catalog](../build/ai-models/catalog.nix) preloads Qwen4 and swaps the
 two text models on request. Neither has an idle TTL, so the last selected
 text model stays loaded while idle. The Qwen Image model joins the
-`image` group with a 120-second TTL and no preload, so it evicts rather than
-accumulates in shared GPU memory. Verify that the models fit
-together under load before using this policy. The HyperFlow peer is
-unaffected.
+`image` group without preload. llama-swap stops its Gufo process after 180
+idle seconds. This does not prevent overlap with the resident text model;
+verify that the models fit together under load. On existing installations,
+set `ttl: 180` in the installed Qwen Image `model.inference.yaml` and restart
+`inference-api`; rebuilding alone does not update that descriptor.
 
 ## Qwen Image 2.1 Turbo (Gufo)
 
@@ -208,7 +209,9 @@ Restart `inference-api` after editing installed descriptors.
 
 Select **Lustify v10 (Krea 2 Turbo, Q4_0 GGUF)** in Calamares or add
 `lustify-krea2-v10-turbo` to `aiModels` to copy the checkpoint, text encoder
-and VAE (about 10.3 GiB). The Civitai download requires authentication. If
+and VAE (about 10.3 GiB). The shared sd.cpp service unloads idle model
+components from RAM and VRAM after 180 seconds for both Lustify and HyperFlow;
+the server itself stays running. The Civitai download requires authentication. If
 you already have the checksum-matching checkpoint, seed the Nix store on the
 ISO build machine before building:
 

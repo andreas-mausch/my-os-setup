@@ -35,7 +35,7 @@
       id = "Qwen-Image-2.1-Turbo";
       type = "image";
       group = "image";
-      ttl = 120;
+      ttl = 180;
       model = ".";
     };
   };
