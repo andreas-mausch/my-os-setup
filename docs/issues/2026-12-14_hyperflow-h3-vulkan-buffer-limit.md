@@ -1,13 +1,13 @@
 ---
 status: open
-status-description: "Ref2VA exceeds the RADV per-buffer limit at sampling; progress after the tiled retry is unverified"
+status-description: "Ref2VA exceeds the RADV per-buffer limit; the tiled retry logged no completed sampling step for nearly an hour despite GPU compute activity"
 ---
 
 # HyperFlow H3 Flash Ref2VA exceeds RADV's 4 GiB buffer limit during sampling
 
 ## Environment
 
-- Strix Halo host with AMD Radeon 8060S and 128 GiB unified memory.
+- `bosgamem5`: Strix Halo with AMD Radeon 8060S and 128 GiB unified memory.
 - Linux 7.3.8, Mesa 26.3.2 (RADV), `stable-diffusion-cpp-1203-da1c031`.
 - `stable-diffusion.service` runs `sd-server` with `--backend vulkan0`.
 - HyperFlow H3 Flash Ref2VA (`minimax_h3_ref2va_hyperflow_flash_14b-Q4_K_M.gguf`),
@@ -29,12 +29,20 @@ ggml_vulkan: Requested buffer size exceeds device buffer size limit: ErrorOutOfD
 [I] minimax_h3 retrying device allocation with 4096 tokens per tile --- ggml_runner.cpp:313
 ```
 
-As of 19:06 CET, roughly 18 minutes after the retry, the service journal
-showed no completed sampling step or terminal result. The GPU was at 100%
-in repeated samples and `sd-server` accumulated CPU time. Neither proves
-job progress. No corresponding amdgpu ring timeout or reset was observed
-in the kernel journal. The job status endpoint was not checked because
-the job ID was unavailable.
+At 19:46:59 CET, 58 min 42 s after the tiled retry, the same `sd-server`
+process (PID 16238) was still running. The retry remained the last journal
+entry; no sampling step or terminal result was logged. The job status
+endpoint was not checked because the job ID was unavailable. No matching
+amdgpu ring timeout or reset was observed in the kernel journal.
+
+- The GPU reported 100% busy in repeated samples. Between 19:45:06 and
+  19:45:26 CET, the `gfx_0.0.0` signaled fence counter advanced by 160 and
+  `comp_1.1.1` by 12. These are GPU-wide counters. The sample did not
+  capture emitted counters, so unchanged rings do not establish a backlog.
+- Between 19:46:41 and 19:46:51 CET, DRM client 39 (`/proc/16238/fdinfo/8`)
+  accumulated 6.60 s of compute-engine time, while its graphics-engine
+  counter stayed unchanged. This attributes GPU compute activity to
+  `sd-server`, but does not establish progress through the sampling steps.
 
 ## What is established
 
@@ -73,10 +81,11 @@ progress.
 
 ## Next checks
 
-1. Recover the request parameters and job ID. Poll the job endpoint to
-   distinguish a slow retry from a stalled or failed job.
-2. Reproduce with the same request on a current upstream build, then
-   reduce only the frame count to find a passing control. Capture debug
-   logs showing the graph segments and workspace allocations.
+1. Recover the request parameters. On subsequent runs, record the job ID
+   and poll the job endpoint alongside the journal.
+2. On the deployed build, keep the workflow fixed and reduce the frame
+   count to get a control with measurable per-step timing. Then reproduce
+   the original request on a current upstream build. Capture debug logs
+   showing the graph segments and workspace allocations.
 3. If it still reproduces, file an upstream issue with the minimal
    request, driver limits, allocation logs, and observed retry outcome.

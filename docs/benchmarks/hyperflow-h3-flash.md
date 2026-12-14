@@ -114,7 +114,7 @@ With default kernel settings the boundary sits between 64 M and 90 M total frame
 successful 64 M runs took the same ~105 s per sampling step despite different canvases, so the load that
 matters is total pixels per step, not per-frame resolution.
 
-The failures are GPU dispatch timeouts, not host memory limits: 36–42 GiB of RAM stayed available while the
+The compute-ring hangs in the table are GPU dispatch timeouts, not host memory limits: 36–42 GiB of RAM stayed available while the
 hangs happened, and successful runs peaked near 90 GiB of 124 GiB. The kernel logs
 `ring comp_1.0.1 timeout` and `device wedged, but no recovery needed`; the server logs
 `ggml_vulkan: device lost` and `vk::Queue::submit: ErrorDeviceLost`. After the first failure the kernel ring
@@ -129,3 +129,12 @@ The boundary is the kernel's hang-detection threshold, not a hardware capability
 106 M-pixel 345-frame job complete on 2026-12-14. The dispatches were slow, not dead. Details and the
 verification steps are in
 [the issue](../issues/solved/2026-12-14_strix-halo-vulkan-compute-ring-timeout.md).
+
+### Separate Ref2VA failure: RADV per-buffer limit
+
+A later run on `bosgamem5` (six steps; canvas and frame count not captured) hit the RADV per-buffer
+limit before the first sampling step and retried with 4096 tokens per tile. After 58 min 42 s,
+no completed step or result was logged, despite measured GPU compute activity from `sd-server`.
+Unlike the compute-ring hangs above, no matching ring timeout or reset was observed. This run
+does not establish a new workload boundary. See the
+[open buffer-limit issue](../issues/2026-12-14_hyperflow-h3-vulkan-buffer-limit.md) for diagnostics.
