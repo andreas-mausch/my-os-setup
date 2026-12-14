@@ -46,6 +46,37 @@ api_curl "$base/models"
 **HTTP only:** The key and request contents travel unencrypted. Use this
 listener only on a trusted LAN; do not forward it to the internet.
 
+### OpenCode
+
+The managed `gufo` provider defaults to `http://127.0.0.1:4000/v1`. To use
+a remote server, set the endpoint in the client's local NixOS configuration
+and rebuild (replace `your-user` and `inference.example` with your client user
+and server):
+
+```nix
+home-manager.users."your-user".development.opencode.inferenceBaseURL = "http://inference.example:4000/v1";
+```
+
+On the client, paste **one key from that server** into a private file. OpenCode
+reads it at runtime; neither Home Manager nor the Nix store gets the key.
+
+```bash
+(
+  set -e
+  umask 077
+  key_file=${XDG_DATA_HOME:-$HOME/.local/share}/opencode/gufo-api-key
+  mkdir -p -- "$(dirname -- "$key_file")"
+  read -r -s -p 'API key: ' api_key; printf '\n'
+  [[ $api_key =~ ^[a-zA-Z0-9_-]{32,}$ ]]
+  touch -- "$key_file"
+  chmod 600 -- "$key_file"
+  printf '%s\n' "$api_key" > "$key_file"
+)
+```
+
+Run `/reload` in OpenCode after setting or rotating the key, then select a
+`gufo` model. If you change endpoints, update the key file for the new server too.
+
 ## Speech synthesis
 
 AI/Full bundle **Qwen3-TTS 1.7B Base Q8_0** as an optional offline choice in

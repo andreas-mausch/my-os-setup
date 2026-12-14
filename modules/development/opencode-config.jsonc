@@ -145,7 +145,8 @@
       "name": "gufo",
       "package": "@opencode-ai/ai/providers/openai-compatible",
       "settings": {
-        "baseURL": "http://127.0.0.1:4000/v1",
+        "baseURL": "@inferenceBaseURL@",
+        "apiKey": "@inferenceApiKey@",
         "modelsDiscovery": {
           "enabled": true,
           "endpoint": "/models",

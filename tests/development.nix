@@ -12,7 +12,7 @@ pkgs.testers.runNixOSTest {
   nodes.machine = {
     imports = [ ../modules/development ];
     users.users.test.isNormalUser = true;
-    home-manager.users.test = { };
+    home-manager.users.test.development.opencode.inferenceBaseURL = "http://inference.test:4000/v1";
     virtualisation.memorySize = 2048;
   };
   testScript =
@@ -40,6 +40,8 @@ pkgs.testers.runNixOSTest {
       user("rustc --version && cargo --version && rustfmt --version && cargo clippy --version")
       user("docset-mcp --version")
       user('grep -F -- "$(readlink -f "$(command -v docset-mcp)")" ~/.config/opencode/opencode.jsonc')
+      user("grep -F '\"baseURL\": \"http://inference.test:4000/v1\"' ~/.config/opencode/opencode.jsonc")
+      user("grep -F '\"apiKey\": \"{file:/home/test/.local/share/opencode/gufo-api-key}\"' ~/.config/opencode/opencode.jsonc")
       user("test -f \"$RUST_SRC_PATH/core/src/lib.rs\"")
       user("cargo new --vcs none hello")
       user("cd hello && cargo run --offline | grep 'Hello, world!' && cargo fmt --check && cargo clippy --offline -- -D warnings")

@@ -1,7 +1,24 @@
 { docsetMcpExecutable }:
+{ config, lib, ... }:
 {
-  xdg.configFile."opencode/cli.json".source = ./opencode-cli.json;
-  xdg.configFile."opencode/opencode.jsonc".text =
-    builtins.replaceStrings [ "@docsetMcpExecutable@" ] [ docsetMcpExecutable ]
+  options.development.opencode.inferenceBaseURL = lib.mkOption {
+    type = lib.types.str;
+    default = "http://127.0.0.1:4000/v1";
+    description = "OpenAI-compatible llama-swap endpoint used by OpenCode's gufo provider.";
+  };
+
+  config.xdg.configFile."opencode/cli.json".source = ./opencode-cli.json;
+  config.xdg.configFile."opencode/opencode.jsonc".text =
+    builtins.replaceStrings
+      [
+        "@docsetMcpExecutable@"
+        "\"@inferenceBaseURL@\""
+        "\"@inferenceApiKey@\""
+      ]
+      [
+        docsetMcpExecutable
+        (builtins.toJSON config.development.opencode.inferenceBaseURL)
+        (builtins.toJSON "{file:${config.xdg.dataHome}/opencode/gufo-api-key}")
+      ]
       (builtins.readFile ./opencode-config.jsonc);
 }
