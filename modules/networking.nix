@@ -1,6 +1,7 @@
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [ ./time-sync.nix ];
+  environment.systemPackages = [ pkgs.iw ];
   networking.nftables.enable = true;
   networking.networkmanager = {
     enable = true;
