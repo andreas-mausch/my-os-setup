@@ -159,9 +159,12 @@ def compile_model(data, directory, gufo):
     entry = {"cmd": " ".join(args), "checkEndpoint": "/ready"}
     if kind == "image":
         # gufo's image server is detected as text in/out only, so listings and
-        # the llama-swap UI categorise it as a chat model. Declare the output
-        # modality; llama-swap merges configured values over detected ones.
-        entry["capabilities"] = {"in": ["text"], "out": ["image"]}
+        # the llama-swap UI categorise it as a chat model. Declare both
+        # modalities; llama-swap merges configured values over detected ones.
+        # Image input reflects the /v1/images/edits reference route; clients
+        # that gate vision chat on input modalities may still probe such a
+        # model for chat, which gufo's image server does not serve.
+        entry["capabilities"] = {"in": ["text", "image"], "out": ["image"]}
     if kind == "llm" and "mmproj" in data:
         # gufo reports owned_by "gufo", so llama-swap's fallback prober only
         # ever advertises text in/out; vision is never auto-detected for it.

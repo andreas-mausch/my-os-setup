@@ -77,7 +77,7 @@ class RegistryTest(unittest.TestCase):
     def test_image_model_declares_image_output(self):
         self.write("img", id="Image model", type="image", model=".")
         models = compile_config(self.root, "/bin/gufo")["models"]
-        self.assertEqual(models["Image model"]["capabilities"], {"in": ["text"], "out": ["image"]})
+        self.assertEqual(models["Image model"]["capabilities"], {"in": ["text", "image"], "out": ["image"]})
 
     def test_speech_peers_require_installed_model_files(self):
         self.write("whisper/model", id="Systran/faster-whisper-small", backend="speaches",
