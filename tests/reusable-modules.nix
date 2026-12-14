@@ -83,6 +83,12 @@ let
             updates_disabled = true;
           }
         &&
+          config.programs.firefox.policies.ExtensionSettings."{d7742d87-e61d-4b78-b8a1-b469842139fa}" == {
+            installation_mode = "normal_installed";
+            install_url = "file://${firefoxAddons.vimium}/share/mozilla/extensions/{ec8030f7-c20a-464f-9b0e-13a3a9e97384}/{d7742d87-e61d-4b78-b8a1-b469842139fa}.xpi";
+            updates_disabled = true;
+          }
+        &&
           config.home-manager.users.consumer.programs.firefox.profiles.default.extraConfig
           == builtins.readFile ../modules/firefox/user.js
         && !(config.programs.firefox.policies.Preferences ? "security.OCSP.enabled")

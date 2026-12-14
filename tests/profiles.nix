@@ -108,6 +108,8 @@ let
     assert live.programs.firefox.enable;
     assert live.programs.firefox.policies.ExtensionSettings."uBlock0@raymondhill.net".updates_disabled;
     assert live.programs.firefox.policies.ExtensionSettings."passff@invicem.pro".updates_disabled;
+    assert
+      live.programs.firefox.policies.ExtensionSettings."{d7742d87-e61d-4b78-b8a1-b469842139fa}".updates_disabled;
     assert !target.programs.kde-pim.enable;
     assert !live.programs.kde-pim.enable;
     assert

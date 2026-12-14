@@ -28,12 +28,12 @@ Every **live ISO** includes KDE and Calamares; the **installed Base system** doe
 AI and Full offer optional offline [speech synthesis](docs/ai.md#speech-synthesis)
 and [speech recognition](docs/ai.md#speech-recognition) models in the installer.
 
-Firefox's uBlock Origin and PassFF packages come from rycee's maintained
+Firefox's uBlock Origin, PassFF and Vimium packages come from rycee's maintained
 Firefox add-on catalog, pinned by the `firefox-addons` input in `flake.lock`.
 `nix flake update` updates this catalog along with the other inputs; the next
 build fetches the selected XPI versions with SHA256 verification. The ISO and
 installed system include these files for offline installation into Firefox
-profiles. Firefox's own updates are disabled for these two extensions; restart
+profiles. Firefox's own updates are disabled for these extensions; restart
 Firefox after switching system generations to apply the local policy changes.
 New versions become available when the catalog includes them, not necessarily
 immediately when Mozilla publishes them.
@@ -45,6 +45,19 @@ Conflicting unmanaged configuration files are saved with a
 `.home-manager-backup` suffix; existing profiles are not automatically imported
 into the declarative profile list. Profile data is not removed, but existing
 users should migrate their profile registration before switching to this setup.
+
+**Optional Vimium shortcut:** If you use [Vimium](https://github.com/philc/vimium), add this line under
+**Vimium Options → Custom key mappings** and save:
+
+```text
+map c passNextKey
+```
+
+Think `c` for “char”: the next keystroke goes to the website instead of
+Vimium. On YouTube, `c` then `f` toggles fullscreen and `c` then `c` toggles
+captions. Pressing `f` alone still opens Vimium's link hints.
+Vimium stores this setting in its own extension storage; the mapping is not
+applied automatically.
 
 Home Manager also manages Helix, lazygit, bat, tig and foot configuration
 in Base and derived profiles.
