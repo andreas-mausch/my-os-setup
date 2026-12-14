@@ -157,6 +157,11 @@ def compile_model(data, directory, gufo):
             raise ValueError("invalid reasoning effort")
         args += ["--reasoning-effort", data["reasoningEffort"]]
     entry = {"cmd": " ".join(args), "checkEndpoint": "/ready"}
+    if kind == "image":
+        # gufo's image server is detected as text in/out only, so listings and
+        # the llama-swap UI categorise it as a chat model. Declare the output
+        # modality; llama-swap merges configured values over detected ones.
+        entry["capabilities"] = {"in": ["text"], "out": ["image"]}
     if kind == "llm" and "mmproj" in data:
         # gufo reports owned_by "gufo", so llama-swap's fallback prober only
         # ever advertises text in/out; vision is never auto-detected for it.
