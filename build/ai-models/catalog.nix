@@ -30,6 +30,16 @@
       context = 262144;
     };
   };
+  "qwen-image-2.1-turbo" = {
+    directory = "image-generation/Qwen-Image-2.1-Turbo";
+    descriptor = {
+      id = "Qwen-Image-2.1-Turbo";
+      type = "image";
+      group = "image";
+      ttl = 120;
+      model = ".";
+    };
+  };
   lustify-krea2-v10-turbo = {
     directory = "image-generation/Lustify-Krea2-V10-Turbo";
     descriptor.backend = "sdcpp";

@@ -184,9 +184,25 @@ Restart `inference-api` after editing installed descriptors.
 
 The [catalog](../build/ai-models/catalog.nix) preloads Qwen4,
 swaps the two text models on request, and unloads Qwen3.8 after
-five idle minutes without reloading Qwen4. Verify that the models fit
+five idle minutes without reloading Qwen4. The Qwen Image model joins the
+`image` group with a 120-second TTL and no preload, so it evicts rather than
+accumulates in shared GPU memory. Verify that the models fit
 together under load before using this policy. The HyperFlow peer is
 unaffected.
+
+## Qwen Image 2.1 Turbo (Gufo)
+
+Select **Qwen Image 2.1 Turbo (BF16, diffusers)** in Calamares or add
+`qwen-image-2.1-turbo` to `aiModels` to copy the diffusers snapshot (about
+30 GiB). It is served through Gufo by `inference-api`, not through the
+shared sd.cpp service, because Gufo generates warm images roughly twice as
+fast on Strix Halo ([ADR-0026](decisions/0026-qwen-image-backend-selection.md)).
+Its API model ID is `Qwen-Image-2.1-Turbo` (the name Gufo uses for the
+snapshot). It supports text-to-image generation and reference-based editing
+via image input, declared with `in: [text, image]`, `out: [image]`
+capabilities. Gufo does not embed DGL or prompt metadata in the delivered
+PNGs; the metadata work in [TODO.md](../TODO.md) stays open for this model.
+Restart `inference-api` after editing installed descriptors.
 
 ## Lustify v10 image generation
 

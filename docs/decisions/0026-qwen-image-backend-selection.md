@@ -35,8 +35,9 @@ serving is unaffected.
 Removing the Qwen Image bundle from sd.cpp — catalog entry, lockfile entry,
 installer option, and the Bosgame M5 weights — is an intermediate step
 toward the Gufo backend, not a retirement. The Gufo-served setup builds on
-the experiment descriptor and its BF16 Turbo weights; pinning those weights
-in the repository catalog and lockfile is follow-up work.
+the experiment descriptor and its BF16 Turbo weights, now pinned in the
+repository catalog and lockfile (`qwen-image-2.1-turbo`, sourced from the
+Gufo `qwen_image_21` manifest minus `.gitattributes`).
 
 This supersedes only the Qwen Image backend selection in ADR-0025. Its
 benchmark evidence and the Lustify reference timings remain as historical

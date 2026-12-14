@@ -226,6 +226,15 @@ let
         "Bildmodell, Textencoder und VAE offline kopieren. Benötigt etwa 10,3 GiB zusätzlichen Speicherplatz.";
       screenshot = "";
     }
+    ++ lib.optional (modelCatalog ? "qwen-image-2.1-turbo") {
+      id = "qwen-image-2.1-turbo";
+      name = "Qwen Image 2.1 Turbo (BF16, diffusers)";
+      "name[de]" = "Qwen Image 2.1 Turbo (BF16, diffusers)";
+      description = "Copy the image generation and editing model offline. Requires about 30 GiB of additional storage.";
+      "description[de]" =
+        "Modell für Bildgenerierung und Bildbearbeitung offline kopieren. Benötigt etwa 30 GiB zusätzlichen Speicherplatz.";
+      screenshot = "";
+    }
     ++ lib.optional (modelCatalog ? hyperflow-h3-flash) {
       id = "hyperflow-h3-flash";
       name = "HyperFlow H3 Flash (FL2VA + Ref2VA, Q4_K_M)";

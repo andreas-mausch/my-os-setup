@@ -2,6 +2,7 @@
 
 **Contents**
 
+- [Include metadata with all video and image files](#include-metadata-with-all-video-and-image-files)
 - [Evaluate a TUI installer for SSH provisioning](#evaluate-a-tui-installer-for-ssh-provisioning)
 - [Evaluate host-side disk preparation over SSH](#evaluate-host-side-disk-preparation-over-ssh)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
@@ -11,7 +12,7 @@
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
 - [Accept model files from alternative sources](#accept-model-files-from-alternative-sources)
-- [Validate Qwen Image Turbo on Strix Halo](#validate-qwen-image-turbo-on-strix-halo)
+- [Close the ungrouped-model eviction gap](#close-the-ungrouped-model-eviction-gap)
 - [Enable HTTPS for the LAN inference API](#enable-https-for-the-lan-inference-api)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
 - [Identify missing workstation modules and tools](#identify-missing-workstation-modules-and-tools)
@@ -22,6 +23,10 @@
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
 
+## Include metadata with all video and image files
+
+- [ ] Send metadata (DGL, prompt, etc.) with every video and image file.
+
 ## Enable HTTPS for the LAN inference API
 
 - [ ] Serve the llama-swap API over HTTPS so API keys and request contents
@@ -29,21 +34,13 @@
   keep private keys out of the repository and ISO, and close direct LAN access
   to the HTTP listener once HTTPS is in place. Verify audio and chat streaming.
 
-## Validate Qwen Image Turbo on Strix Halo
+## Close the ungrouped-model eviction gap
 
-- [ ] Benchmark Qwen-Image-2.1-Turbo Q4_K_M on sd.cpp/Vulkan without
-  HyperFlow running and compare it with the old Gufo deployment on Strix Halo
-  with Qwen4 loaded. Measure peak memory, cold-start time to first image,
-  and warm generation time at matching resolutions using each model's
-  recommended sampling settings. Use the [historical Gufo timings](docs/benchmarks/qwen-image-2.1-gufo-rocm-strix-halo.md)
-  as context, not as a substitute for matching measurements.
-- [ ] Check small text, fine textures, and whether targeted edits preserve
-  untouched areas. If Q4 shows visible regressions, compare against Q5 with
-  the same text encoder, VAE, and sampling settings to isolate quantization.
-- [ ] If existing clients still use `/v1/images/generations` or
-  `/v1/images/edits`, migrate them to the native `img_gen` endpoint and
-  verify generation and reference-based editing. The new API is not a
-  drop-in replacement.
+- [ ] Decide how descriptor authors learn that an ungrouped managed model
+  silently evicts the resident model under the group router: either
+  `registry.py` emits a default group (or rejects ungrouped descriptors) or
+  `docs/ai.md` documents the requirement. Context:
+  [2026-12-14 eviction issue](docs/issues/2026-12-14_llama-swap-ungrouped-model-eviction.md).
 
 ## Evaluate a TUI installer for SSH provisioning
 
