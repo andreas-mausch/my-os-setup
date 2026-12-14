@@ -155,6 +155,38 @@ wall times were `curl` totals; its version was not captured.
 
 </details>
 
+### Lustify v10 on the shared Strix Halo service (2026-12-14)
+
+Reference measurements for the shared sd.cpp service, taken the same day
+over the LAN through the llama-swap peer route
+`/upstream/sdcpp/lustify-krea2-v10-turbo/`. One image per job: `krea2-turbo`
+recipe, eight Euler steps, discrete scheduler, Turbo sigmas, CFG 1,
+seed 42.
+
+| Hardware / backend      | Image model | Diffusion |       512×512 | 1024×1024 | Peak process RAM | Peak GPU memory  |
+| ----------------------- | ----------- | --------- | ------------: | --------: | ---------------: | ---------------- |
+| Strix Halo / sd.cpp     | Lustify v10 | Q4_0      |       13.0 s  |   59.5 s  |         ~2 GiB   | ~15 GiB shared   |
+
+- **sd.cpp:** the pinned Vulkan build from the table above on the Bosgame
+  M5 (Strix Halo). Timings are warm LAN wall-time medians: 512×512 runs
+  landed at 12.6–13.4 s, the 1024×1024 median of three sequential runs
+  (first doubles as warm-up) at 59.5 s. The first job after an
+  sd-server restart loads weights on demand; a cold 512×512 job took
+  15.5 s wall.
+- **Memory:** sampled from an idle sd-server after a service restart.
+  The first 512×512 job peaked at about 11 GiB of resident GTT plus
+  about 0.5 GiB dedicated VRAM; the following 1024×1024 job added
+  about 4 GiB, so the shared peak is about 15 GiB, matching the
+  conventions of the table above. Process RAM is the sd-server
+  high-water mark (`VmHWM`) of about 2 GiB. GTT counters are
+  system-wide; deltas were attributed while no other job ran.
+- **Weights:** the ADR-0024 pins (checkpoint, Qwen3-VL-4B Heretic
+  encoder, Wan 2.1 VAE), installed manually after the host was set up;
+  all three SHA-256 values matched the repository lockfile on the host.
+- **Scope:** these runs measure Lustify on the shared service on this
+  hardware. They are not part of the Qwen engine comparison above; the
+  ~42 s figure for 512×512 in ADR-0024 came from a Radeon 780M test.
+
 ## Follow-up validation
 
 - Run Qwen → HyperFlow → Qwen over the same transport for both setups.
