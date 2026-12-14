@@ -23,6 +23,11 @@ in
   systemd.services.stable-diffusion = {
     description = "Shared stable-diffusion.cpp image and video server";
     unitConfig.ConditionPathIsDirectory = directory;
+    # sd-server spawns ffmpeg at runtime to mux WebM audio for the MiniMax H3
+    # recipes. The nixpkgs package does not reference ffmpeg, so the service
+    # must put it on PATH. Without it, jobs with an audio VAE fail with
+    # "WebM audio encoding requires FFmpeg" after sampling.
+    path = [ pkgs.ffmpeg ];
     serviceConfig = {
       DynamicUser = true;
       SupplementaryGroups = [ "render" ];
