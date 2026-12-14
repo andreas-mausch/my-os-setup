@@ -1,6 +1,6 @@
 ---
 status: open
-status-description: "Boot race between sd-server and amdgpu confirmed; suggested unit ordering fix not yet applied"
+status-description: "Host-local device dependency prepared and evaluated; reboot verification pending"
 ---
 
 # stable-diffusion starts before amdgpu is ready and finds no Vulkan device
@@ -31,9 +31,9 @@ missing. The kernel log shows why:
 Dec 14 17:41:58 kernel: amdgpu 0000:c5:00.0: enabling device (0006 -> 0007)
 ```
 
-`sd-server` started in the same second the kernel enabled the GPU. The
-service began before the amdgpu device node and Vulkan enumeration were
-ready, cached the "no devices" result, and stayed that way. A manual
+The monotonic boot journal shows `sd-server` reporting no Vulkan devices
+at 55.385 s, before the kernel reported DRM initialization for `amdgpu`
+at 55.717 s. The server stayed up with no Vulkan backend. A manual
 `sudo systemctl restart stable-diffusion` fixed it: the restarted unit
 found `AMD Radeon 8060S Graphics (RADV STRIX_HALO)` and served requests
 normally.
@@ -46,32 +46,44 @@ normally.
   worked.
 - `sd-server` does not retry Vulkan enumeration after startup, so the
   service remains broken until manually restarted.
-- The same race existed before this reboot in principle; it was simply
-  not hit. The 2026-12-14 reboot made the boot path slower (GPU
-  initialization near the service start), which exposed it.
 
-## Suggested fix (host-local, not yet applied)
+## Manual fix on the Bosgame M5
 
-Order the unit behind GPU readiness in the host's
-`/etc/nixos/configuration.nix`:
+In the host's `/etc/nixos/configuration.nix`, replace the standalone
+`systemd.services.stable-diffusion.wantedBy` declaration with the block
+below and add the udev rule. The rule tags the GPU's render node so systemd
+tracks it as a device unit. Use its PCI-based symlink rather than
+`renderD128`, whose number can change.
 
 ```nix
-systemd.services.stable-diffusion = {
-  after = [ "systemd-udev-settle.service" ];
-  wants = [ "systemd-udev-settle.service" ];
-};
+services.udev.extraRules = ''
+  SUBSYSTEM=="drm", KERNEL=="renderD*", ENV{ID_PATH}=="pci-0000:c5:00.0", TAG+="systemd"
+'';
+
+systemd.services.stable-diffusion =
+  let
+    renderDevice = "dev-dri-by\\x2dpath-pci\\x2d0000:c5:00.0\\x2drender.device";
+  in
+  {
+    wantedBy = [ "multi-user.target" ];
+    requires = [ renderDevice ];
+    after = [ renderDevice ];
+    unitConfig.JobTimeoutSec = "60s";
+  };
 ```
 
-`systemd-udev-settle` waits until all pending udev events (including the
-GPU render node) have settled. Alternatives, in order of precision:
+`Requires=` pulls in the device unit; `After=` makes the service wait for
+it. The service's start job times out after 60 seconds if the dependency
+does not become ready. The existing autostart stays enabled, and no shared
+profile or global udev settle step is needed.
 
-1. If NixOS exposes the amdgpu device unit on this host, use
-   `after = [ "dev-dri-renderD128.device" ]` directly.
-2. A small oneshot that polls for `/dev/dri/renderD128` before
-   `ExecStart` is more robust but more code.
+The patch passed a dry run against the host configuration, and NixOS
+evaluation confirmed the device dependency and timeout. To stage the
+configuration for the next boot without restarting the running service:
 
-The setting is host-local, matching the TTM limit and
-`amdgpu.lockup_timeout` precedents, not a shared profile default.
+```sh
+sudo nixos-rebuild boot --flake /etc/nixos#bosgamem5
+```
 
 ## Side observation
 
@@ -84,6 +96,7 @@ matter.
 
 ## Next checks
 
-1. Apply the ordering fix and reboot once more; confirm the first job
-   after boot succeeds without a manual restart.
+1. After reboot, confirm that the device unit is active and
+   `journalctl -b -u stable-diffusion` shows successful Vulkan enumeration.
+   Confirm that the first job succeeds without a manual service restart.
 2. Decide whether the shader-cache `HOME` quirk deserves its own issue.
