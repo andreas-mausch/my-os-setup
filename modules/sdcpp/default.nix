@@ -31,7 +31,15 @@ in
     serviceConfig = {
       DynamicUser = true;
       SupplementaryGroups = [ "render" ];
-      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0 --weight-residency-ttl 180";
+      # sd-server's DGL sandbox only allows file writes under --output-dir
+      # (default: <working directory>/output). Without a writable WorkingDirectory
+      # the default points at a nonexistent path and EVERY DGL file write is
+      # denied ("file write denied for 'output/...'"). StateDirectory gives the
+      # service a persistent writable cwd (/var/lib/stable-diffusion);
+      # ExecStartPre creates the output dir as the (already chowned) service user.
+      StateDirectory = "stable-diffusion";
+      ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p /var/lib/stable-diffusion/output";
+      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0 --weight-residency-ttl 180 --output-dir /var/lib/stable-diffusion/output";
     };
   };
 }
