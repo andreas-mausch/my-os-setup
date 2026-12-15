@@ -1,6 +1,6 @@
 ---
-status: open
-status-description: "Round-2 fix committed (WorkingDirectory + real-path output dir); pending rebuild of bosgamem5, one-time ownership repair of the output dir, and a live DGL write re-test"
+status: solved
+status-description: "Verified 2026-12-15 after round-2 fix + ownership repair: relative and subdirectory DGL writes succeed (output/probe_final.png, output/sub/probe_final2.png); rebuild deployed, WorkingDirectory reports the real state path"
 ---
 
 # Every DGL file write on the shared sd.cpp server is denied
@@ -89,18 +89,16 @@ directory to the real state path (`/var/lib/private/stable-diffusion`):
 - `--output-dir ${stateDir}/output`
 
 Relative `output/...` writes now resolve inside the real output directory and
-match the canonicalized allowlist. Side benefit: the Vulkan shader cache
-(`<cwd>/.cache`, previously denied with EROFS on `/`) lands in writable state.
+match the canonicalized allowlist. (The Vulkan shader-cache EROFS message
+persists — it keys off `$HOME`, not the cwd; pre-existing and harmless.)
 
-## Verification (pending)
+## Verification (done 2026-12-15)
 
-1. One-time ownership repair: the output directory was manually chowned to
-   `ai:users` while debugging; remove it so `ExecStartPre` recreates it owned
-   by the service user: `sudo rm -rf /var/lib/private/stable-diffusion/output`
-   (contains only probe files).
-2. Rebuild bosgamem5; `systemctl status stable-diffusion` shows no
-   ExecStartPre failure; `systemctl show stable-diffusion -p WorkingDirectory`
-   reports the real state path.
-3. A relative DGL write (`image::save("output/...", ...)`) succeeds — e.g. the
-   agent's face-reference crop — and the file appears under the output
-   directory.
+1. Ownership repair: the output directory (manually chowned to `ai:users`
+   during debugging) was removed; `ExecStartPre` recreated it owned by the
+   service user.
+2. Rebuild deployed; `systemctl show stable-diffusion` reports
+   `WorkingDirectory=/var/lib/private/stable-diffusion`, `Result=success`.
+3. Relative DGL writes verified with pure file-write jobs (no model load):
+   `output/probe_final.png` and `output/sub/probe_final2.png` both returned
+   WRITE OK. The agent's face-reference pipeline can save again.
