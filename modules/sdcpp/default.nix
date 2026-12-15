@@ -14,6 +14,12 @@ let
   modelRoots = [ directory ] ++ map (entry: "${directory}/${entry.directory}") bundles;
   modelArgs = lib.concatMapStringsSep " " (root: "--model-dir ${root}") modelRoots;
   port = "4001";
+  # With DynamicUser, systemd places the state directory behind a symlink
+  # (/var/lib/stable-diffusion -> /var/lib/private/stable-diffusion). The DGL
+  # write policy resolves relative paths against the working directory and
+  # compares them against the canonicalized output directory, so both must use
+  # the real state path — symlinked paths fail the comparison.
+  stateDir = "/var/lib/private/stable-diffusion";
 in
 {
   generative-ai.peers.sdcpp = {
@@ -31,15 +37,18 @@ in
     serviceConfig = {
       DynamicUser = true;
       SupplementaryGroups = [ "render" ];
-      # sd-server's DGL sandbox only allows file writes under --output-dir
-      # (default: <working directory>/output). Without a writable WorkingDirectory
-      # the default points at a nonexistent path and EVERY DGL file write is
-      # denied ("file write denied for 'output/...'"). StateDirectory gives the
-      # service a persistent writable cwd (/var/lib/stable-diffusion);
-      # ExecStartPre creates the output dir as the (already chowned) service user.
+      # DGL file writes: relative paths resolve against the server's working
+      # directory and must land under --output-dir; the policy compares against
+      # the canonicalized output dir. StateDirectory alone is NOT enough: it
+      # places the state behind the /var/lib/private symlink and does not
+      # change the cwd, so relative ("output/...") and symlinked absolute
+      # writes were denied ("file write denied for 'output/...'"). Pin cwd and
+      # output dir to the real state path; ExecStartPre creates the output dir
+      # as the (already chowned) service user.
       StateDirectory = "stable-diffusion";
-      ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p /var/lib/stable-diffusion/output";
-      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0 --weight-residency-ttl 180 --output-dir /var/lib/stable-diffusion/output";
+      WorkingDirectory = stateDir;
+      ExecStartPre = "${pkgs.coreutils}/bin/mkdir -p ${stateDir}/output";
+      ExecStart = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server --listen-ip 127.0.0.1 --listen-port ${port} ${modelArgs} --backend vulkan0 --weight-residency-ttl 180 --output-dir ${stateDir}/output";
     };
   };
 }
