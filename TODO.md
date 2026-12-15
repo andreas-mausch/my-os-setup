@@ -13,6 +13,7 @@
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
 - [Accept model files from alternative sources](#accept-model-files-from-alternative-sources)
+- [Provision the krea2 identity LoRA through the model setup](#provision-the-krea2-identity-lora-through-the-model-setup)
 - [Close the ungrouped-model eviction gap](#close-the-ungrouped-model-eviction-gap)
 - [Enable HTTPS for the LAN inference API](#enable-https-for-the-lan-inference-api)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
@@ -119,6 +120,16 @@
   Treat URLs as hints; validate the required files and checksums against the
   pinned manifest before use or bundling, preserve target layout and reject
   missing or mismatched content.
+
+## Provision the krea2 identity LoRA through the model setup
+
+- [ ] Copy `krea2_identity_edit_v2_r128.safetensors` properly through the
+  shared model setup (manifest/lock, provenance, checksums) into
+  `models/image-generation/Lustify-Krea2-V10-Turbo/loras/` on bosgamem5,
+  instead of a manual file copy. It is required by Lucy's identity pipeline
+  (`skills/local-image-gen-sdcpp/scripts/lucy_identity_dgl.py`). Only exists
+  on the retired gaming-desktop so far; interim hand-copied to
+  `~/lora-staging/` on bosgamem5 on 2026-12-15.
 
 ## Replace or package missing Manjaro tools
 
