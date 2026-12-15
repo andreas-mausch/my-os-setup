@@ -129,7 +129,8 @@
   instead of a manual file copy. It is required by Lucy's identity pipeline
   (`skills/local-image-gen-sdcpp/scripts/lucy_identity_dgl.py`). Only exists
   on the retired gaming-desktop so far; interim hand-copied to
-  `~/lora-staging/` on bosgamem5 on 2026-12-15.
+  `~/lora-staging/` on bosgamem5 on 2026-12-15. See
+  [identity LoRA issue](docs/issues/2026-12-15_krea2-identity-lora-missing-on-bosgamem5.md).
 
 ## Replace or package missing Manjaro tools
 
