@@ -47,4 +47,4 @@ Keep ISO and offline orchestration under `build/`, not installer integration.
 
 - Git `456623e`, `67889f8`, `ff11493`, `161a8cf`, `5920d33`, `87e3e7d`.
 - `profiles/`, `build/`, `modules/target-configuration.nix`.
-- [Host-update limitation](../issues/2026-11-25_installed-system-repository-updates.md).
+- [Host-update limitation](../issues/solved/2026-11-25_installed-system-repository-updates.md).

@@ -1,6 +1,6 @@
 ---
-status: open
-status-description: "Current workflow accepted in Desktop and AI/Full use; migration of older archived installations remains open"
+status: solved
+status-description: "Current workflow accepted in Desktop and AI/Full use; migration of older archived installations explicitly out of scope"
 ---
 
 # Repository updates require host files in the checkout and careful source selection
@@ -16,33 +16,38 @@ source filtering also omits ignored/untracked host files.
 Rebuilding from a checkout does not update `/etc/nixos`; later rebuilding from
 that older source can reactivate the old project version.
 
-## Current workaround and remaining work
+## Current workflow
+
+On 2026-12-16 the user confirmed that migration of older archived installations
+does not need to be considered; existing archived installations can be
+reinstalled. The remaining workflow is accepted.
 
 New ISO builds now generate a real local system Flake that imports the selected
 profile from `my-os-setup` with `flake = false`, while keeping host files under
 `/etc/nixos`. An explicitly supplied temporary Git folder is cloned locally into
 `/etc/nixos/my-os-setup`, without fetching during installation. The initial lock
 uses retained ISO sources; later explicit updates use GitHub or a local override.
-See [administration](../administration.md) for the current workflow.
+See [administration](../../administration.md) for the current workflow.
 
 Offline evaluation of generated Desktop, AI and Full Flakes has been tested
 with local hardware/identity settings and hostname changes. A local source
 override persists for rebuilds while ordinary updates return to GitHub.
-Desktop VM update/fallback/rollback evidence is recorded below. Migration from
-archived installations remains open. Broader untested coverage is not itself
-an acceptance blocker for the current workflow. The older
-workaround below describes the pre-migration situation only.
+Desktop VM update/fallback/rollback evidence is recorded below. Broader
+untested coverage is not itself an acceptance blocker for the current workflow.
+The older workaround below describes the previous archived-installation
+situation only.
 
 The README documents copying the existing PC-specific files after checking
 for local work, then rebuilding explicitly from a `path:` Flake. Keep the
 password hash outside the repository and use the same source for later updates.
-This older archived-installation migration workflow is not yet VM-validated.
+This older archived-installation migration workflow is out of scope and is not
+required.
 
 `48b9e5d` adds editable local configuration and hostname aliases; `67889f8`
 isolates repository composition from reusable modules. Those commits alone
 did not implement the later pinned-input workflow. That workflow is now
 implemented as described above, rather than a pending implementation task.
-Migration of existing archived installations is distinct.
+Migration of existing archived installations is distinct and out of scope.
 
 ## Evidence
 

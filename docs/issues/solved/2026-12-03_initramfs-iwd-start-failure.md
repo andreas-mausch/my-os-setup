@@ -115,7 +115,7 @@ Review journal output for sensitive information before sharing it.
 
 ## References
 
-- [Separate installer LUKS UUID defect](2026-12-04_installer-stale-luks-uuid.md).
-- [Remote unlock and validation status](../remote-unlock.md).
-- [Initramfs networking decision](../decisions/0015-initramfs-networking-and-remote-unlock.md).
+- [Separate installer LUKS UUID defect](../../2026-12-04_installer-stale-luks-uuid.md).
+- [Remote unlock and validation status](../../remote-unlock.md).
+- [Initramfs networking decision](../../decisions/0015-initramfs-networking-and-remote-unlock.md).
 - User-provided boot photograph, 2026-12-03 (not copied into the repository).

@@ -50,5 +50,5 @@ when ignored/untracked host files are needed in a checkout.
 ## References
 
 - Git `521af73`, `67ef4cd`, `48b9e5d`, `5cecccc`, `344e241`.
-- [Host updates](../issues/2026-11-25_installed-system-repository-updates.md).
+- [Host updates](../issues/solved/2026-11-25_installed-system-repository-updates.md).
 - [File-write output exposure](../issues/solved/2026-11-26_installer-echoes-file-contents.md).

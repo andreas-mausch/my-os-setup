@@ -154,4 +154,4 @@ that arbitrary new packages can be built offline. Explicit `path:/etc/nixos` eva
 and history to the store; do not store secrets anywhere in this tree.
 
 Existing archive-based installations require migration or reinstallation; their old Flake does not acquire this layout
-by updating dependency locks alone. See [the repository-update issue](issues/2026-11-25_installed-system-repository-updates.md).
+by updating dependency locks alone. Migration is out of scope; reinstall when needed. See [the repository-update issue](issues/solved/2026-11-25_installed-system-repository-updates.md).
