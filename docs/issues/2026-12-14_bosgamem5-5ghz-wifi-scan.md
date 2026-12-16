@@ -1,9 +1,15 @@
 ---
-status: open
-status-description: "Temporary 5 GHz-only iwd configuration verified; default AP selection still unexplained"
+status: closed
+status-description: "Closed following the user's report on 2026-12-16 that the symptom no longer occurs; no root-cause fix or technical verification established"
 ---
 
 # bosgamem5 does not discover 5 GHz Wi-Fi after boot
+
+### Closure, 2026-12-16
+
+The user reported that the problem has not recurred and asked to close the
+issue. No technical fix was applied and the root cause of the earlier
+managed-scan behavior remains unexplained; reopen if it returns.
 
 ## Observations
 
