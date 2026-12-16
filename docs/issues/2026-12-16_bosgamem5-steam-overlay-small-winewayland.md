@@ -62,10 +62,13 @@ must apply the output scale itself.
   overlay position fixes for windowed games.
 - Neither entry names fractional scaling, so it is unclear whether 11-19
   covers this case.
-- The pinned nixpkgs and the current `nixos-unstable`
-  (`39b5f66b5e5b20ccd09f8bb68dfb44126068fe94`, checked 2026-12-16) both still
-  package `GE-Proton11-16`, so waiting for 11-19 to arrive in nixpkgs may take
-  a while. Alternatives are an override of `proton-ge-bin` with the 11-19
+- The pinned nixpkgs and `nixos-unstable` at the time of writing
+  (`39b5f66b5e5b20ccd09f8bb68dfb44126068fe94`, checked 2026-12-16) still
+  packaged `GE-Proton11-16`. Upstream has since released GE-Proton11-19, and
+  current `nixos-unstable` (`0e38b80e89954d74990f056730ca713b6d95cdd6`,
+  rechecked 2026-12-16) now carries `GE-Proton11-17`; the pinned nixpkgs still
+  carries `GE-Proton11-16`. Waiting for 11-19 to arrive in nixpkgs may take a
+  while. Alternatives are an override of `proton-ge-bin` with the 11-19
   release tarball or a nixpkgs pin that contains it.
 
 ## Plan

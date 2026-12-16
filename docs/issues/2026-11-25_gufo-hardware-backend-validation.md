@@ -12,8 +12,10 @@ machine-specific GPU memory limits and forced AMD drivers. `1990ec8` removes
 these assumptions and delegates drivers/microcode to generated hardware
 settings, also adding Intel microcode to offline assembly tools.
 
-The Gufo build is selected via the Flake's default-branch input pinned in `flake.lock`; the current upstream
-release is v0.40.0. The build still uses its upstream ROCm `gfx1151` backend.
+The Gufo build is selected via the Flake's input pinned in `flake.lock`; the
+input declaration follows the default branch, and the lock currently points at
+release v0.41.0 (`06aea4c`, checked 2026-12-16). The latest upstream release is
+v0.42.0. The build still uses its upstream ROCm `gfx1151` backend.
 Other GPUs require a suitable backend or different build. A successful KDE
 installation or `gufo --version` does not prove GPU inference works.
 

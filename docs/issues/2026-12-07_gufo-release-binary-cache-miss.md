@@ -43,8 +43,9 @@ absence of every build of the source commit or version.
 `modules/generative-ai/gufo.nix` now selects the upstream `default` output,
 retaining the revision override needed for offline composition. A focused
 evaluation confirmed that the normal input produces the cached default path.
-The source remains pinned to `v0.40.0`; the `0-unstable-37f2000` package name
-is upstream's default-output naming, not evidence of a different commit.
+At the time of this evidence the source was pinned to `v0.40.0`, and the
+`0-unstable-37f2000` package name is upstream's default-output naming, not
+evidence of a different commit.
 
 This is not merely a version-label change: the `release` output sets
 `extensionsFromLock = true` and the release version, whereas `default`
@@ -52,9 +53,12 @@ builds the extensions it finds. We accept this selection to reuse the
 upstream cache. The final offline ISO's cache reuse and hardware behavior
 have not yet been verified; the normal-input evaluation alone proves neither.
 
-The input declaration still follows main. A subsequent ordinary
-`nix flake update` can replace the release pin; automatic latest-stable
-release tracking is a separate, unimplemented task.
+The input declaration still follows main. The input was later refreshed to
+`v0.41.0` (`06aea4c`) on 2026-12-11 (`a3aaa25`); the module still selects the
+default output. Cache reuse for the `v0.41.0` output has not been rechecked.
+
+A subsequent ordinary `nix flake update` can replace the release pin;
+automatic latest-stable release tracking is a separate, unimplemented task.
 
 ## References
 

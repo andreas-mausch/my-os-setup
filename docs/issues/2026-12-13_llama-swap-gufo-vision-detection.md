@@ -151,7 +151,10 @@ this is about auto-detection accuracy.
 - Observed on a deployed llama-swap + gufo 0.41.0 (06aea4c) setup (AMD Strix
   Halo); the listing carries `meta.llamaswap.upstream: "gufo"`, so upstream
   detection is active there.
-- Source analysis against llama-swap main (December 2026, v282).
+- Source analysis against llama-swap main (December 2026, v282; rechecked on
+  v283/main on 2026-12-16: `llamaServerOwner` is still only `llamacpp`,
+  `ModelEntry.Architecture` still omits `input_modalities`, and gufo remains a
+  default/listing-only family).
 ```
 
 ## Evidence

@@ -82,3 +82,10 @@ model setup (manifest/lock, provenance, checksums) is tracked in `TODO.md`
      were not loaded during probing); fallback is `"off"`.
 3. Base image generation via the API recipes is unaffected either way (no
    LoRA involved).
+
+Note (2026-12-16): upstream merged
+[PR #2621](https://github.com/leejet/stable-diffusion.cpp/pull/2621) on
+2026-12-15, correcting Qwen3-VL reference conditioning for Krea2 and adding
+identity-edit templates. The pinned `1203-da1c031` build predates it; if the
+live identity test shows reference-conditioning problems, retest on a build
+containing that fix.

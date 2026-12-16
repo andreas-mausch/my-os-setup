@@ -3,7 +3,7 @@ status: blocked
 status-description: >-
   Blocked by upstream Wayland clipboard support
   (https://gitlab.freedesktop.org/spice/linux/vd_agent/-/merge_requests/57).
-  No validated local fix; current upstream status not rechecked.
+  No validated local fix; MR !57 still open on 2026-12-16.
 ---
 
 # SPICE clipboard only works from host to guest under Plasma/Wayland
@@ -23,9 +23,8 @@ The directional limitation matches
 [Red Hat bug 2016563](https://bugzilla.redhat.com/show_bug.cgi?id=2016563).
 As recorded in November 2026, the
 [Wayland support proposal](https://gitlab.freedesktop.org/spice/linux/vd_agent/-/merge_requests/57)
-was awaiting upstream review/merge. This is a historical status, not an
-automatically refreshed upstream check. No fix or X11 workaround has been
-validated in this project.
+was awaiting upstream review/merge. Rechecked on 2026-12-16: the MR is still
+open and unmerged. No fix or X11 workaround has been validated in this project.
 
 ## Evidence
 

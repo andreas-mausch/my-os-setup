@@ -89,4 +89,6 @@ Candidate follow-up (not decided):
   `/var/lib/generative-ai/models/`.
 - Routing semantics: llama-swap docs "Running several models at once with
   groups, matrix and capacity" (group router, capacity router), checked
-  against the pinned v280 release.
+  against the pinned v280 release. Upstream releases v281–v283 (checked
+  2026-12-16) add group-member validation but no default grouping for
+  ungrouped managed models; the repo gap remains open.
