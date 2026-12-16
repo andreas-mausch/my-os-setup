@@ -9,7 +9,7 @@ import unittest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/generative-ai"))
-from registry import compile_config
+from registry import StartupError, compile_config
 
 
 class RegistryTest(unittest.TestCase):
@@ -56,9 +56,9 @@ class RegistryTest(unittest.TestCase):
     def test_relative_and_external_weights(self):
         external = self.root / "external.gguf"
         external.touch()
-        self.write("nested/local", id="Local model", type="llm", model="shard.gguf", draft=str(external))
+        self.write("nested/local", id="Local model", type="llm", model="shard.gguf", draft=str(external), group="text")
         (self.root / "nested/shard.gguf").touch()
-        self.write("external", id="External", type="llm", model=str(external))
+        self.write("external", id="External", type="llm", model=str(external), group="text")
         models = compile_config(self.root, "/bin/gufo")["models"]
         self.assertEqual(set(models), {"Local model", "External"})
         self.assertIn(f"--model {self.root}/nested/shard.gguf", models["Local model"]["cmd"])
@@ -67,15 +67,15 @@ class RegistryTest(unittest.TestCase):
     def test_mmproj_declares_image_input(self):
         (self.root / "weights.gguf").touch()
         (self.root / "mmproj.gguf").touch()
-        self.write("vision", id="Vision", type="llm", model="weights.gguf", mmproj="mmproj.gguf")
-        self.write("plain", id="Plain", type="llm", model="weights.gguf")
+        self.write("vision", id="Vision", type="llm", model="weights.gguf", mmproj="mmproj.gguf", group="text")
+        self.write("plain", id="Plain", type="llm", model="weights.gguf", group="text")
         models = compile_config(self.root, "/bin/gufo")["models"]
         self.assertIn(f"--mmproj {self.root}/mmproj.gguf", models["Vision"]["cmd"])
         self.assertEqual(models["Vision"]["capabilities"], {"in": ["text", "image"], "out": ["text"]})
         self.assertNotIn("capabilities", models["Plain"])
 
     def test_image_model_declares_image_output(self):
-        self.write("img", id="Image model", type="image", model=".")
+        self.write("img", id="Image model", type="image", model=".", group="image")
         models = compile_config(self.root, "/bin/gufo")["models"]
         self.assertEqual(models["Image model"]["capabilities"], {"in": ["text", "image"], "out": ["image"]})
 
@@ -102,16 +102,34 @@ class RegistryTest(unittest.TestCase):
 
     def test_bad_descriptors_do_not_hide_valid_models(self):
         (self.root / "weights.gguf").touch()
-        self.write("a", id="model", type="llm", model="weights.gguf")
-        self.write("b", id="model", type="llm", model="weights.gguf")
-        self.write("c", id="broken", type="llm", model="weights.gguf", requiredFiles={"weights.gguf": 2})
-        self.write("d", id="forbidden", type="llm", model="weights.gguf", cmd="unexpected")
-        self.write("e", id="incomplete", type="llm", model="missing.gguf")
+        self.write("a", id="model", type="llm", model="weights.gguf", group="text")
+        self.write("b", id="model", type="llm", model="weights.gguf", group="text")
+        self.write("c", id="broken", type="llm", model="weights.gguf", group="text", requiredFiles={"weights.gguf": 2})
+        self.write("d", id="forbidden", type="llm", model="weights.gguf", group="text", cmd="unexpected")
+        self.write("e", id="incomplete", type="llm", model="missing.gguf", group="text")
         with contextlib.redirect_stderr(io.StringIO()) as log:
             models = compile_config(self.root, "/bin/gufo")["models"]
         self.assertEqual(set(models), {"model"})
         for reason in ("duplicate model ID", "unexpected file size", "unknown descriptor field", "missing or unreadable"):
             self.assertIn(reason, log.getvalue())
+
+    def test_missing_group_aborts_startup(self):
+        (self.root / "weights.gguf").touch()
+        self.write("ungrouped", id="Ungrouped", type="llm", model="weights.gguf")
+        with self.assertRaises(StartupError) as context:
+            compile_config(self.root, "/bin/gufo")
+        self.assertIn("'Ungrouped' must declare a non-empty group", str(context.exception))
+
+        keys = self.root / "keys"
+        peers = self.root / "peers.json"
+        keys.write_text("sk-" + "a" * 32 + "\n")
+        peers.write_text("{}")
+        command = [sys.executable, str(Path(sys.modules["registry"].__file__)),
+                   str(self.root), "/bin/gufo", str(peers), str(keys)]
+        result = subprocess.run(command, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(b"must declare a non-empty group", result.stderr)
 
     def test_warm_qwen(self):
         qwen4, qwen38, image = "Qwen4-35B-A3B", "Qwen3.8 Flash Next", "qwen-image-2.1"
@@ -135,10 +153,10 @@ class RegistryTest(unittest.TestCase):
         self.assertNotIn("legacy", config["models"])
 
     def test_only_nix_config_can_register_peers(self):
-        self.write("image/model", id="Image model", type="image", model=".")
+        self.write("image/model", id="Image model", type="image", model=".", group="image")
         self.write("video/model", id="example-video", type="peer", peer="video", port=4001, basePath="/sdcpp/v1")
         peers = {"video": {"proxy": "http://127.0.0.1:4001/sdcpp/v1", "models": ["trusted-video"]}}
-        self.write("collision", id="trusted-video", type="image", model=".")
+        self.write("collision", id="trusted-video", type="image", model=".", group="image")
         with contextlib.redirect_stderr(io.StringIO()) as log:
             config = compile_config(self.root, "/bin/gufo", peers)
         self.assertIn("unsupported model type", log.getvalue())

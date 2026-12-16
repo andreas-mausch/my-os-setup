@@ -14,7 +14,6 @@
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
 - [Accept model files from alternative sources](#accept-model-files-from-alternative-sources)
 - [Provision the krea2 identity LoRA through the model setup](#provision-the-krea2-identity-lora-through-the-model-setup)
-- [Close the ungrouped-model eviction gap](#close-the-ungrouped-model-eviction-gap)
 - [Enable HTTPS for the LAN inference API](#enable-https-for-the-lan-inference-api)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
 - [Identify missing workstation modules and tools](#identify-missing-workstation-modules-and-tools)
@@ -45,14 +44,6 @@
   are encrypted in transit. Decide how LAN clients will trust the certificate,
   keep private keys out of the repository and ISO, and close direct LAN access
   to the HTTP listener once HTTPS is in place. Verify audio and chat streaming.
-
-## Close the ungrouped-model eviction gap
-
-- [ ] Decide how descriptor authors learn that an ungrouped managed model
-  silently evicts the resident model under the group router: either
-  `registry.py` emits a default group (or rejects ungrouped descriptors) or
-  `docs/ai.md` documents the requirement. Context:
-  [2026-12-14 eviction issue](docs/issues/2026-12-14_llama-swap-ungrouped-model-eviction.md).
 
 ## Evaluate a TUI installer for SSH provisioning
 

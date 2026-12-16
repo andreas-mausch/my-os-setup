@@ -176,11 +176,13 @@ Calamares also offers **Qwen4-35B-A3B** (UD-Q4_K_XL, DFlash2 and BF16 projector)
 which adds about 35 GiB. In a CLI install plan, select it with
 `aiModels: [qwen4-35b-a3b]`; add `qwen3.8-flash-next` to install both. Its API
 model ID is `Qwen4-35B-A3B` (case-sensitive, matching Gufo's name for the GGUF).
-It is configured for two sessions with up to 262,144 tokens each. The router
-uses optional `group`, `preload` (boolean), and `ttl` (idle seconds, `0` means
-never) fields in each model's `model.inference.yaml` descriptor.
-Members of the same named group replace each other; named groups can coexist.
-Restart `inference-api` after editing installed descriptors.
+It is configured for two sessions with up to 262,144 tokens each. Every local
+model descriptor must declare a non-empty `group`; startup aborts with an
+error if one is missing or empty, rather than letting llama-swap silently
+evict the resident model. `preload` (boolean) and `ttl` (idle seconds, `0`
+means never) remain optional. Members of the same named group replace each
+other; named groups can coexist. Restart `inference-api` after editing
+installed descriptors.
 
 The [catalog](../build/ai-models/catalog.nix) preloads Qwen4 and swaps the
 two text models on request. Neither has an idle TTL, so the last selected
@@ -350,6 +352,7 @@ Put a file such as `my-model.inference.yaml` anywhere under the model root:
 id: my-model
 type: llm
 model: /mnt/ssd/models/my-model.gguf
+group: text
 context: 8192
 ```
 
@@ -359,7 +362,10 @@ keep all shards together. Optional `draft` (DFlash2) and `mmproj` fields point t
 use `type: image` and point `model` at the model directory. Backend forwarding is configured in NixOS, not in model descriptors.
 
 Run `sudo systemctl restart inference-api.service` and check `api_curl "$base/models"`.
-Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`). No rebuild or lockfile edit is needed.
+Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`),
+except a local model descriptor without a non-empty `group`: that aborts
+`inference-api.service` startup before llama-swap runs. Backend peer
+descriptors do not take a group. No rebuild or lockfile edit is needed.
 
 If copying was declined, download the pinned files separately, verify their checksums and add the descriptor.
 For interrupted installer copying, follow [safe recovery](troubleshooting.md#retry-model-copying-without-reinstalling).

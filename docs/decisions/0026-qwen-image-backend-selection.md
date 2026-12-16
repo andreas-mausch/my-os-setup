@@ -71,4 +71,4 @@ records.
 - [ADR-0025: Qwen Image serving backend on Strix Halo](0025-qwen-image-serving-backend.md)
 - [ADR-0024: Lustify model selection](0024-lustify-model-selection.md)
 - [Gufo vision detection issue](../issues/2026-12-13_llama-swap-gufo-vision-detection.md)
-- [Ungrouped-model eviction issue](../issues/2026-12-14_llama-swap-ungrouped-model-eviction.md)
+- [Ungrouped-model eviction issue](../issues/solved/2026-12-14_llama-swap-ungrouped-model-eviction.md)

@@ -1,9 +1,25 @@
 ---
-status: open
-status-description: "llama-swap's group router evicts ungrouped models silently and without logs; the Qwen3.8/image memory collision recovers only by failing the request"
+status: solved
+status-description: >-
+  Local model descriptors without a non-empty group now abort inference-api
+  startup before llama-swap runs; host-side workaround is no longer required.
 ---
 
 # Silent eviction of ungrouped models and the Qwen3.8/image collision
+
+## Resolution (2026-12-16)
+
+`registry.py` now requires every local inferred model descriptor to declare a
+non-empty `group`; a missing or empty group raises a fatal `StartupError`, so
+`inference-api.service` exits non-zero and never launches llama-swap. Peer
+descriptors (`backend: ...`) remain exempt because they are forwarded routes,
+not llama-swap-managed models. This closes the repo gap: the silent eviction
+path is unreachable through a valid configuration, and `docs/ai.md` documents
+the mandatory field. Covered by `tests/test_inference_registry.py`
+(`test_missing_group_aborts_startup`), including the CLI no-stdout/non-zero
+exit behavior.
+
+The original observations remain below as history.
 
 ## Problem
 

@@ -9,6 +9,10 @@ import sys
 import yaml
 
 
+class StartupError(ValueError):
+    """Fatal configuration error that must prevent llama-swap startup."""
+
+
 def compile_config(root, gufo, peers=None):
     peers = {name: {**peer, "models": list(peer["models"])} for name, peer in (peers or {}).items()}
     config = {"healthCheckTimeout": 600, "sendLoadingState": False, "captureBuffer": 0, "models": {}, "peers": peers}
@@ -41,6 +45,8 @@ def compile_config(root, gufo, peers=None):
                     continue
                 config["models"][model_id] = entry
                 policy[model_id] = {key: data[key] for key in ("group", "preload", "ttl") if key in data}
+            except StartupError:
+                raise
             except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
                 log(descriptor, error)
     config["peers"] = {name: peer for name, peer in peers.items() if peer["models"]}
@@ -114,8 +120,8 @@ def compile_model(data, directory, gufo):
         raise ValueError(f"unsupported model type: {kind!r}")
     if set(data) - ({"id", "type", "requiredFiles", "group", "preload", "ttl"} | fields[kind]):
         raise ValueError("unknown descriptor field")
-    if "group" in data and (not isinstance(data["group"], str) or not data["group"].strip()):
-        raise ValueError("group must be a non-empty string")
+    if not isinstance(data.get("group"), str) or not data["group"].strip():
+        raise StartupError(f"model {model_id!r} must declare a non-empty group")
     if "preload" in data and type(data["preload"]) is not bool:
         raise ValueError("preload must be a boolean")
     if "ttl" in data and (type(data["ttl"]) is not int or data["ttl"] < 0):
@@ -193,9 +199,9 @@ if __name__ == "__main__":
     root, gufo, peers_path, keys_path = sys.argv[1:]
     try:
         keys = read_api_keys(keys_path)
-    except ValueError as error:
+        peers = json.loads(Path(peers_path).read_text())
+        config = compile_config(root, gufo, peers)
+    except (OSError, ValueError) as error:
         sys.exit(str(error))
-    peers = json.loads(Path(peers_path).read_text())
-    config = compile_config(root, gufo, peers)
     config["apiKeys"] = keys
     json.dump(config, sys.stdout)
