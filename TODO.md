@@ -17,7 +17,6 @@
 - [Enable HTTPS for the LAN inference API](#enable-https-for-the-lan-inference-api)
 - [Replace or package missing Manjaro tools](#replace-or-package-missing-manjaro-tools)
 - [Identify missing workstation modules and tools](#identify-missing-workstation-modules-and-tools)
-- [Verify AMD monitoring on Strix Halo](#verify-amd-monitoring-on-strix-halo)
 - [Measure VM test bottlenecks before optimizing](#measure-vm-test-bottlenecks-before-optimizing)
 - [Revisit Plymouth password-label redraw if prioritized](#revisit-plymouth-password-label-redraw-if-prioritized)
 - [Investigate blank tty2 during remote LUKS unlock](#investigate-blank-tty2-during-remote-luks-unlock)
@@ -144,11 +143,6 @@
   secrets out of shared configuration. Retain variants as presets; consider
   installer selection of Desktop + Development + Virtualization with optional
   Gaming and AI instead of separate ISOs for each combination.
-
-## Verify AMD monitoring on Strix Halo
-
-- [ ] Verify GPU utilization with `amdgpu_top` and check which temperature,
-  power and fan readings are exposed on the hardware with `sensors`.
 
 ## Measure VM test bottlenecks before optimizing
 
