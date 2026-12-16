@@ -1,6 +1,8 @@
 # Building and reusing the configuration
 
-[Project overview and installation](../README.md).
+[Project overview and installation](../README.md). Release tags, changelog
+maintenance and ISO `version.txt` contents are described in
+[releases and versioning](releases.md).
 
 ## Requirements and checks
 
