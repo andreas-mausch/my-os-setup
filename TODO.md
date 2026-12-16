@@ -25,6 +25,7 @@
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
 - [Evaluate gamescope for the gaming profile](#evaluate-gamescope-for-the-gaming-profile)
+- [Evaluate MangoHud for performance overlays](#evaluate-mangohud-for-performance-overlays)
 
 ## Include metadata with all video and image files
 
@@ -208,3 +209,15 @@
   local. Gamescope inserts a second compositor, so verify input latency,
   refresh-rate and VRR behavior, the Steam overlay, MangoHud interaction and
   coexistence with Wine-Wayland.
+
+## Evaluate MangoHud for performance overlays
+
+- [ ] Evaluate `mangohud` as the FPS and frame-time overlay for Steam and
+  Proton games: packaging in the gaming profile, per-game opt-in with
+  `mangohud %command%` versus an environment-based default, and a declarative
+  configuration through Home Manager instead of a hand-written
+  `~/.config/MangoHud/MangoHud.conf`. Check the overhead and the interaction
+  with the GE-Proton/Wine-Wayland path, including HDR color handling (GE-Proton
+  ships a colorspace layer for MangoHud) and with gamescope if that is adopted.
+  Verify that the overlay does not break the Steam overlay or fullscreen
+  handling at 4K60.
