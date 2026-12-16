@@ -106,6 +106,7 @@
     timg
     tokei
     tree
+    treemd
     usql
     # Includes hwclock.
     util-linux
