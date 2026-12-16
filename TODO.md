@@ -24,6 +24,7 @@
 - [Investigate blank tty2 during remote LUKS unlock](#investigate-blank-tty2-during-remote-luks-unlock)
 - [Review Firefox Privacy-Handbuch settings before migrating](#review-firefox-privacy-handbuch-settings-before-migrating)
 - [Provide reusable libvirt QCOW2 images](#provide-reusable-libvirt-qcow2-images)
+- [Evaluate gamescope for the gaming profile](#evaluate-gamescope-for-the-gaming-profile)
 
 ## Include metadata with all video and image files
 
@@ -192,3 +193,18 @@
   modules under `modules/virtualization/`. Evaluate `nixos-generators`, boot
   mode, virtual hardware, initial access and cloud-init. Keep identity and
   secrets out of base images; image tests do not replace ISO installer tests.
+
+## Evaluate gamescope for the gaming profile
+
+- [ ] Evaluate `gamescope` as a general per-game wrapper in the gaming profile,
+  not only for HDR: frame limiting, resolution scaling and FSR/NIS upscaling,
+  and the performance overlay with FPS and frame times. Compare against the
+  direct KWin path and the working
+  [GE-Proton/Wine-Wayland HDR path](docs/issues/solved/2026-12-16_bosgamem5-god-of-war-hdr-ge-proton.md)
+  on the Philips UHDTV at 4K60 and the 8-bpc limit. Decide how games opt in
+  (per-game launch options versus a global wrapper), which default arguments
+  to keep, and whether the Steam gamescope session
+  (`programs.steam.gamescopeSession`) belongs in the profile or stays machine
+  local. Gamescope inserts a second compositor, so verify input latency,
+  refresh-rate and VRR behavior, the Steam overlay, MangoHud interaction and
+  coexistence with Wine-Wayland.
