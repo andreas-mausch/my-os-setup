@@ -1,9 +1,11 @@
 ---
-status: workaround
-status-description: "4K60 HDR works at 8 bpc; the 10 bpc fallback still produces wrong colors"
+status: solved
+status-description: "4K60 HDR at 8 bpc accepted as the operating point; 10 bpc still produces wrong colors"
 ---
 
 # HDR at 4K60 washes out the picture on bosgamem5
+
+- Resolved: 2026-12-16
 
 ## Symptoms
 
@@ -69,7 +71,7 @@ KWin or `amdgpu` sent inconsistent color metadata for the subsampled mode.
 enabled HDR. KWin persists this in `~/.config/kwinoutputconfig.json` as
 `"maxBitsPerColor": 8`. Per-machine HDR and output values are deliberately
 not managed in the flake, see the comment in
-[`modules/kde/home.nix`](../../modules/kde/home.nix).
+[`modules/kde/home.nix`](../../../modules/kde/home.nix).
 
 `maxbpc` and `rgbrange` are accepted by `kscreen-doctor` 6.8.4 but missing
 from its `--help` output. The camel case spellings `maxBpc` and `rgbRange` are
@@ -89,7 +91,8 @@ kscreen-doctor output.HDMI-A-1.sdr-brightness.300
 
 - HDR at 8 bpc risks banding in smooth gradients; HDR10 is defined for 10
   bit. The only way to keep 10-bit RGB 4:4:4 is less bandwidth per pixel, for
-  example 4K30 or 1080p120.
+  example 4K30 or 1080p120. The 8 bpc output is accepted as the operating
+  point on this TV, so the wrong 10 bpc fallback no longer blocks HDR.
 - The display advertises no usable peak luminance, so KWin stays at
   `Peak brightness: unknown` and tone-maps HDR content on defaults instead of
   the panel's real 600 to 670 nits. Fixing this would require an HDR ICC
@@ -97,9 +100,12 @@ kscreen-doctor output.HDMI-A-1.sdr-brightness.300
 - The connector reports `Vrr: incapable` although the EDID declares 40 to
   120 Hz in its AMD block. Not investigated; probably unrelated to the HDMI
   2.0 TMDS limit.
-- Not yet verified: persistence across a reboot, and whether the wrong colors
-  at 10 bpc also appear with HDR off. The pre-HDR 4K60 desktop looked correct,
-  which suggests KWin limited the bpc only in HDR mode.
+- The 8 bpc setting survived a re-login: KWin read it back from
+  `kwinoutputconfig.json` and `kscreen-doctor` still reports 8 bits per color
+  with HDR enabled. A full reboot was not tested.
+- Not verified: whether the wrong colors at 10 bpc also appear with HDR off.
+  The pre-HDR 4K60 desktop looked correct, which suggests KWin limited the
+  bpc only in HDR mode.
 - An upstream bug report for the 4:2:0/10 bpc fallback is possible but of
   little practical value: chroma subsampling at 4K60 is unusable for desktop
   text anyway.

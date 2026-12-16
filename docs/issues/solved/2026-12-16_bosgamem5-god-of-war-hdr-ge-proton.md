@@ -104,7 +104,7 @@ was never committed.
 
 - The output stays at 8 bpc, because 10 bpc at 4K60 exceeds the HDMI 2.0
   TMDS budget on this TV. HDR works, but banding in gradients is possible;
-  see [the HDR colour issue](../2026-12-16_bosgamem5-hdr-4k60-washed-out.md).
+  see [the HDR colour issue](2026-12-16_bosgamem5-hdr-4k60-washed-out.md).
 - Wine reports HDR only when the compositor's maximum luminance is above the
   SDR reference luminance. With `sdrBrightness = 200` against a peak of about
   669 cd/m² there is headroom, so detection succeeds. If a game still reports
