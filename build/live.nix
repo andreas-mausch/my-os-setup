@@ -16,7 +16,13 @@ let
   );
   isoVersion = pkgs.runCommand "iso-version.txt" { nativeBuildInputs = [ pkgs.git ]; } ''
     revision=$(git -c safe.directory=${repository} -C ${repository} rev-parse --verify 'HEAD^{commit}')
-    printf '%s\n%s\n' ${lib.escapeShellArg config.system.nixos.label} "$revision" > "$out"
+    {
+      printf '%s\n' ${lib.escapeShellArg config.system.nixos.label}
+      printf '%s\n' "$revision"
+      if tag_version=$(git -c safe.directory=${repository} -C ${repository} describe --tags --dirty --match 'v[0-9]*' 2>/dev/null); then
+        printf '%s\n' "$tag_version"
+      fi
+    } > "$out"
   '';
 in
 {
