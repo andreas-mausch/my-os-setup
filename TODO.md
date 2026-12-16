@@ -8,7 +8,6 @@
 - [Evaluate host-side disk preparation over SSH](#evaluate-host-side-disk-preparation-over-ssh)
 - [Validate manual partitioning in Calamares](#validate-manual-partitioning-in-calamares)
 - [Investigate Wi-Fi autoconnect after installation](#investigate-wi-fi-autoconnect-after-installation)
-- [Tag joint flake and module releases](#tag-joint-flake-and-module-releases)
 - [Generate separate SBOMs for target systems and live ISOs](#generate-separate-sboms-for-target-systems-and-live-isos)
 - [Evaluate signature verification for Git inputs](#evaluate-signature-verification-for-git-inputs)
 - [Evaluate release-tag pinning for application inputs](#evaluate-release-tag-pinning-for-application-inputs)
@@ -70,12 +69,6 @@
 - [ ] Find out why the saved profile did not autoconnect on the Bosgame M5.
   Manually selecting it on the installed system worked without a password
   prompt. Verify automatic connection after reboot without the live ISO.
-
-## Tag joint flake and module releases
-
-- [ ] Tag joint releases of the flake and Base/Desktop/Gaming/AI modules, e.g.
-  `v0.1.0`. Optionally reuse the explicit version in ISO filenames; do not use
-  automatic build dates or change `system.stateVersion` for versioning.
 
 ## Generate separate SBOMs for target systems and live ISOs
 
