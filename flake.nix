@@ -11,6 +11,10 @@
       url = "github:andreas-mausch/docset-mcp";
       flake = false;
     };
+    offline-maps-mcp = {
+      url = "github:andreas-mausch/offline-maps-mcp";
+      flake = false;
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
     git-activity = {
@@ -59,6 +63,7 @@
       repository,
       docsets,
       docset-mcp,
+      offline-maps-mcp,
     }:
     let
       system = "x86_64-linux";
@@ -107,6 +112,7 @@
               vscodeExtensions
               docsets
               docset-mcp
+              offline-maps-mcp
               ;
             homeManager = home-manager;
             plasmaManager = plasma-manager;
@@ -143,6 +149,7 @@
             repository
             docsets
             docset-mcp
+            offline-maps-mcp
             projectSource
             ;
           mkTarget = mkTarget name profileSpec;

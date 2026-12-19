@@ -17,6 +17,7 @@
   repository,
   docsets,
   docset-mcp,
+  offline-maps-mcp,
   projectSource,
   mkTarget,
 }:
@@ -46,6 +47,9 @@ let
     // lib.optionalAttrs profileSpec.ai { inherit gufo audio-cpp; }
     // lib.optionalAttrs (name != "base") {
       inherit docsets docset-mcp;
+    }
+    // lib.optionalAttrs (profileSpec.offlineMaps or false) {
+      inherit offline-maps-mcp;
     };
     targetProfile = profileSpec.profile;
     withAI = profileSpec.ai;

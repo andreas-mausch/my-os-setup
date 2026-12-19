@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   docsets,
   docset-mcp,
@@ -13,8 +15,18 @@ let
 in
 {
   imports = [ ../home-manager ];
+
+  options.development.opencode.extraMcpServers = lib.mkOption {
+    type = lib.types.lines;
+    default = "";
+    description = "JSON fragment for additional MCP server entries, spliced into OpenCode's config.";
+  };
+
   home-manager.sharedModules = [
-    (import ./home.nix { docsetMcpExecutable = pkgs.lib.getExe docsetMcp; })
+    (import ./home.nix {
+      docsetMcpExecutable = pkgs.lib.getExe docsetMcp;
+      extraMcpServers = config.development.opencode.extraMcpServers;
+    })
     docsets.homeManagerModules.default
   ];
   environment.systemPackages = [

@@ -8,7 +8,7 @@
         "command": [
           "@docsetMcpExecutable@"
         ]
-      }
+      }@extraMcpServers@
     }
   },
   "permissions": [

@@ -1,4 +1,4 @@
-{ docsetMcpExecutable }:
+{ docsetMcpExecutable, extraMcpServers ? "" }:
 { config, lib, ... }:
 {
   options.development.opencode.inferenceBaseURL = lib.mkOption {
@@ -12,11 +12,13 @@
     builtins.replaceStrings
       [
         "@docsetMcpExecutable@"
+        "@extraMcpServers@"
         "\"@inferenceBaseURL@\""
         "\"@inferenceApiKey@\""
       ]
       [
         docsetMcpExecutable
+        extraMcpServers
         (builtins.toJSON config.development.opencode.inferenceBaseURL)
         (builtins.toJSON "{file:${config.xdg.dataHome}/opencode/gufo-api-key}")
       ]
