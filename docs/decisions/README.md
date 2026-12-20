@@ -39,6 +39,7 @@ root [README](../../README.md); diagnosis and verification belong in
 | 0024 | [Lustify model selection](0024-lustify-model-selection.md)                     | Krea 2 Turbo on the existing Vulkan sd.cpp package   | ✅ `accepted` | 2026-12-12 | none       |
 | 0025 | [Qwen Image serving backend on Strix Halo](0025-qwen-image-serving-backend.md) | Shared sd.cpp default; Gufo Turbo for batch testing   | ⚠️ `partially-superseded` | 2026-12-14 | ADR-0005   |
 | 0026 | [Qwen Image backend selection](0026-qwen-image-backend-selection.md)           | Serve Qwen Image through Gufo; Lustify stays on sd.cpp | ✅ `accepted` | 2026-12-14 | ADR-0025   |
+| 0027 | [Qwen3.8 Flash Next engine selection](0027-qwen-flashnext-engine-selection.md) | Crucible backend for Flash Next under llama-swap; Gufo keeps other families | ✅ `accepted` | 2026-12-20 | none       |
 
 The initial records were reconstructed on 2026-11-26 from current files and
 Git history. Dates identify the implementation or explicit policy evidence

@@ -31,14 +31,15 @@ let
     '';
   };
   peers = pkgs.writeText "inference-peers.json" (builtins.toJSON config.generative-ai.peers);
+  cruciblePackage = pkgs.callPackage ./crucible/package.nix { };
   start = pkgs.writeShellApplication {
     name = "start-inference-api";
     text = ''
       umask 077
       ${
         lib.getExe (pkgs.python3.withPackages (ps: [ ps.pyyaml ]))
-      } ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${peers} \
-        "$CREDENTIALS_DIRECTORY/llama-swap-api-keys" > "$RUNTIME_DIRECTORY/config.json"
+      } ${./registry.py} "$GUFO_MODELS_DIR" ${gufoPackage}/bin/gufo ${cruciblePackage}/bin/crucible \
+        ${peers} "$CREDENTIALS_DIRECTORY/llama-swap-api-keys" > "$RUNTIME_DIRECTORY/config.json"
       exec ${pkgs.llama-swap}/bin/llama-swap -listen 0.0.0.0:4000 -config "$RUNTIME_DIRECTORY/config.json"
     '';
   };
@@ -77,6 +78,8 @@ let
   }/snapshots/${sttSource.revision}/model.bin";
 in
 {
+  imports = [ ./crucible ];
+
   options.generative-ai.models.directory = lib.mkOption {
     type = lib.types.addCheck (lib.types.strMatching "/[a-zA-Z0-9/_.-]+") (
       path:

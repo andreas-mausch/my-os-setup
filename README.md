@@ -1,7 +1,7 @@
 # Modular NixOS installer
 
 Build a reproducible NixOS USB image and install it through the graphical Calamares wizard, with optional Steam and
-local AI inference through Gufo. Install the selected profile offline with user-chosen identity and disk settings.
+local AI inference through Gufo and Crucible. Install the selected profile offline with user-chosen identity and disk settings.
 
 > **Installation erases the entire selected drive, including Windows and all existing data.**
 > No dual boot or manual partitioning. Back up your data and verify the target device before confirming.
@@ -21,8 +21,8 @@ local AI inference through Gufo. Install the selected profile offline with user-
 | Base    | Console system               | `iso-base`     | ✅                        |
 | Desktop | Base + KDE, audio, Firefox   | `iso-desktop`  | ✅                        |
 | Gaming  | Desktop + Steam              | `iso-gaming`   | ❌ Steam                  |
-| AI      | Desktop + Gufo               | `iso-ai`       | ✅                        |
-| Full    | Gaming + Gufo                | `iso-full`     | ❌ Steam                  |
+| AI      | Desktop + Gufo + Crucible    | `iso-ai`       | ✅                        |
+| Full    | Gaming + Gufo + Crucible     | `iso-full`     | ❌ Steam                  |
 
 Every **live ISO** includes KDE and Calamares; the **installed Base system** does not include KDE or Firefox.
 AI and Full offer optional offline [speech synthesis](docs/ai.md#speech-synthesis)
@@ -92,6 +92,8 @@ This unmerged draft still needs interactive testing.
 
 Only AI/Full images bundle the six pinned Qwen3.8-Flash-Next model files. Copying them is optional; Gufo stays installed
 even without weights. Declining copying saves about 107 GiB on the target, not on the ISO or build host.
+Crucible weights are never bundled; place its Qwen3.8 Flash Next pack manually as described in
+[AI: Gufo and model weights](docs/ai.md#crucible-qwen38-flash-next).
 
 Unfree application permissions are limited to Steam in Gaming/Full. All profiles enable redistributable firmware;
 model weights have separate licenses. This is not a complete license audit or a claim that every image is entirely free.
@@ -102,9 +104,9 @@ model weights have separate licenses. This is not a complete license audit or a 
 - **Target:** x86_64 with UEFI; disable Secure Boot. Minimum disk size: 32 GiB, or 256 GiB for AI/Full.
 - **AI/Full storage:** weights alone total about 115 GB. A 256 GB USB drive is a reasonable starting point;
   check the actual ISO size. Building needs substantially more free Nix-store space than the final image.
-- **GPU inference:** the lock-selected Gufo build uses ROCm for AMD Strix Halo (`gfx1151`). Other GPUs need a suitable
-  backend/build.
-  Enough RAM/GPU memory is required; installing Gufo does not prove working inference.
+- **GPU inference:** the lock-selected Gufo build and the pinned Crucible release use ROCm for AMD Strix Halo
+  (`gfx1151`). Other GPUs need a suitable backend/build.
+  Enough RAM/GPU memory is required; installing an inference engine does not prove working inference.
 - **Offline scope:** images include prepared systems, locked inputs and assembly tools, not every compiler/source
   dependency or arbitrary hardware driver. Later Steam login, game/client updates and new packages require Internet.
 

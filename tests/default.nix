@@ -79,6 +79,7 @@ in
         PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${../modules/generative-ai} python ${./test_inference_registry.py}
         touch "$out"
       '';
+  crucible-package-tests = import ./crucible-package.nix { inherit pkgs; };
   fish-tests = import ./fish.nix { inherit pkgs; };
   git-bundle-tests = import ./git-bundle.nix { inherit pkgs; };
   git-tests = import ./git.nix { inherit pkgs home-manager git-activity; };

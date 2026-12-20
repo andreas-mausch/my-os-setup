@@ -146,6 +146,21 @@ let
     assert
       !ai || target.virtualisation.oci-containers.containers.speaches.ports == [ "127.0.0.1:4004:8000" ];
     assert lib.intersectLists [ 4002 4003 4004 ] target.networking.firewall.allowedTCPPorts == [ ];
+    assert (target.systemd.services ? crucible) == false;
+    assert (target.systemd.services ? crucible-api-key-init) == false;
+    assert (target.users.users ? crucible) == false;
+    assert !lib.elem 8790 target.networking.firewall.allowedTCPPorts;
+    assert
+      lib.any (package: (package.pname or "") == "crucible") target.environment.systemPackages == ai;
+    assert
+      !ai
+      || lib.elem "d /var/lib/generative-ai/models/crucible 0755 gufo gufo -"
+        target.systemd.tmpfiles.rules;
+    assert !ai || lib.elem "d /var/lib/gufo/crucible-states 0700 gufo gufo -" target.systemd.tmpfiles.rules;
+    assert
+      !ai
+      || lib.elem "d /srv/ai/models/crucible 0755 gufo gufo -"
+        customAI.config.systemd.tmpfiles.rules;
     assert
       !ai
       ||

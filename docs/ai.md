@@ -1,7 +1,8 @@
 # AI: Gufo and model weights
 
-[Project overview](../README.md). AI/Full install a manually started, LAN-exposed inference API on port 4000;
-weights are optional during installation and are not part of the installed system's package closure.
+[Project overview](../README.md). AI/Full install a manually started, LAN-exposed inference API on port 4000
+serving Gufo and Crucible models through llama-swap; weights are optional during installation and are not part of
+the installed system's package closure.
 
 ## Ports
 
@@ -13,7 +14,7 @@ weights are optional during installation and are not part of the installed syste
 | 4003 | audio.cpp (TTS backend)     | Localhost only        |
 | 4004 | Speaches (speech-to-text)   | Localhost only        |
 
-LAN clients use `http://<host>:4000/v1` as their OpenAI API base URL.
+LAN clients use `http://<host>:4000/v1` for llama-swap/Gufo and Crucible.
 
 ## API key setup
 
@@ -76,6 +77,72 @@ reads it at runtime; neither Home Manager nor the Nix store gets the key.
 
 Run `/reload` in OpenCode after setting or rotating the key, then select a
 `gufo` model. If you change endpoints, update the key file for the new server too.
+
+## Crucible (Qwen3.8 Flash Next)
+
+Crucible is a second engine for Qwen3.8 Flash Next on AMD Strix Halo
+(`gfx1151`), managed by llama-swap inside `inference-api.service` on the
+same port 4000, endpoint and API key as Gufo. It uses less memory and runs
+faster for this model, while Gufo keeps the other model families; both
+engines need maintenance
+([ADR-0027](decisions/0027-qwen-flashnext-engine-selection.md)).
+
+The package pins Crucible v0.51.2 and its private ROCm 10.2 runtime; no
+system ROCm packages are changed, and no separate firewall port, API key or
+systemd service is added.
+
+### Model weights and descriptor
+
+No weights are downloaded by Nix or the service. Download the
+`turboderp/Qwen3.8-Flash-Next-exl3` pack at revision `4.05bpw_h6_ng6`
+(about 107 GiB) and place its files in:
+
+```text
+/var/lib/generative-ai/models/crucible/Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6/
+```
+
+Put a descriptor named `model.inference.yaml` beside the pack files:
+
+```yaml
+id: Qwen3.8 Flash Next Crucible
+type: crucible
+group: text
+```
+
+The engine path defaults to the descriptor's folder (`model: .`), so the
+files (`config.json`, `tokenizer.json`, `ngram_embedding.safetensors`, shards
+and vision file) stay together. `registry.py` auto-detects context from
+`config.json` (`max_position_embeddings`, falling back to 262144), enables
+vision when `vision_config` is present, and defaults to four sessions,
+thinking on, a 16 MiB request-body limit and persistent conversation state
+under `/var/lib/gufo/crucible-states`. Optional fields override these:
+`sessions` (1–8), `context`, `think`, `vision`, `model`, `requiredFiles`,
+`preload` and `ttl`. Keep the pack path free of spaces and make the files
+readable by the `gufo` service user (normally `0644` files and `0755`
+directories are enough). The path follows `generative-ai.models.directory`,
+so a custom model root moves the `crucible/…` folder with it.
+
+Restart `inference-api.service` after adding or editing the descriptor; it
+compiles the Crucible entry into llama-swap's configuration. The model loads
+on demand when selected, and llama-swap polls Crucible's `/health` until the
+engine is ready.
+
+### Service and OpenCode
+
+```sh
+sudo systemctl restart inference-api.service
+sudo journalctl -u inference-api.service -f
+```
+
+Use the existing llama-swap base URL `http://<host>:4000/v1` and API key
+from [API key setup](#api-key-setup). The model ID is
+`Qwen3.8 Flash Next Crucible`. The managed OpenCode `gufo` provider already
+maps the selectable entry `Qwen3.8 Flash Next (Crucible)` to that ID; no
+separate endpoint, provider or key file is needed.
+
+Crucible shares the `text` group with the Gufo text models, so llama-swap
+swaps large models instead of keeping them resident together. Only one large
+model should be resident on unified memory at a time.
 
 ## Speech synthesis
 
@@ -142,7 +209,8 @@ Select **Faster Whisper Small** in Calamares or use `faster-whisper-small`
 in `aiModels` (about 0.45 GiB of weights). Speaches runs with CPU/INT8 and
 loads the bundled image and pinned model without pulling anything at runtime.
 llama-swap forwards transcription and synthesis to separate local services.
-Only port `4000` is exposed; speech backend ports `4002`–`4004` stay on loopback.
+Speech backend ports `4002`–`4004` stay on loopback; only llama-swap on port
+`4000` is exposed.
 
 ```sh
 api_curl "$base/audio/transcriptions" \
@@ -153,12 +221,12 @@ api_curl "$base/audio/transcriptions" \
 
 ```bash
 sudo systemctl start inference-api.service
-sudo journalctl -u gufo -f
+sudo journalctl -u inference-api.service -f
 sudo systemctl stop inference-api.service
 ```
 
 The service does not start at boot. llama-swap exposes the OpenAI-compatible API at `http://<host>:4000/v1`
-and starts Gufo on loopback when a request selects `qwen3.8-flash-next`.
+and starts the selected Gufo or Crucible backend on loopback when a request selects a model.
 The router only lists models whose required files are readable and match the pinned sizes when the service starts.
 If upgrading from the standalone TTS setup, copy its new `model.inference.yaml`
 from the ISO bundle into the installed model directory to register it with the router.
@@ -337,6 +405,10 @@ each selected ISO bundle with its descriptor if present. Original Hugging Face f
 
 ```text
 /var/lib/generative-ai/models/
+├── crucible/
+│   └── Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6/  # Crucible pack (manual, see above)
+│       ├── model.inference.yaml
+│       └── …                                   # Pack files beside it
 └── text-generation/Qwen3.8-Flash-Next/
     ├── UD-Q4_K_XL/    # Four GGUF shards
     ├── model.inference.yaml
@@ -359,7 +431,8 @@ context: 8192
 Paths are absolute or relative to the descriptor and must not contain spaces. The `gufo` service user needs read
 access to the files and traversal access to their parent directories. For split GGUFs, point to the first shard and
 keep all shards together. Optional `draft` (DFlash2) and `mmproj` fields point to matching sidecars. For image models,
-use `type: image` and point `model` at the model directory. Backend forwarding is configured in NixOS, not in model descriptors.
+use `type: image` and point `model` at the model directory. For Crucible packs use `type: crucible` as shown in
+[Crucible](#crucible-qwen38-flash-next). Backend forwarding is configured in NixOS, not in model descriptors.
 
 Run `sudo systemctl restart inference-api.service` and check `api_curl "$base/models"`.
 Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`),

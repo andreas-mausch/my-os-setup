@@ -28,7 +28,7 @@ class RegistryTest(unittest.TestCase):
         peers = self.root / "peers.json"
         peers.write_text("{}")
         command = [sys.executable, str(Path(sys.modules["registry"].__file__)),
-                   str(self.root), "/bin/gufo", str(peers), str(keys)]
+                   str(self.root), "/bin/gufo", "/bin/crucible", str(peers), str(keys)]
         for invalid in (None, b"", b"short\n", b"${env.KEY}" + b"a" * 32, b"\xff"):
             with self.subTest(invalid=invalid):
                 if invalid is not None:
@@ -125,7 +125,7 @@ class RegistryTest(unittest.TestCase):
         keys.write_text("sk-" + "a" * 32 + "\n")
         peers.write_text("{}")
         command = [sys.executable, str(Path(sys.modules["registry"].__file__)),
-                   str(self.root), "/bin/gufo", str(peers), str(keys)]
+                   str(self.root), "/bin/gufo", "/bin/crucible", str(peers), str(keys)]
         result = subprocess.run(command, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
@@ -151,6 +151,98 @@ class RegistryTest(unittest.TestCase):
         self.assertNotIn("ttl", config["models"][qwen38])
         self.assertNotIn("ttl", config["models"][qwen4])
         self.assertNotIn("legacy", config["models"])
+
+    def test_crucible_pack_descriptor_auto_detects_settings(self):
+        pack = self.root / "crucible/Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6"
+        pack.mkdir(parents=True)
+        (pack / "config.json").write_text(json.dumps({
+            "text_config": {"max_position_embeddings": 262144},
+            "vision_config": {"hidden_size": 1152},
+        }))
+        self.write(
+            "crucible/Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6/model",
+            id="Qwen3.8 Flash Next Crucible",
+            type="crucible",
+            group="text",
+        )
+        config = compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")
+        self.assertEqual(set(config["models"]), {"Qwen3.8 Flash Next Crucible"})
+        model = config["models"]["Qwen3.8 Flash Next Crucible"]
+        self.assertIn(f"/bin/crucible serve {pack}", model["cmd"])
+        self.assertIn('--model-id "Qwen3.8 Flash Next Crucible"', model["cmd"])
+        self.assertIn("--port ${PORT}", model["cmd"])
+        self.assertIn("--streams 4", model["cmd"])
+        self.assertIn("--ctx 262144", model["cmd"])
+        self.assertIn("--state-dir /var/lib/gufo/crucible-states", model["cmd"])
+        self.assertIn("--state-disk-gib 200", model["cmd"])
+        self.assertIn("--default-thinking on", model["cmd"])
+        self.assertIn("CRUCIBLE_TWIN=1", model["env"])
+        self.assertIn("HOME=/var/lib/gufo", model["env"])
+        self.assertEqual(model["checkEndpoint"], "/health")
+        self.assertEqual(model["capabilities"], {
+            "in": ["text", "image"],
+            "out": ["text"],
+            "context": 262144,
+            "tools": True,
+            "reasoning": True,
+        })
+        self.assertNotIn("useModelName", model)
+
+    def test_crucible_descriptor_overrides_and_text_only(self):
+        pack = self.root / "crucible/text-pack"
+        pack.mkdir(parents=True)
+        (pack / "config.json").write_text("{not json")
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            self.write("crucible/text-pack/model", id="Broken Crucible", type="crucible", group="text")
+            self.assertEqual(compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")["models"], {})
+        self.assertIn("invalid config.json", log.getvalue())
+        (pack / "config.json").write_text(json.dumps({"max_position_embeddings": 8192}))
+        self.write(
+            "crucible/text-pack/model",
+            id="Text Crucible",
+            type="crucible",
+            group="text",
+            sessions=2,
+            think=False,
+            vision=False,
+        )
+        models = compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")["models"]
+        model = models["Text Crucible"]
+        self.assertIn("--streams 2", model["cmd"])
+        self.assertIn("--ctx 8192", model["cmd"])
+        self.assertIn("--default-thinking off", model["cmd"])
+        self.assertIn("--no-vision", model["cmd"])
+        self.assertEqual(model["capabilities"]["in"], ["text"])
+        self.assertEqual(model["capabilities"]["context"], 8192)
+
+    def test_crucible_context_detection_and_yarn(self):
+        pack = self.root / "crucible/long-pack"
+        pack.mkdir(parents=True)
+        (pack / "config.json").write_text(json.dumps({"max_position_embeddings": 524288}))
+        self.write("crucible/long-pack/model", id="Long Crucible", type="crucible", group="text")
+        model = compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")["models"]["Long Crucible"]
+        self.assertIn("--ctx 524288", model["cmd"])
+        self.assertNotIn("--state-dir", model["cmd"])
+        self.assertEqual(model["capabilities"]["context"], 524288)
+        self.write(
+            "crucible/long-pack/model",
+            id="Long Crucible",
+            type="crucible",
+            group="text",
+            context=262144,
+        )
+        model = compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")["models"]["Long Crucible"]
+        self.assertIn("--ctx 262144", model["cmd"])
+        self.assertIn("--state-dir", model["cmd"])
+
+    def test_crucible_missing_group_aborts_startup(self):
+        pack = self.root / "crucible/ungrouped-pack"
+        pack.mkdir(parents=True)
+        (pack / "config.json").write_text(json.dumps({"max_position_embeddings": 262144}))
+        self.write("crucible/ungrouped-pack/model", id="Ungrouped Crucible", type="crucible")
+        with self.assertRaises(StartupError) as context:
+            compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")
+        self.assertIn("'Ungrouped Crucible' must declare a non-empty group", str(context.exception))
 
     def test_only_nix_config_can_register_peers(self):
         self.write("image/model", id="Image model", type="image", model=".", group="image")

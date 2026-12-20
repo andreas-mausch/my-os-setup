@@ -32,6 +32,7 @@ in
     "offline-assembly-tests"
     "remote-unlock-tests"
     "uki-hook-tests"
+    "crucible-package-tests"
   ]
   ++ map (name: "profile-${name}-tests") profiles
   ++ map (name: "reusable-${name}-tests") (profiles ++ [ "generative-ai" ])

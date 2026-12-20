@@ -94,8 +94,15 @@ let
           == builtins.readFile ../modules/firefox/user.js
         && !(config.programs.firefox.policies.Preferences ? "security.OCSP.enabled")
       );
-    # Profiles include their prerequisites; the AI module stays independent.
+    # The AI module stays independent and includes both inference engines.
     assert config.programs.git.enable == (name != "generative-ai");
+    assert
+      name != "generative-ai"
+      || (
+        config.systemd.services ? inference-api
+        && !(config.systemd.services ? crucible)
+        && pkgs.lib.any (package: (package.pname or "") == "crucible") config.environment.systemPackages
+      );
     assert
       builtins.elem pkgs.qalculate-gtk config.environment.systemPackages == builtins.elem name [
         "desktop"

@@ -216,6 +216,59 @@
             "output": 16384
           }
         },
+        "qwen3.8-flash-next-crucible": {
+          "modelID": "Qwen3.8 Flash Next Crucible",
+          "name": "Qwen3.8 Flash Next (Crucible)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ],
+            "reasoning": {
+              "supported": true
+            }
+          },
+          "compatibility": {
+            "reasoningField": "reasoning_content"
+          },
+          "body": {
+            "reasoning_effort": "low"
+          },
+          "variants": [
+            {
+              "id": "low",
+              "body": {
+                "reasoning_effort": "low"
+              }
+            },
+            {
+              "id": "medium",
+              "body": {
+                "reasoning_effort": "medium"
+              }
+            },
+            {
+              "id": "xhigh",
+              "body": {
+                "reasoning_effort": "xhigh"
+              }
+            },
+            {
+              "id": "none",
+              "body": {
+                "reasoning_effort": "none"
+              }
+            }
+          ],
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          }
+        },
         "qwen4-35b-a3b": {
           "modelID": "Qwen4-35B-A3B",
           "name": "Qwen4 35B-A3B",
@@ -242,6 +295,7 @@
         // Discovery lists these IDs directly; the aliased entries above are the selectable ones,
         // so the raw duplicates must not appear a second time in the model picker.
         "Qwen3.8 Flash Next": { "disabled": true },
+        "Qwen3.8 Flash Next Crucible": { "disabled": true },
         "Qwen4-35B-A3B": { "disabled": true },
         // Non-chat backends reachable through the same llama-swap listener. OpenAI-format discovery
         // cannot tell them apart (no modality parsing), so they are hidden explicitly.

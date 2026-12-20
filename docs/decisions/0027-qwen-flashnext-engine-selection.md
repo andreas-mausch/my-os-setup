@@ -1,0 +1,123 @@
+---
+status: accepted
+date: 2026-12-20
+deciders: []
+supersedes: []
+superseded-by: []
+---
+
+# 0027: Qwen3.8 Flash Next engine selection
+
+## Context
+
+AI and Full currently serve Qwen3.8 Flash Next through Gufo behind llama-swap
+on port 4000 ([ADR-0005](0005-hardware-and-inference-boundaries.md)). Gufo
+keeps one router and model-loading workflow for text, image generation,
+video and speech, and is the only supported path for the other model
+families.
+
+On the Bosgame M5 (Ryzen AI Max+ 395 / Radeon 8060S `gfx1151`),
+a host experiment with Crucible v0.51.2 served the Qwen3.8 Flash Next EXL3
+4.05 bpw pack (`Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6`) with four streams,
+262,144-token context, vision and thinking enabled. The comparison observed
+that Crucible needs less memory and runs faster than Gufo for this model.
+Crucible is a specialized engine: the pinned release binary targets x86_64
+Linux and `gfx1151` only, it ships a private ROCm 10.2 runtime, and it does
+not replace Gufo's multi-model routing or the other AI services.
+
+The repository must not download or bundle model weights during
+installation; users place weights manually. llama-swap on port 4000 remains
+the single LAN listener, API key boundary and model router. Adding another
+engine therefore adds a package, runtime extraction and a descriptor
+adapter to maintain, not a second exposed service.
+
+## Decision
+
+Add Crucible as a llama-swap-managed inference backend for Qwen3.8 Flash
+Next on AMD Strix Halo (`gfx1151`). Keep Gufo/llama-swap on port 4000 for
+Qwen4-35B-A3B, Qwen Image, HyperFlow video, speech services and any other
+model families; remove no existing Gufo routes and add no firewall port,
+API key or standalone systemd service for Crucible.
+
+The NixOS integration:
+
+- packages Crucible v0.51.2 from its pinned GitHub release together with the
+  pinned private ROCm 10.2 runtime extracted from AMD's wheel, verified by
+  hashes in the Nix derivation;
+- runs Crucible only as a child process of `inference-api.service` (user
+  `gufo`) managed by llama-swap on a loopback `${PORT}`; llama-swap polls
+  Crucible's `/health` until the engine is ready and keeps conversation
+  state under `/var/lib/gufo/crucible-states`;
+- uses `<model-root>/crucible` under `generative-ai.models.directory`
+  (default `/var/lib/generative-ai/models`) as the manual drop folder for a
+  model pack plus a `model.inference.yaml` descriptor with `type: crucible`;
+  no weights are downloaded by Nix, the service or the installer, and no ISO
+  bundle is added;
+- compiles `type: crucible` descriptors in `registry.py` into llama-swap
+  model entries: the checkpoint defaults to the descriptor's folder, context
+  is auto-detected from `config.json` (`max_position_embeddings`, fallback
+  262144), vision is auto-detected from `vision_config`, sessions default
+  to 4 and thinking defaults to on. Optional descriptor fields follow the
+  existing policy: `model`, `sessions`, `context`, `think`, `vision`,
+  `requiredFiles`, `group`, `preload` and `ttl`. Restarting
+  `inference-api.service` discovers new descriptors;
+- serves Crucible through the existing `gufo` OpenCode provider, llama-swap
+  endpoint and API key, adding the selectable alias
+  `Qwen3.8 Flash Next (Crucible)` for model ID
+  `Qwen3.8 Flash Next Crucible` instead of a separate provider, endpoint or
+  key.
+
+The existing llama-swap group policy continues to swap large models; users
+do not manually stop one inference service before starting another.
+
+## Consequences
+
+- **Positive:** Qwen3.8 Flash Next needs less memory and runs faster on
+  Strix Halo. The LAN boundary stays one llama-swap listener on port 4000
+  with one API key and one router. Dropping a descriptor and pack folder
+  mirrors the Gufo workflow. The private ROCm runtime does not change system
+  ROCm packages.
+- **Negative:** Maintaining a second engine adds a pinned package, runtime
+  extraction and descriptor compilation to keep updated. Crucible's pinned
+  binary only covers x86_64 `gfx1151`; other GPUs and hosts still rely on
+  Gufo. Upstream Crucible command-line flags and measured defaults must be
+  rechecked on release updates.
+- **Risks / neutral:** Model weights are not bundled, so Crucible loads only
+  after the user places a matching pack and descriptor in the documented
+  folder. The Crucible child binds loopback without its own API key and
+  accepts any Host header by default so llama-swap can forward the client's
+  Host; only llama-swap's authenticated port 4000 is exposed, while local
+  processes can reach the child's port.
+
+## Options considered
+
+| Option                                                                                  | Verdict  | Why                                                                                                                         |
+| --------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Keep Gufo only for Qwen3.8 Flash Next                                                   | Rejected | Foregoes the observed faster inference and lower memory requirement on Strix Halo.                                          |
+| Replace Gufo/llama-swap with Crucible                                                   | Rejected | Crucible only serves its supported packs on `gfx1151`; Qwen4, image, video and speech services would lose their router.      |
+| Add a separate Crucible systemd service on port 8790 with its own API key and firewall  | Rejected | Duplicates the listener, key, firewall and service lifecycle; llama-swap can manage the child behind port 4000.             |
+| Add Crucible as a llama-swap backend for Flash Next, keep Gufo for other families       | ✅ Accepted | Captures the dedicated-engine benefit behind the existing single router and key, at the cost of a second engine to maintain. |
+
+## Supporting research
+
+- Host experiment on `bosgamem5` (2026-12-20, Crucible v0.51.2 commit
+  `17d308f89cd9108dcc0ac94118c3da2b4d0e8307`): FHS environment, private ROCm
+  10.2 runtime, pack `Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6`, port 8790,
+  API key, four streams and 262,144-token context, vision and thinking
+  enabled. The experiment established the command line and environment
+  switches used by the llama-swap model command; no benchmark table is
+  recorded here. Its direct endpoint was for host testing only.
+- Upstream `docs/SERVER.md` documents llama-swap integration with
+  `${PORT}`, `/health` readiness and no API key on loopback. In v0.51.2
+  source, `crucible serve` accepts any Host header unless a strict
+  `--allowed-host` list or `CRUCIBLE_ALLOWED_HOSTS` is provided, and
+  auto-enables vision for a runnable vision tower.
+
+## References
+
+- [ADR-0004: Model deployment](0004-model-deployment.md)
+- [ADR-0005: Hardware and inference boundaries](0005-hardware-and-inference-boundaries.md)
+- [ADR-0026: Qwen Image backend selection](0026-qwen-image-backend-selection.md)
+- [AI documentation](../ai.md)
+- `modules/generative-ai/crucible/`
+- `modules/generative-ai/registry.py`

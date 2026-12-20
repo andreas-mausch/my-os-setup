@@ -9,11 +9,16 @@ import sys
 import yaml
 
 
+# Shared by every local Crucible child started through llama-swap.
+CRUCIBLE_STATE_DIR = "/var/lib/gufo/crucible-states"
+CRUCIBLE_DEFAULT_CTX = 262144
+
+
 class StartupError(ValueError):
     """Fatal configuration error that must prevent llama-swap startup."""
 
 
-def compile_config(root, gufo, peers=None):
+def compile_config(root, gufo, peers=None, crucible=None):
     peers = {name: {**peer, "models": list(peer["models"])} for name, peer in (peers or {}).items()}
     config = {"healthCheckTimeout": 600, "sendLoadingState": False, "captureBuffer": 0, "models": {}, "peers": peers}
     seen = {model for peer in peers.values() for model in peer["models"]}
@@ -35,6 +40,8 @@ def compile_config(root, gufo, peers=None):
                 backend = data.get("backend") if isinstance(data, dict) else None
                 if isinstance(data, dict) and "backend" in data:
                     model_id = compile_peer_model(data, descriptor.parent, peers)
+                elif isinstance(data, dict) and data.get("type") == "crucible":
+                    model_id, entry = compile_crucible_model(data, descriptor.parent, crucible)
                 else:
                     model_id, entry = compile_model(data, descriptor.parent, gufo)
                 if model_id in seen:
@@ -105,6 +112,158 @@ def apply_policy(config, policy):
         config["hooks"] = {"on_startup": {"preload": preload}}
 
 
+def validate_policy_fields(data, model_id):
+    if not isinstance(data.get("group"), str) or not data["group"].strip():
+        raise StartupError(f"model {model_id!r} must declare a non-empty group")
+    if "preload" in data and type(data["preload"]) is not bool:
+        raise ValueError("preload must be a boolean")
+    if "ttl" in data and (type(data["ttl"]) is not int or data["ttl"] < 0):
+        raise ValueError("ttl must be a non-negative integer")
+
+
+def compile_crucible_model(data, directory, crucible):
+    if not isinstance(data, dict):
+        raise ValueError("expected a JSON object")
+    if crucible is None:
+        raise ValueError("Crucible binary is not configured")
+    model_id = data["id"]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_. -]*", model_id):
+        raise ValueError("invalid model ID")
+    fields = {
+        "id",
+        "type",
+        "requiredFiles",
+        "group",
+        "preload",
+        "ttl",
+        "model",
+        "sessions",
+        "context",
+        "think",
+        "vision",
+    }
+    if set(data) - fields:
+        raise ValueError("unknown descriptor field")
+    validate_policy_fields(data, model_id)
+
+    def weight(value, is_dir=False):
+        candidate = Path(value)
+        path = candidate if candidate.is_absolute() else directory / candidate
+        path = path.resolve()
+        # llama-swap parses a command string and expands macros in it. Keep
+        # weight paths literal rather than accepting shell or macro syntax.
+        if not re.fullmatch(r"/[A-Za-z0-9_./+-]+", str(path)):
+            raise ValueError(f"unsupported path: {path}")
+        if not (path.is_dir() if is_dir else path.is_file()) or not os.access(path, os.R_OK):
+            raise ValueError(f"missing or unreadable: {path}")
+        return path
+
+    checkpoint = weight(data.get("model", "."), is_dir=True)
+    validate_required_files(data, weight)
+    config_path = checkpoint / "config.json"
+    if not config_path.is_file() or not os.access(config_path, os.R_OK):
+        raise ValueError(f"missing or unreadable: {config_path}")
+    try:
+        checkpoint_config = json.loads(config_path.read_text())
+    except (OSError, ValueError) as error:
+        raise ValueError(f"invalid config.json: {error}") from None
+    if not isinstance(checkpoint_config, dict):
+        raise ValueError("config.json must contain a JSON object")
+
+    sessions = data.get("sessions", 4)
+    if type(sessions) is not int or not 1 <= sessions <= 8:
+        raise ValueError("sessions must be an integer from 1 to 8")
+    if "context" in data:
+        context = data["context"]
+        if type(context) is not int or context < 1:
+            raise ValueError("context must be a positive integer")
+    else:
+        text_config = checkpoint_config.get("text_config")
+        detected = (
+            text_config.get("max_position_embeddings")
+            if isinstance(text_config, dict)
+            else None
+        )
+        if detected is None:
+            detected = checkpoint_config.get(
+                "max_position_embeddings", checkpoint_config.get("model_max_length")
+            )
+        context = detected if type(detected) is int and detected > 0 else CRUCIBLE_DEFAULT_CTX
+    think = data.get("think", True)
+    if type(think) is not bool:
+        raise ValueError("think must be a boolean")
+    if "vision" in data and type(data["vision"]) is not bool:
+        raise ValueError("vision must be a boolean")
+    auto_vision = checkpoint_config.get("vision_config") is not None
+    vision = data["vision"] if "vision" in data else auto_vision
+
+    args = [
+        crucible,
+        "serve",
+        str(checkpoint),
+        "--model-id",
+        f'"{model_id}"',
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "${PORT}",
+        "--streams",
+        str(sessions),
+        "--ctx",
+        str(context),
+        "--prefill",
+        "4096",
+        "--conversation-cache-mib",
+        "9700",
+        "--host-reserve-mib",
+        "11264",
+    ]
+    # Above this context the server runs YaRN and refuses --state-dir (first
+    # version): the conversation cache stays in memory.
+    if context <= CRUCIBLE_DEFAULT_CTX:
+        args += ["--state-dir", CRUCIBLE_STATE_DIR, "--state-disk-gib", "200"]
+    args += [
+        "--clamp-max-tokens",
+        "--default-thinking",
+        "on" if think else "off",
+        "--max-body-mib",
+        "16",
+    ]
+    if data.get("vision") is True:
+        args.append("--vision")
+    elif data.get("vision") is False:
+        args.append("--no-vision")
+
+    # Crucible is launched directly (not through its setup launcher), whose
+    # default accepts any Host for reverse proxies. llama-swap forwards the
+    # client's Host and enforces the LAN API key; the engine itself listens
+    # only on loopback without a key.
+    entry = {
+        "cmd": " ".join(args),
+        "env": [
+            "HOME=/var/lib/gufo",
+            "CRUCIBLE_NO_UPDATE_CHECK=1",
+            "CRUCIBLE_PLE_HOST=1",
+            "CRUCIBLE_COMPACT_STATE=1",
+            "CRUCIBLE_PLE_FETCH=1",
+            "CRUCIBLE_DRAFT_HEAD=q2",
+            "CRUCIBLE_DRAFT_CHAIN=hc8,lead",
+            "CRUCIBLE_PF_LAUNCH_ROWS=16384+128",
+            "CRUCIBLE_EXACT_RESUME=1",
+            "CRUCIBLE_TWIN=1",
+        ],
+        "checkEndpoint": "/health",
+        "capabilities": {
+            "in": ["text", "image"] if vision else ["text"],
+            "out": ["text"],
+            "context": context,
+            "tools": True,
+            "reasoning": True,
+        },
+    }
+    return model_id, entry
+
+
 def compile_model(data, directory, gufo):
     if not isinstance(data, dict):
         raise ValueError("expected a JSON object")
@@ -120,12 +279,7 @@ def compile_model(data, directory, gufo):
         raise ValueError(f"unsupported model type: {kind!r}")
     if set(data) - ({"id", "type", "requiredFiles", "group", "preload", "ttl"} | fields[kind]):
         raise ValueError("unknown descriptor field")
-    if not isinstance(data.get("group"), str) or not data["group"].strip():
-        raise StartupError(f"model {model_id!r} must declare a non-empty group")
-    if "preload" in data and type(data["preload"]) is not bool:
-        raise ValueError("preload must be a boolean")
-    if "ttl" in data and (type(data["ttl"]) is not int or data["ttl"] < 0):
-        raise ValueError("ttl must be a non-negative integer")
+    validate_policy_fields(data, model_id)
 
     def weight(value, is_dir=False):
         path = directory / value
@@ -196,11 +350,11 @@ def read_api_keys(path):
 
 
 if __name__ == "__main__":
-    root, gufo, peers_path, keys_path = sys.argv[1:]
+    root, gufo, crucible, peers_path, keys_path = sys.argv[1:]
     try:
         keys = read_api_keys(keys_path)
         peers = json.loads(Path(peers_path).read_text())
-        config = compile_config(root, gufo, peers)
+        config = compile_config(root, gufo, peers, crucible)
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     config["apiKeys"] = keys
