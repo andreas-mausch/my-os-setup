@@ -34,6 +34,11 @@ adapter to maintain, not a second exposed service.
 
 ## Decision
 
+> **Revised 2026-12-20:** the [amendment below](#amendment-2026-12-20-gufo-exl3-extension-supersedes-crucible)
+> makes Gufo's own EXL3 extension the intended Flash Next backend and retires
+> Crucible. The original Decision text below stays as recorded history; the
+> *Options considered* table and the amendment state the current direction.
+
 Add Crucible as a llama-swap-managed inference backend for Qwen3.8 Flash
 Next on AMD Strix Halo (`gfx1151`). Keep Gufo/llama-swap on port 4000 for
 Qwen4-35B-A3B, Qwen Image, HyperFlow video, speech services and any other
@@ -127,10 +132,11 @@ do not manually stop one inference service before starting another.
 
 | Option                                                                                  | Verdict  | Why                                                                                                                         |
 | --------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Keep Gufo only for Qwen3.8 Flash Next                                                   | Rejected | Foregoes the observed faster inference and lower memory requirement on Strix Halo.                                          |
+| Keep Gufo with only the Q4 GGUF checkpoint                                              | Rejected | Foregoes the faster inference, lower memory and the smaller 86 GB and 64 GB tiers of the EXL3 checkpoints, at slightly higher loss. |
 | Replace Gufo/llama-swap with Crucible                                                   | Rejected | Crucible only serves its supported packs on `gfx1151`; Qwen4, image, video and speech services would lose their router.      |
 | Add a separate Crucible systemd service on port 8790 with its own API key and firewall  | Rejected | Duplicates the listener, key, firewall and service lifecycle; llama-swap can manage the child behind port 4000.             |
-| Add Crucible as a llama-swap backend for Flash Next, keep Gufo for other families       | ✅ Accepted | Captures the dedicated-engine benefit behind the existing single router and key, at the cost of a second engine to maintain. |
+| Add Crucible as a llama-swap backend for Flash Next, keep Gufo for other families       | ⚠️ Superseded | Shipped and measured, but it costs a second engine, a hand-pinned release and a private ROCm runtime to maintain for one model. |
+| Serve the EXL3 checkpoints through Gufo's `qwen38_flash_next_exl3` extension            | ✅ Accepted | One engine, one runtime and one router for the same kernels Crucible pioneered, plus the smaller 86 GB and 64 GB tiers.     |
 
 ## Supporting research
 
@@ -159,11 +165,83 @@ do not manually stop one inference service before starting another.
   accepts any Host.
   Crucible also auto-enables vision for a runnable vision tower.
 
+## Amendment (2026-12-20): Gufo EXL3 extension supersedes Crucible
+
+After this decision was accepted, the Gufo extension ecosystem was reviewed and
+[`gufo-org/qwen38-flash-next-exl3-gufo-extension`](https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension)
+(MIT AND Apache-2.0, v0.1.3, Linux `gfx1151`) turned out to serve the **same**
+turboderp EXL3 checkpoints as a Gufo extension. It adds the checkpoint binding
+and EXL3 kernels to Gufo's in-tree Flash-Next runtime through `Stages` and
+`WeightSource`, so Gufo keeps the pipeline it already runs for this model:
+passes, KV, recurrent state, MTP, rollback, snapshots and sampling. It is not a
+competing implementation of Crucible — it **ports** it: the extension adapts
+Crucible code (Apache-2.0), attributes the front-tile order to Crucible's
+`FrontTile`, and checks its format contract against Crucible's NumPy reference.
+Crucible is the reference implementation; the extension is that work inside
+Gufo.
+
+| Model ID | Checkpoint | Download | Next-token loss |
+| -------- | ---------- | -------- | ------------- |
+| `flash-next-exl3-4bpw` | `4.05bpw_h6_ng6` | 108 GB | 1.412 |
+| `flash-next-exl3-3bpw` | `3.05bpw_h5_ng5` | 86 GB | 1.426 |
+| `flash-next-exl3-2bpw` | `2.05bpw_h4_ng4` | 64 GB | 1.439 |
+
+The extension measures the Q4 GGUF baseline at 1.417, so 4.05 bpw is slightly
+better than the GGUF quant this record moved Flash Next away from, while 3.05
+and 2.05 bpw trade a little quality for reach on smaller machines. The pack in
+use above is the 4.05 bpw row, pinned to revision `55a732e0`.
+
+**Decision:** adopt the Gufo EXL3 extension as the Qwen3.8 Flash Next backend
+and **retire Crucible from this repository**, so Flash Next, Qwen4, Qwen Image,
+HyperFlow and the speech services all run on one engine with one pinned runtime,
+one router and one descriptor path. Crucible stays integrated until the extension
+is built, registered and measured here, so the NixOS integration above remains
+the current state rather than a description of the target state.
+
+The extension needs Gufo `831c55d3` (2026-11-24, loadable modules with
+`depends`, gufo-org/gufo#1376) or later. The `flake.lock` pin `06aea4c2`
+(release 0.41.0, 2026-12-08) is 269 commits ahead and nothing behind, so the
+requirement is already met and no Gufo bump is needed.
+
+Two points also worth recording, because they explain the measurements above:
+
+- The extension documents that the n-gram table (39, 33 and 26 GB) never enters
+  GPU memory and is read from disk per token. That accounts for Crucible's
+  roughly 80 GB peak on a 107 GiB pack: the table is most of the difference.
+- MTP drafts from the checkpoint's own MTP block, so no separate drafter file is
+  needed the way the GGUF descriptor needed `DFlash2-Q4_K_M.gguf`.
+
+**Costs and risks of the switch:**
+
+- The `qwen38_flash_next` export the extension links against "carries no
+  compatibility promise." Because `gufo` is a moving Flake input, a routine
+  `nix flake update` can break the primary text model; the tested revision must
+  be pinned and the extension re-verified on every bump. Crucible's fixed
+  release hash was immune to that in exchange for manual updates.
+- The extension is young (v0.1.x, 12 commits, 3 stars, a single maintainer) and
+  Linux-only, against a second engine that is already working here.
+- Descriptor work remains: EXL3 is a checkpoint directory rather than a GGUF
+  file, so `registry.py` still needs a path for it. The extension does remove the
+  private ROCm runtime extraction, the hand-pinned release archive, the
+  `--allowed-host` handling and the second engine to maintain.
+- Re-measure before removing Crucible. The extension's published figures are
+  about 39.7 tok/s autoregressive and 90–125 tok/s with MTP at 3.05 bpw, and
+  about 44 tok/s autoregressive at 2.05 bpw; those are different bit widths and
+  drafting settings than the roughly 80 tok/s recorded above at 4.05 bpw and are
+  not directly comparable.
+
+The merged *Options considered* table above records this revision: the Gufo
+EXL3 extension is the accepted backend and the Crucible row is superseded.
+
 ## References
 
 - [ADR-0004: Model deployment](0004-model-deployment.md)
 - [ADR-0005: Hardware and inference boundaries](0005-hardware-and-inference-boundaries.md)
 - [ADR-0026: Qwen Image backend selection](0026-qwen-image-backend-selection.md)
 - [AI documentation](../ai.md)
+- [`gufo-org/qwen38-flash-next-exl3-gufo-extension`](https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension)
+  and its [EXL3 notes](https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension/blob/main/docs/EXL3.md)
+- [Gufo extension registry](https://github.com/gufo-org/gufo-extension) and
+  [catalogue](https://gufo.blog/extensions)
 - `modules/generative-ai/crucible/`
 - `modules/generative-ai/registry.py`
