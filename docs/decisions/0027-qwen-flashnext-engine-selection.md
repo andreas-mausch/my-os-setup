@@ -49,9 +49,11 @@ The NixOS integration:
   Crucible's `/health` until the engine is ready and keeps conversation
   cache under `/var/cache/crucible` (Crucible refuses `/var/lib` and its
   subfolders as state paths);
-- uses `<model-root>/crucible` under `generative-ai.models.directory`
-  (default `/var/lib/generative-ai/models`) as the manual drop folder for a
-  model pack plus a `model.inference.yaml` descriptor with `type: crucible`;
+- uses `<model-root>/text-generation/Qwen3.8-Flash-Next/crucible` under
+  `generative-ai.models.directory` (default
+  `/var/lib/generative-ai/models`) as the manual drop folder inside the
+  existing Qwen3.8 Flash Next model directory for a model pack plus a
+  `model.inference.yaml` descriptor with `type: crucible`;
   no weights are downloaded by Nix, the service or the installer, and no ISO
   bundle is added;
 - compiles `type: crucible` descriptors in `registry.py` into llama-swap

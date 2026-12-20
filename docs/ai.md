@@ -98,7 +98,7 @@ No weights are downloaded by Nix or the service. Download the
 (about 107 GiB) and place its files in:
 
 ```text
-/var/lib/generative-ai/models/crucible/Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6/
+/var/lib/generative-ai/models/text-generation/Qwen3.8-Flash-Next/crucible/
 ```
 
 Put a descriptor named `model.inference.yaml` beside the pack files:
@@ -121,7 +121,8 @@ system path). Optional fields override these:
 `preload` and `ttl`. Keep the pack path free of spaces and make the files
 readable by the `gufo` service user (normally `0644` files and `0755`
 directories are enough). The path follows `generative-ai.models.directory`,
-so a custom model root moves the `crucible/…` folder with it.
+so a custom model root moves the
+`text-generation/Qwen3.8-Flash-Next/crucible/` folder with it.
 
 Restart `inference-api.service` after adding or editing the descriptor; it
 compiles the Crucible entry into llama-swap's configuration. The model loads
@@ -406,11 +407,10 @@ each selected ISO bundle with its descriptor if present. Original Hugging Face f
 
 ```text
 /var/lib/generative-ai/models/
-├── crucible/
-│   └── Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6/  # Crucible pack (manual, see above)
-│       ├── model.inference.yaml
-│       └── …                                   # Pack files beside it
 └── text-generation/Qwen3.8-Flash-Next/
+    ├── crucible/      # Crucible pack (manual, see above)
+    │   ├── model.inference.yaml
+    │   └── …          # Pack files beside it
     ├── UD-Q4_K_XL/    # Four GGUF shards
     ├── model.inference.yaml
     ├── Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf

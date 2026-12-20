@@ -15,7 +15,7 @@ in
     environment.systemPackages = [ cruciblePackage ];
 
     systemd.tmpfiles.rules = [
-      "d ${modelsDirectory}/crucible 0755 gufo gufo -"
+      "d ${modelsDirectory}/text-generation/Qwen3.8-Flash-Next/crucible 0755 gufo gufo -"
       "d ${stateDirectory} 0700 gufo gufo -"
     ];
   };

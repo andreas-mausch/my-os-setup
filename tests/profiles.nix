@@ -154,12 +154,12 @@ let
       lib.any (package: (package.pname or "") == "crucible") target.environment.systemPackages == ai;
     assert
       !ai
-      || lib.elem "d /var/lib/generative-ai/models/crucible 0755 gufo gufo -"
+      || lib.elem "d /var/lib/generative-ai/models/text-generation/Qwen3.8-Flash-Next/crucible 0755 gufo gufo -"
         target.systemd.tmpfiles.rules;
     assert !ai || lib.elem "d /var/cache/crucible 0700 gufo gufo -" target.systemd.tmpfiles.rules;
     assert
       !ai
-      || lib.elem "d /srv/ai/models/crucible 0755 gufo gufo -"
+      || lib.elem "d /srv/ai/models/text-generation/Qwen3.8-Flash-Next/crucible 0755 gufo gufo -"
         customAI.config.systemd.tmpfiles.rules;
     assert
       !ai
