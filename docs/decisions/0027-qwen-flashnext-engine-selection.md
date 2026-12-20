@@ -19,9 +19,10 @@ families.
 On the Bosgame M5 (Ryzen AI Max+ 395 / Radeon 8060S `gfx1151`),
 a host experiment with Crucible v0.51.2 served the Qwen3.8 Flash Next EXL3
 4.05 bpw pack (`Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6`) with four streams,
-262,144-token context, vision and thinking enabled. The comparison observed
-that Crucible needs less memory and runs faster than Gufo for this model.
-Crucible is a specialized engine: the pinned release binary targets x86_64
+262,144-token context, vision and thinking enabled. The comparison measured
+Crucible generating at about 80 tok/s on roughly 80 GB RAM, versus Gufo at
+about 70 tok/s on over 100 GB for the same pack. Crucible is a specialized
+engine: the pinned release binary targets x86_64
 Linux and `gfx1151` only, it ships a private ROCm 10.2 runtime, and it does
 not replace Gufo's multi-model routing or the other AI services.
 
@@ -90,7 +91,8 @@ do not manually stop one inference service before starting another.
 
 ## Consequences
 
-- **Positive:** Qwen3.8 Flash Next needs less memory and runs faster on
+- **Positive:** Qwen3.8 Flash Next runs about 10 tok/s faster (about 80 vs
+  about 70 tok/s) on roughly 20 GB less RAM (about 80 vs over 100 GB) on
   Strix Halo. The LAN boundary stays one llama-swap listener on port 4000
   with one API key and one router. Dropping a descriptor and pack folder
   mirrors the Gufo workflow. The private ROCm runtime does not change system
@@ -129,8 +131,11 @@ do not manually stop one inference service before starting another.
   10.2 runtime, pack `Qwen3.8-Flash-Next-exl3-4.05bpw_h6_ng6`, port 8790,
   API key, four streams and 262,144-token context, vision and thinking
   enabled. The experiment established the command line and environment
-  switches used by the llama-swap model command; no benchmark table is
-  recorded here. Its direct endpoint was for host testing only.
+  switches used by the llama-swap model command; its direct endpoint was for
+  host testing only. Observed generation throughput and peak memory on the
+  same pack: Crucible about 80 tok/s on about 80 GB RAM versus Gufo about
+  70 tok/s on over 100 GB. These are single-host observations, not a
+  controlled benchmark table.
 - Upstream `docs/SERVER.md` documents llama-swap integration with
   `${PORT}`, `/health` readiness and no API key on loopback. In v0.51.2
   `crucible serve` rejects any `Host` name that is not allowlisted with a 403
