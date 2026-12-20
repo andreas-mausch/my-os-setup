@@ -29,6 +29,10 @@ stdenv.mkDerivation {
 
   src = release;
 
+  # The release archive has its files at the top level rather than inside a
+  # single directory, so keep the default unpack step from looking for one.
+  sourceRoot = ".";
+
   nativeBuildInputs = [
     makeWrapper
     patchelf
