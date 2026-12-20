@@ -69,10 +69,14 @@ The NixOS integration:
   `--allowed-host`, so LAN clients may use `http://<host>:4000/v1` (see
   `generative-ai.crucible.allowedHosts`);
 - serves Crucible through the existing `gufo` OpenCode provider, llama-swap
-  endpoint and API key, adding the selectable alias
-  `Qwen3.8 Flash Next (Crucible)` for model ID
-  `Qwen3.8 Flash Next Crucible` instead of a separate provider, endpoint or
-  key.
+  endpoint and API key. Crucible is the default engine for Flash Next on Strix
+  Halo and registers under the plain model ID `Qwen3.8 Flash Next`, so the
+  single selectable alias `Qwen3.8 Flash Next` resolves to Crucible there and to
+  Gufo on hosts without Crucible; no separate provider, endpoint, key or alias
+  is added. Because two descriptors cannot share one model ID (`registry.py`
+  drops the second it reads), a Crucible host disables Gufo's Flash Next by
+  renaming its installer descriptor away from the `.inference.yaml` suffix,
+  keeping the weights for rollback.
 
 Crucible is pinned to this release because it is not available in nixpkgs and
 upstream publishes neither a Nix Flake nor a Nix package: the usable artifacts
@@ -113,7 +117,11 @@ do not manually stop one inference service before starting another.
   `crucible serve --allowed-host` from `generative-ai.crucible.allowedHosts`
   (extra aliases) and `generative-ai.crucible.resolvedAllowedHosts`. Only
   llama-swap's authenticated port
-  4000 is exposed, while local processes can reach the child's port.
+  4000 is exposed, while local processes can reach the child's port. Serving
+  Crucible under the plain `Qwen3.8 Flash Next` ID means a host running both
+  descriptors must disable Gufo's, or `registry.py` non-deterministically keeps
+  only one of them; the documented fix is to rename Gufo's descriptor out of the
+  `.inference.yaml` suffix, which keeps its weights for a rollback.
 
 ## Options considered
 

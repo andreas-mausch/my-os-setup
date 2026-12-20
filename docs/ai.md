@@ -80,11 +80,13 @@ Run `/reload` in OpenCode after setting or rotating the key, then select a
 
 ## Crucible (Qwen3.8 Flash Next)
 
-Crucible is a second engine for Qwen3.8 Flash Next on AMD Strix Halo
-(`gfx1151`), managed by llama-swap inside `inference-api.service` on the
-same port 4000, endpoint and API key as Gufo. It uses less memory and runs
-faster for this model, while Gufo keeps the other model families; both
-engines need maintenance
+Crucible is the default engine for Qwen3.8 Flash Next on AMD Strix Halo
+(`gfx1151`), managed by llama-swap inside `inference-api.service` on the same
+port 4000, endpoint and API key as Gufo. It serves under the model name
+`Qwen3.8 Flash Next`; on a Crucible host, disable Gufo's Flash Next descriptor
+so it leaves llama-swap (see below). Gufo keeps the other model families and
+serves `Qwen3.8 Flash Next` on hosts without Crucible, so one OpenCode entry
+follows whichever engine the host runs. Both engines need maintenance
 ([ADR-0027](decisions/0027-qwen-flashnext-engine-selection.md)).
 
 The package pins Crucible v0.51.2 and its private ROCm 10.2 runtime; no
@@ -104,7 +106,7 @@ No weights are downloaded by Nix or the service. Download the
 Put a descriptor named `model.inference.yaml` beside the pack files:
 
 ```yaml
-id: Qwen3.8 Flash Next Crucible
+id: Qwen3.8 Flash Next
 type: crucible
 group: text
 ```
@@ -124,6 +126,23 @@ directories are enough). The path follows `generative-ai.models.directory`,
 so a custom model root moves the
 `text-generation/Qwen3.8-Flash-Next/crucible/` folder with it.
 
+### Disable Gufo's Flash Next on a Crucible host
+
+Crucible now serves under the id `Qwen3.8 Flash Next`, the same id Gufo's
+installer-generated descriptor uses. Two descriptors cannot share one model ID:
+`registry.py` silently drops whichever it reads second. So on a host that runs
+Crucible, take Gufo's Flash Next out of llama-swap while keeping its weights
+for a rollback. `registry.py` only compiles files ending in `.inference.yaml`,
+so renaming the descriptor is enough:
+
+```sh
+sudo mv /var/lib/generative-ai/models/text-generation/Qwen3.8-Flash-Next/model.inference.yaml \
+        /var/lib/generative-ai/models/text-generation/Qwen3.8-Flash-Next/model.inference.yaml.disabled
+```
+
+Move the file back and restart to bring Gufo's Flash Next again. Leave the
+descriptor in place on hosts without Crucible; Gufo keeps serving the name there.
+
 Restart `inference-api.service` after adding or editing the descriptor; it
 compiles the Crucible entry into llama-swap's configuration. The model loads
 on demand when selected, and llama-swap polls Crucible's `/health` until the
@@ -137,10 +156,11 @@ sudo journalctl -u inference-api.service -f
 ```
 
 Use the existing llama-swap base URL `http://<host>:4000/v1` and API key
-from [API key setup](#api-key-setup). The model ID is
-`Qwen3.8 Flash Next Crucible`. The managed OpenCode `gufo` provider already
-maps the selectable entry `Qwen3.8 Flash Next (Crucible)` to that ID; no
-separate endpoint, provider or key file is needed.
+from [API key setup](#api-key-setup). The model ID is `Qwen3.8 Flash Next`
+(once Gufo's descriptor is disabled above). The managed OpenCode `gufo`
+provider exposes the single selectable entry `Qwen3.8 Flash Next`, which
+resolves to Crucible on this host and to Gufo elsewhere; no separate endpoint,
+provider or key file is needed.
 
 llama-swap forwards the client's `Host` header to the Crucible child, and
 Crucible rejects any name that is not allowlisted with `403 The Host header is
