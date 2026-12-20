@@ -16,8 +16,6 @@ in
   options.offline-maps.mcp.enable = lib.mkEnableOption "offline-maps MCP server for OpenCode";
 
   config = lib.mkIf config.offline-maps.mcp.enable {
-    offline-maps.mcp.enable = true;
-
     environment.systemPackages = [ offlineMapsMcp ];
 
     # JSON fragment spliced into OpenCode's MCP server map by
