@@ -1,19 +1,39 @@
 # Desktop ISO size analysis
 
+> [!WARNING]
+> **The size figures below predate the SquashFS compression change and are now
+> stale.** They were measured on an *uncompressed* build. The current
+> `build/live.nix` enables compression (see "Compression status" below), so the
+> real current ISO is smaller than 24.58 GB. Re-measure before trusting these
+> bytes.
+
 Measured on 2026-12-05 for `result-desktop/iso/nixos-desktop.iso`, built from
 project commit `b416d39` with the updated inputs, application migrations and
 Desktop development toolchains. The image includes local public SSH keys.
 
-- ISO size: **24,575,006,720 bytes** (24.58 GB / 22.89 GiB).
+- ISO size: **24,575,006,720 bytes** (24.58 GB / 22.89 GiB) — *uncompressed build.*
 - Store SquashFS: **24,494,678,016 bytes** (99.67% of the ISO).
 - Remaining ISO contents and overhead: **80,328,704 bytes** (about 80 MB).
 - Store closure: **4,755 paths**, totaling **24.28 GiB in NAR format**.
   NAR sizes include serialization overhead and are not physical image sizes.
 
-**SquashFS compression is disabled.** `build/live.nix` sets
-`isoImage.squashfsCompression = null`, producing `mksquashfs -no-compression`.
-The comment explains avoiding compression of large AI model files, but the
-setting also applies to Desktop. This Desktop image contains no AI model payload.
+## Compression status (updated 2026-12-20)
+
+**SquashFS compression is now enabled.** `build/live.nix` sets
+`isoImage.squashfsCompression = "zstd -Xcompression-level 3"` (commit `484eee3`),
+replacing the earlier `null` / `-no-compression` setting that produced the
+24.58 GB image measured above.
+
+The old comment justified disabling compression to avoid spending CPU on the
+~115 GB of AI model files. That rationale was removed: the setting is now global
+to all profiles, so AI/Full model weights are compressed at zstd level 3 too.
+
+Two follow-ups this implies, neither yet measured:
+- **Re-measure Desktop** with compression on; the byte figures above are from the
+  pre-compression build.
+- **Confirm the intended CPU cost on AI/Full.** Making compression global quietly
+  re-introduces compression of the model payload that the previous `null` setting
+  deliberately avoided. Install/build time for AI/Full should be checked.
 
 ## Largest components
 
@@ -53,8 +73,9 @@ closure totals must not be added together.
 
 ## Potential reductions
 
-- Enable compression for Desktop: the most promising change without removing
-  applications. No compressed rebuild was measured for this image.
+- ~~Enable compression for Desktop~~ — **done** in commit `484eee3`
+  (`zstd -Xcompression-level 3`), but the resulting size has not been re-measured;
+  see "Compression status".
 - Consider excluding Rust documentation if it is not needed.
 - Investigate the retained JDK variants without breaking language servers.
 
