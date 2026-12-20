@@ -47,7 +47,8 @@ The NixOS integration:
 - runs Crucible only as a child process of `inference-api.service` (user
   `gufo`) managed by llama-swap on a loopback `${PORT}`; llama-swap polls
   Crucible's `/health` until the engine is ready and keeps conversation
-  state under `/var/lib/gufo/crucible-states`;
+  cache under `/var/cache/crucible` (Crucible refuses `/var/lib` and its
+  subfolders as state paths);
 - uses `<model-root>/crucible` under `generative-ai.models.directory`
   (default `/var/lib/generative-ai/models`) as the manual drop folder for a
   model pack plus a `model.inference.yaml` descriptor with `type: crucible`;

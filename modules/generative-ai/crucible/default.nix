@@ -7,7 +7,8 @@ let
   modelsDirectory = config.generative-ai.models.directory;
   cruciblePackage = pkgs.callPackage ./package.nix { };
   # Keep in sync with CRUCIBLE_STATE_DIR in modules/generative-ai/registry.py.
-  stateDirectory = "/var/lib/gufo/crucible-states";
+  # Crucible refuses /var/lib and its subfolders as state paths; use /var/cache.
+  stateDirectory = "/var/cache/crucible";
 in
 {
   config = {

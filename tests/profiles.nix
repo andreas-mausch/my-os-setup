@@ -156,7 +156,7 @@ let
       !ai
       || lib.elem "d /var/lib/generative-ai/models/crucible 0755 gufo gufo -"
         target.systemd.tmpfiles.rules;
-    assert !ai || lib.elem "d /var/lib/gufo/crucible-states 0700 gufo gufo -" target.systemd.tmpfiles.rules;
+    assert !ai || lib.elem "d /var/cache/crucible 0700 gufo gufo -" target.systemd.tmpfiles.rules;
     assert
       !ai
       || lib.elem "d /srv/ai/models/crucible 0755 gufo gufo -"

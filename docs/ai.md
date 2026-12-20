@@ -114,8 +114,9 @@ files (`config.json`, `tokenizer.json`, `ngram_embedding.safetensors`, shards
 and vision file) stay together. `registry.py` auto-detects context from
 `config.json` (`max_position_embeddings`, falling back to 262144), enables
 vision when `vision_config` is present, and defaults to four sessions,
-thinking on, a 16 MiB request-body limit and persistent conversation state
-under `/var/lib/gufo/crucible-states`. Optional fields override these:
+thinking on, a 16 MiB request-body limit and persistent conversation cache
+under `/var/cache/crucible` (not under `/var/lib`, which Crucible refuses as a
+system path). Optional fields override these:
 `sessions` (1–8), `context`, `think`, `vision`, `model`, `requiredFiles`,
 `preload` and `ttl`. Keep the pack path free of spaces and make the files
 readable by the `gufo` service user (normally `0644` files and `0755`

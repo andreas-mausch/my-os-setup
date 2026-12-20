@@ -173,7 +173,7 @@ class RegistryTest(unittest.TestCase):
         self.assertIn("--port ${PORT}", model["cmd"])
         self.assertIn("--streams 4", model["cmd"])
         self.assertIn("--ctx 262144", model["cmd"])
-        self.assertIn("--state-dir /var/lib/gufo/crucible-states", model["cmd"])
+        self.assertIn("--state-dir /var/cache/crucible", model["cmd"])
         self.assertIn("--state-disk-gib 200", model["cmd"])
         self.assertIn("--default-thinking on", model["cmd"])
         self.assertIn("CRUCIBLE_TWIN=1", model["env"])

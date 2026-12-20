@@ -10,7 +10,9 @@ import yaml
 
 
 # Shared by every local Crucible child started through llama-swap.
-CRUCIBLE_STATE_DIR = "/var/lib/gufo/crucible-states"
+# Crucible refuses /var/lib and its subfolders as state paths (state_root.h),
+# so the conversation-cache disk tier lives under /var/cache.
+CRUCIBLE_STATE_DIR = "/var/cache/crucible"
 CRUCIBLE_DEFAULT_CTX = 262144
 
 
