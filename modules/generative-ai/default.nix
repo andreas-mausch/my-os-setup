@@ -32,7 +32,7 @@ let
   };
   peers = pkgs.writeText "inference-peers.json" (builtins.toJSON config.generative-ai.peers);
   cruciblePackage = pkgs.callPackage ./crucible/package.nix { };
-  crucibleAllowedHosts = lib.concatStringsSep "," config.generative-ai.crucible.allowedHosts;
+  crucibleAllowedHosts = lib.concatStringsSep "," config.generative-ai.crucible.resolvedAllowedHosts;
   start = pkgs.writeShellApplication {
     name = "start-inference-api";
     text = ''

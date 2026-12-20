@@ -14,21 +14,49 @@ in
 {
   options.generative-ai.crucible.allowedHosts = lib.mkOption {
     type = lib.types.listOf lib.types.str;
-    default = lib.filter (host: host != null && host != "") [
-      config.networking.hostName
-      (lib.optionalString (config.networking.domain != null) "${config.networking.hostName}.${config.networking.domain}")
+    default = [ ];
+    example = [
+      "qwen-box"
+      "qwen-box.home.arpa"
     ];
     description = ''
-      Host header names that the Crucible child accepts, passed to
-      `crucible serve --allowed-host`. llama-swap forwards each client's Host
-      to the loopback child, so every name a LAN client may use in
-      `http://<host>:4000/v1` must be listed or the request is rejected with
-      403. IP addresses and `localhost` are always accepted by Crucible and
-      need not be listed. Defaults to the host's name and fully qualified name.
+      Additional Host header names for the Crucible child, on top of the
+      always-allowed loopback names and the host's own name and fully qualified
+      name. llama-swap forwards each client's Host to the loopback child, so a
+      LAN client using an extra alias in `http://<alias>:4000/v1` is rejected
+      with 403 unless the alias is listed here. List a name only for extra
+      aliases; `127.0.0.1`, `localhost` and the host name are added
+      automatically.
     '';
   };
 
+  options.generative-ai.crucible.resolvedAllowedHosts = lib.mkOption {
+    type = lib.types.listOf lib.types.str;
+    readOnly = true;
+    description = "The full `crucible serve --allowed-host` list.";
+  };
+
   config = {
+    # Passing any `--allowed-host` REPLACES Crucible's built-in keyless default
+    # (`localhost`, `127.0.0.1`, `[::1]`, bind address). llama-swap's own
+    # readiness probe reaches the child as `http://127.0.0.1:${PORT}/health`
+    # with `Host: 127.0.0.1:${PORT}`, so the loopback names must stay in the
+    # list or every health poll is answered with 403 and the model never
+    # becomes ready. Keeping them here makes that impossible to drop by
+    # setting the option above.
+    generative-ai.crucible.resolvedAllowedHosts = lib.unique (
+      [
+        "localhost"
+        "127.0.0.1"
+        "[::1]"
+      ]
+      ++ lib.filter (host: host != null && host != "") [
+        config.networking.hostName
+        (lib.optionalString (config.networking.domain != null) "${config.networking.hostName}.${config.networking.domain}")
+      ]
+      ++ config.generative-ai.crucible.allowedHosts
+    );
+
     environment.systemPackages = [ cruciblePackage ];
 
     systemd.tmpfiles.rules = [

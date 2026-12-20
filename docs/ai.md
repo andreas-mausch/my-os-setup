@@ -143,14 +143,15 @@ maps the selectable entry `Qwen3.8 Flash Next (Crucible)` to that ID; no
 separate endpoint, provider or key file is needed.
 
 llama-swap forwards the client's `Host` header to the Crucible child, and
-Crucible rejects any Host name that is not allowlisted with a `403 The Host
-header is not allowed` (IP addresses and `localhost` always pass). The module
-passes the host's name and fully qualified name automatically; to reach
-Crucible by another name or a DNS alias, add it to
-`generative-ai.crucible.allowedHosts` and rebuild:
+Crucible rejects any name that is not allowlisted with `403 The Host header is
+not allowed`. Crucible's keyless default (loopback names) is *replaced* by any
+`--allowed-host`, and llama-swap's own readiness probe reaches the child as
+`127.0.0.1:${PORT}`, so the module always includes `localhost`, `127.0.0.1`,
+`[::1]` and the host's name and fully qualified name. To reach Crucible by an
+extra alias, add it (the automatic names stay):
 
 ```nix
-generative-ai.crucible.allowedHosts = [ "qwen-box" "qwen-box.home.arpa" ];
+generative-ai.crucible.allowedHosts = [ "qwen-box-alias" ];
 ```
 
 Crucible shares the `text` group with the Gufo text models, so llama-swap

@@ -104,10 +104,13 @@ do not manually stop one inference service before starting another.
   after the user places a matching pack and descriptor in the documented
   folder. The Crucible child binds loopback without its own API key and
   receives the client's `Host` header unchanged from llama-swap; Crucible
-  rejects any `Host` name that is not allowlisted (IP addresses and
-  `localhost` always pass), so the integration passes the host's
-  name and fully qualified name with `crucible serve --allowed-host` from
-  `generative-ai.crucible.allowedHosts`. Only llama-swap's authenticated port
+  rejects any `Host` name that is not allowlisted. Any `--allowed-host` entry
+  replaces Crucible's keyless default, and llama-swap's readiness probe reaches
+  the child with `Host: 127.0.0.1:${PORT}`, so the integration always passes the
+  loopback names plus the host's name and fully qualified name with
+  `crucible serve --allowed-host` from `generative-ai.crucible.allowedHosts`
+  (extra aliases) and `generative-ai.crucible.resolvedAllowedHosts`. Only
+  llama-swap's authenticated port
   4000 is exposed, while local processes can reach the child's port.
 
 ## Options considered
@@ -131,11 +134,16 @@ do not manually stop one inference service before starting another.
 - Upstream `docs/SERVER.md` documents llama-swap integration with
   `${PORT}`, `/health` readiness and no API key on loopback. In v0.51.2
   `crucible serve` rejects any `Host` name that is not allowlisted with a 403
-  ("The Host header is not allowed"); only IP addresses and `localhost` pass
-  without configuration, so the packaged model command lists the LAN names via
+  ("The Host header is not allowed"); without an API key it defaults to the
+  loopback names (`localhost`, `127.0.0.1`, `[::1]`) and the bind address, and
+  any `--allowed-host` replaces that default. The packaged model command
+  therefore keeps those loopback names and adds the host's names via
   `--allowed-host` (repeatable, one name per flag;
-  `CRUCIBLE_ALLOWED_HOSTS` is the comma-separated environment equivalent).
-  This corrected an earlier assumption that `crucible serve` accepts any Host.
+  `CRUCIBLE_ALLOWED_HOSTS` is the comma-separated environment equivalent), because
+  llama-swap's health probe sends `Host: 127.0.0.1:${PORT}` and its data path
+  forwards the client's own Host (`httputil.NewSingleHostReverseProxy` without a
+  Director override). This corrected an earlier assumption that `crucible serve`
+  accepts any Host.
   Crucible also auto-enables vision for a runnable vision tower.
 
 ## References
