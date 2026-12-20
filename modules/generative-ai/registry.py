@@ -346,14 +346,22 @@ def compile_model(data, directory, gufo):
     return model_id, entry
 
 
+# One `--allowed-host` entry: `HOST` or `HOST:PORT`, where HOST may be an IPv6
+# literal in brackets (`[::1]`). The entry goes into llama-swap's command
+# string, which is space-separated and expands `${...}` macros, so keep it
+# literal: no whitespace, quotes, commas, shell metacharacters or macros.
+# Crucible itself validates the exact grammar; this only blocks the unsafe
+# characters and a leading `-` that its argument parser would read as a flag.
+ALLOWED_HOST_RE = re.compile(r"[A-Za-z0-9.:_\[\]-]+")
+
+
 def parse_allowed_hosts(value):
     hosts = []
     for host in value.split(","):
         host = host.strip()
         if not host:
             continue
-        # Allowed hosts go into a llama-swap command string; keep them literal.
-        if not re.fullmatch(r"[A-Za-z0-9.-]+", host):
+        if host.startswith("-") or not ALLOWED_HOST_RE.fullmatch(host):
             raise ValueError(f"unsupported allowed host: {host!r}")
         hosts.append(host)
     return hosts

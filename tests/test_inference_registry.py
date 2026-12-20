@@ -213,7 +213,12 @@ class RegistryTest(unittest.TestCase):
     def test_parse_allowed_hosts(self):
         self.assertEqual(parse_allowed_hosts(""), [])
         self.assertEqual(parse_allowed_hosts("a.b, c "), ["a.b", "c"])
-        for invalid in ("bad host", "a;b", "${env.X}"):
+        # Crucible accepts IPv6 literals in brackets and HOST:PORT entries.
+        self.assertEqual(
+            parse_allowed_hosts("[::1] , 127.0.0.1 , host:8080"),
+            ["[::1]", "127.0.0.1", "host:8080"],
+        )
+        for invalid in ("bad host", "a;b", "${env.X}", "-o"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 parse_allowed_hosts(invalid)
 
