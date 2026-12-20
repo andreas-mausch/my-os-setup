@@ -142,6 +142,17 @@ from [API key setup](#api-key-setup). The model ID is
 maps the selectable entry `Qwen3.8 Flash Next (Crucible)` to that ID; no
 separate endpoint, provider or key file is needed.
 
+llama-swap forwards the client's `Host` header to the Crucible child, and
+Crucible rejects any Host name that is not allowlisted with a `403 The Host
+header is not allowed` (IP addresses and `localhost` always pass). The module
+passes the host's name and fully qualified name automatically; to reach
+Crucible by another name or a DNS alias, add it to
+`generative-ai.crucible.allowedHosts` and rebuild:
+
+```nix
+generative-ai.crucible.allowedHosts = [ "qwen-box" "qwen-box.home.arpa" ];
+```
+
 Crucible shares the `text` group with the Gufo text models, so llama-swap
 swaps large models instead of keeping them resident together. Only one large
 model should be resident on unified memory at a time.

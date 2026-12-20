@@ -20,7 +20,8 @@ class StartupError(ValueError):
     """Fatal configuration error that must prevent llama-swap startup."""
 
 
-def compile_config(root, gufo, peers=None, crucible=None):
+def compile_config(root, gufo, peers=None, crucible=None, allowed_hosts=None):
+    allowed_hosts = list(allowed_hosts or [])
     peers = {name: {**peer, "models": list(peer["models"])} for name, peer in (peers or {}).items()}
     config = {"healthCheckTimeout": 600, "sendLoadingState": False, "captureBuffer": 0, "models": {}, "peers": peers}
     seen = {model for peer in peers.values() for model in peer["models"]}
@@ -43,7 +44,7 @@ def compile_config(root, gufo, peers=None, crucible=None):
                 if isinstance(data, dict) and "backend" in data:
                     model_id = compile_peer_model(data, descriptor.parent, peers)
                 elif isinstance(data, dict) and data.get("type") == "crucible":
-                    model_id, entry = compile_crucible_model(data, descriptor.parent, crucible)
+                    model_id, entry = compile_crucible_model(data, descriptor.parent, crucible, allowed_hosts)
                 else:
                     model_id, entry = compile_model(data, descriptor.parent, gufo)
                 if model_id in seen:
@@ -123,7 +124,7 @@ def validate_policy_fields(data, model_id):
         raise ValueError("ttl must be a non-negative integer")
 
 
-def compile_crucible_model(data, directory, crucible):
+def compile_crucible_model(data, directory, crucible, allowed_hosts):
     if not isinstance(data, dict):
         raise ValueError("expected a JSON object")
     if crucible is None:
@@ -231,15 +232,20 @@ def compile_crucible_model(data, directory, crucible):
         "--max-body-mib",
         "16",
     ]
+    # llama-swap forwards each client's Host header to the loopback child and
+    # never rewrites it, while Crucible rejects any Host name that is not
+    # allowlisted (IPs and localhost always pass). Without this, the LAN name
+    # in http://<host>:4000/v1 is rejected with a 403 even though the key is
+    # valid. Names come from the NixOS module, never from a descriptor.
+    for host in allowed_hosts:
+        args += ["--allowed-host", host]
     if data.get("vision") is True:
         args.append("--vision")
     elif data.get("vision") is False:
         args.append("--no-vision")
 
-    # Crucible is launched directly (not through its setup launcher), whose
-    # default accepts any Host for reverse proxies. llama-swap forwards the
-    # client's Host and enforces the LAN API key; the engine itself listens
-    # only on loopback without a key.
+    # The engine listens only on loopback without a key; llama-swap is the
+    # single authenticated LAN front door and forwards the client's Host.
     entry = {
         "cmd": " ".join(args),
         "env": [
@@ -340,6 +346,19 @@ def compile_model(data, directory, gufo):
     return model_id, entry
 
 
+def parse_allowed_hosts(value):
+    hosts = []
+    for host in value.split(","):
+        host = host.strip()
+        if not host:
+            continue
+        # Allowed hosts go into a llama-swap command string; keep them literal.
+        if not re.fullmatch(r"[A-Za-z0-9.-]+", host):
+            raise ValueError(f"unsupported allowed host: {host!r}")
+        hosts.append(host)
+    return hosts
+
+
 def read_api_keys(path):
     try:
         keys = Path(path).read_text(encoding="ascii").splitlines()
@@ -352,11 +371,12 @@ def read_api_keys(path):
 
 
 if __name__ == "__main__":
-    root, gufo, crucible, peers_path, keys_path = sys.argv[1:]
+    root, gufo, crucible, peers_path, keys_path, allowed_hosts_arg = sys.argv[1:]
     try:
         keys = read_api_keys(keys_path)
         peers = json.loads(Path(peers_path).read_text())
-        config = compile_config(root, gufo, peers, crucible)
+        allowed_hosts = parse_allowed_hosts(allowed_hosts_arg)
+        config = compile_config(root, gufo, peers, crucible, allowed_hosts)
     except (OSError, ValueError) as error:
         sys.exit(str(error))
     config["apiKeys"] = keys

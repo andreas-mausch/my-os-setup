@@ -9,7 +9,7 @@ import unittest
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modules/generative-ai"))
-from registry import StartupError, compile_config
+from registry import StartupError, compile_config, parse_allowed_hosts
 
 
 class RegistryTest(unittest.TestCase):
@@ -28,7 +28,7 @@ class RegistryTest(unittest.TestCase):
         peers = self.root / "peers.json"
         peers.write_text("{}")
         command = [sys.executable, str(Path(sys.modules["registry"].__file__)),
-                   str(self.root), "/bin/gufo", "/bin/crucible", str(peers), str(keys)]
+                   str(self.root), "/bin/gufo", "/bin/crucible", str(peers), str(keys), ""]
         for invalid in (None, b"", b"short\n", b"${env.KEY}" + b"a" * 32, b"\xff"):
             with self.subTest(invalid=invalid):
                 if invalid is not None:
@@ -125,7 +125,7 @@ class RegistryTest(unittest.TestCase):
         keys.write_text("sk-" + "a" * 32 + "\n")
         peers.write_text("{}")
         command = [sys.executable, str(Path(sys.modules["registry"].__file__)),
-                   str(self.root), "/bin/gufo", "/bin/crucible", str(peers), str(keys)]
+                   str(self.root), "/bin/gufo", "/bin/crucible", str(peers), str(keys), ""]
         result = subprocess.run(command, capture_output=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
@@ -187,6 +187,35 @@ class RegistryTest(unittest.TestCase):
             "reasoning": True,
         })
         self.assertNotIn("useModelName", model)
+
+    def test_crucible_allowed_hosts_reach_the_engine(self):
+        pack = self.root / "crucible/host-pack"
+        pack.mkdir(parents=True)
+        (pack / "config.json").write_text(json.dumps({"max_position_embeddings": 262144}))
+        self.write("crucible/host-pack/model", id="Host Crucible", type="crucible", group="text")
+        cmd = compile_config(
+            self.root,
+            "/bin/gufo",
+            crucible="/bin/crucible",
+            allowed_hosts=["bosgamem5", "bosgamem5.lan"],
+        )["models"]["Host Crucible"]["cmd"]
+        self.assertIn("--allowed-host bosgamem5", cmd)
+        self.assertIn("--allowed-host bosgamem5.lan", cmd)
+
+    def test_crucible_without_allowed_hosts_adds_no_flag(self):
+        pack = self.root / "crucible/plain-pack"
+        pack.mkdir(parents=True)
+        (pack / "config.json").write_text(json.dumps({"max_position_embeddings": 262144}))
+        self.write("crucible/plain-pack/model", id="Plain Crucible", type="crucible", group="text")
+        cmd = compile_config(self.root, "/bin/gufo", crucible="/bin/crucible")["models"]["Plain Crucible"]["cmd"]
+        self.assertNotIn("--allowed-host", cmd)
+
+    def test_parse_allowed_hosts(self):
+        self.assertEqual(parse_allowed_hosts(""), [])
+        self.assertEqual(parse_allowed_hosts("a.b, c "), ["a.b", "c"])
+        for invalid in ("bad host", "a;b", "${env.X}"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                parse_allowed_hosts(invalid)
 
     def test_crucible_descriptor_overrides_and_text_only(self):
         pack = self.root / "crucible/text-pack"

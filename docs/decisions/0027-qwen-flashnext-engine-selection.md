@@ -63,7 +63,10 @@ The NixOS integration:
   to 4 and thinking defaults to on. Optional descriptor fields follow the
   existing policy: `model`, `sessions`, `context`, `think`, `vision`,
   `requiredFiles`, `group`, `preload` and `ttl`. Restarting
-  `inference-api.service` discovers new descriptors;
+  `inference-api.service` discovers new descriptors. The same adapter passes
+  the host's name and fully qualified name to every Crucible command as
+  `--allowed-host`, so LAN clients may use `http://<host>:4000/v1` (see
+  `generative-ai.crucible.allowedHosts`);
 - serves Crucible through the existing `gufo` OpenCode provider, llama-swap
   endpoint and API key, adding the selectable alias
   `Qwen3.8 Flash Next (Crucible)` for model ID
@@ -100,9 +103,12 @@ do not manually stop one inference service before starting another.
 - **Risks / neutral:** Model weights are not bundled, so Crucible loads only
   after the user places a matching pack and descriptor in the documented
   folder. The Crucible child binds loopback without its own API key and
-  accepts any Host header by default so llama-swap can forward the client's
-  Host; only llama-swap's authenticated port 4000 is exposed, while local
-  processes can reach the child's port.
+  receives the client's `Host` header unchanged from llama-swap; Crucible
+  rejects any `Host` name that is not allowlisted (IP addresses and
+  `localhost` always pass), so the integration passes the host's
+  name and fully qualified name with `crucible serve --allowed-host` from
+  `generative-ai.crucible.allowedHosts`. Only llama-swap's authenticated port
+  4000 is exposed, while local processes can reach the child's port.
 
 ## Options considered
 
@@ -124,9 +130,13 @@ do not manually stop one inference service before starting another.
   recorded here. Its direct endpoint was for host testing only.
 - Upstream `docs/SERVER.md` documents llama-swap integration with
   `${PORT}`, `/health` readiness and no API key on loopback. In v0.51.2
-  source, `crucible serve` accepts any Host header unless a strict
-  `--allowed-host` list or `CRUCIBLE_ALLOWED_HOSTS` is provided, and
-  auto-enables vision for a runnable vision tower.
+  `crucible serve` rejects any `Host` name that is not allowlisted with a 403
+  ("The Host header is not allowed"); only IP addresses and `localhost` pass
+  without configuration, so the packaged model command lists the LAN names via
+  `--allowed-host` (repeatable, one name per flag;
+  `CRUCIBLE_ALLOWED_HOSTS` is the comma-separated environment equivalent).
+  This corrected an earlier assumption that `crucible serve` accepts any Host.
+  Crucible also auto-enables vision for a runnable vision tower.
 
 ## References
 
