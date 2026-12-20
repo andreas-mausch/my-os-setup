@@ -68,6 +68,18 @@ The NixOS integration:
   `Qwen3.8 Flash Next Crucible` instead of a separate provider, endpoint or
   key.
 
+Crucible is pinned to this release because it is not available in nixpkgs and
+upstream publishes neither a Nix Flake nor a Nix package: the usable artifacts
+are a prebuilt x86_64 `gfx1151` release archive and an AMD ROCm wheel. Unlike
+Gufo, audio.cpp, docset-mcp and offline-maps-mcp, it cannot follow a Flake
+input through `flake.lock`, and unlike llama-swap or stable-diffusion.cpp it
+does not come from nixpkgs; fetching the prebuilt archive still requires
+fixed-output hashes. Building it from source would require a ROCm 10.2+
+toolchain and a much larger build. Katalog and thumbfast are hard-pinned in
+the same way. Advancing Crucible is therefore an explicit manual update of the
+version, release hash and, if upstream changes it, the runtime-pin snapshot;
+`nix flake update` does not update it.
+
 The existing llama-swap group policy continues to swap large models; users
 do not manually stop one inference service before starting another.
 
@@ -78,10 +90,10 @@ do not manually stop one inference service before starting another.
   with one API key and one router. Dropping a descriptor and pack folder
   mirrors the Gufo workflow. The private ROCm runtime does not change system
   ROCm packages.
-- **Negative:** Maintaining a second engine adds a pinned package, runtime
-  extraction and descriptor compilation to keep updated. Crucible's pinned
-  binary only covers x86_64 `gfx1151`; other GPUs and hosts still rely on
-  Gufo. Upstream Crucible command-line flags and measured defaults must be
+- **Negative:** Maintaining a second engine adds a manually pinned package,
+  runtime extraction and descriptor compilation to keep updated. Crucible's
+  pinned binary only covers x86_64 `gfx1151`; other GPUs and hosts still rely
+  on Gufo. Upstream Crucible command-line flags and measured defaults must be
   rechecked on release updates.
 - **Risks / neutral:** Model weights are not bundled, so Crucible loads only
   after the user places a matching pack and descriptor in the documented
