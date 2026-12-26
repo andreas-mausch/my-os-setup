@@ -48,8 +48,12 @@ evaluating `vue-language-server-3.3.14`, whose `nativeBuildInputs` contain
 
 ## Solution and verification
 
-Deliberately host-local, not a repository change: `bosgamem5`'s
-`/etc/nixos/configuration.nix` gained a marked-temporary entry:
+Host-local import (the repository only carries the canonical copy at
+`hosts/bosgamem5/upgrade-workarounds.nix`, so the fix applies without waiting
+for a flake lock update): a single marked-temporary file
+`/etc/nixos/upgrade-workarounds.nix`, imported from `bosgamem5`'s
+`configuration.nix`; reverting means deleting that one import. The file
+gained:
 
 ```nix
 nixpkgs.config.permittedInsecurePackages = [ "pnpm-11.27.0" ];

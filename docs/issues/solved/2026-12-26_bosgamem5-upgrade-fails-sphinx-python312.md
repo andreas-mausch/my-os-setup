@@ -43,9 +43,9 @@ man-paths → apostrophe-3.4 → python312 levenshtein → scikit-build-core
 
 ## Solution and verification
 
-Host-local only, appended to the existing temporary block in `bosgamem5`'s
-`/etc/nixos/configuration.nix` — the escape hatch Nixpkgs itself documents for
-`problems`:
+Host-local only, appended to `/etc/nixos/upgrade-workarounds.nix` (the single
+imported temporary-workaround file on `bosgamem5`) — the escape hatch Nixpkgs
+itself documents for `problems`:
 
 ```nix
 nixpkgs.config.problems.handlers.sphinx.unsupportedPython = "warn";
