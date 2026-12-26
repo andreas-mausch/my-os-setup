@@ -30,6 +30,16 @@
   #    nothing builds; passthru is metadata, so python315 itself is
   #    unaffected. NOT self-inactivating: keeps hiding the docs until
   #    removed (cost: no local CPython HTML docs in /run/current-system).
+  # 4) handbrake builds its own ffmpeg (ffmpeg_8-full) patched with
+  #    HandBrake's contrib/ffmpeg patch series; A26 (movenc dvd-sub fix)
+  #    landed upstream in ffmpeg 8.1.4, so that patch now conflicts and the
+  #    patch phase aborts the build. Upstream dropped the offending line
+  #    (NixOS/nixpkgs@f8e8ab27, 2026-12-26, one commit after the locked
+  #    rev); the appended list is not reachable from outside the handbrake
+  #    recipe, so replicate the effect in ffmpeg_8-full's patch phase:
+  #    skip patches that provably reverse cleanly (i.e. are already applied
+  #    upstream) and still fail hard on anything else. Harmless once the
+  #    nixpkgs lock includes the fix (the check script probes this).
   nixpkgs.overlays = [
     (final: prev: {
       python315 = prev.python315.overrideAttrs (_final: prevAttrs: {
@@ -38,6 +48,28 @@
             mkdir -p "$out/share/doc"
           '';
         };
+      });
+      ffmpeg_8-full = prev.ffmpeg_8-full.overrideAttrs (_final: prevAttrs: {
+        patchPhase = ''
+          runHook prePatch
+          for i in $patches; do
+            echo "applying patch $i"
+            uncompress=cat
+            case "$i" in
+              *.gz) uncompress="gzip -d" ;;
+              *.bz2) uncompress="bzip2 -d" ;;
+              *.xz) uncompress="xz -d" ;;
+              *.lzma) uncompress="lzma -d" ;;
+            esac
+            if $uncompress < "$i" 2>/dev/null \
+               | patch ''${patchFlags:--p1} -R --dry-run -s --batch >/dev/null 2>&1; then
+              echo "already applied upstream; skipping"
+              continue
+            fi
+            $uncompress < "$i" 2>&1 | patch ''${patchFlags:--p1}
+          done
+          runHook postPatch
+        '';
       });
     })
   ];
