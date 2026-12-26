@@ -91,14 +91,14 @@
         chmod +x "$out/bin/gifski"
       '';
       # 6) calibre 9.17.0 fails 2 of 819 tests on this nixpkgs revision
-      #    (polish container test_file_removal sees an empty spine; FTS
-      #    export/import reports "FTS indexing did not complete"). A
-      #    test-phase-only failure: the binary is unaffected, so skip the
-      #    suite (same pattern as Nixpkgs' own flaky-test fixes). No
-      #    scripted revert signal: after a flake update that changes the
-      #    calibre version, delete this entry and let the tests run again.
+      #    (FTS indexing flakes: "FTS indexing did not complete" and the
+      #    titlepage assertion). The recipe runs the suite in the
+      #    installCheck phase, so doCheck is inert -- disable via
+      #    doInstallCheck. Test-only failure; the binary is unaffected.
+      #    No scripted revert signal: after a flake update that changes
+      #    the calibre version, delete this entry and let tests run again.
       calibre = prev.calibre.overrideAttrs (_final: _prevAttrs: {
-        doCheck = false;
+        doInstallCheck = false;
       });
     })
   ];

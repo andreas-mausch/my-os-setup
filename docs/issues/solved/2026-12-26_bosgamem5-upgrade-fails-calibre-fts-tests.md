@@ -1,6 +1,6 @@
 ---
 status: solved
-status-description: "calibre 9.17 fails 2 flaky FTS-related tests at build time; doCheck=false on bosgamem5 until the version bumps"
+status-description: "calibre 9.17 fails 2 flaky FTS-related tests at build time; doInstallCheck=false on bosgamem5 until the version bumps"
 ---
 
 # Upgrade fails: calibre 9.17 test suite fails two FTS tests
@@ -32,18 +32,24 @@ index: the export/import test aborts with "FTS indexing did not complete", and
 the bookmarks test trips on an assertion because `titlepage.xhtml` (created by
 FTS indexing) is missing. The upstream test runner itself prints
 `FTS errors are not test failures. See below for details.` — these are
-FTS-indexing timing flakes that Nixpkgs had effectively pinned around by
-carrying calibre 8.5.0 (no calibre recipe commits exist in the locked window).
+FTS-indexing timing flakes.
+
+One trap cost an extra build cycle: Nixpkgs' calibre recipe runs the suite in
+the **install check** phase (deliberately, against the fully wrapped binary,
+with its own `excludedTestNames` list), so the usual `doCheck = false` knob is
+inert — the phase banner `Running phase: installCheckPhase` right before
+`* Running test *` gave it away.
 
 ## Solution and verification
 
-Entry 6 of `hosts/bosgamem5/upgrade-workarounds.nix` sets `doCheck = false` for
-calibre. The package still builds fully (compiling all C extensions is the
-slow part and is kept); only the test suite is skipped, which is what Nixpkgs
-itself does for known-flaky suites.
+Entry 6 of `hosts/bosgamem5/upgrade-workarounds.nix` sets
+`doInstallCheck = false` for calibre. The package still builds fully
+(compiling all C extensions is the slow part and is kept); only the test
+suite is skipped, which is what Nixpkgs itself does for known-flaky suites.
 
-- Verified: the full system toplevel builds after adding the entry (the
-  earlier attempt failed here and only here).
+- Verified: the resulting derivation contains no install-check phase, and the
+  full system toplevel builds after adding the entry (the earlier attempt
+  failed here and only here).
 
 ## Removal
 
