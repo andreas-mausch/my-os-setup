@@ -64,6 +64,31 @@ class RegistryTest(unittest.TestCase):
         self.assertIn(f"--model {self.root}/nested/shard.gguf", models["Local model"]["cmd"])
         self.assertIn(f"--dflash-model {external}", models["Local model"]["cmd"])
 
+    def test_mtp_sidecar_enables_mtp_decoding(self):
+        (self.root / "weights.gguf").touch()
+        (self.root / "mtp.gguf").touch()
+        self.write("mtp", id="MTP model", type="llm", model="weights.gguf", mtp="mtp.gguf", group="text")
+        model = compile_config(self.root, "/bin/gufo")["models"]["MTP model"]
+        self.assertIn(f"--speculative mtp --mtp-model {self.root}/mtp.gguf", model["cmd"])
+        self.assertNotIn("--dflash-model", model["cmd"])
+
+    def test_mtp_can_reference_a_combined_model(self):
+        (self.root / "weights.gguf").touch()
+        self.write("combined", id="Combined", type="llm", model="weights.gguf", mtp="weights.gguf", group="text")
+        model = compile_config(self.root, "/bin/gufo")["models"]["Combined"]
+        self.assertIn(f"--speculative mtp --mtp-model {self.root}/weights.gguf", model["cmd"])
+
+    def test_draft_and_mtp_are_mutually_exclusive(self):
+        (self.root / "weights.gguf").touch()
+        (self.root / "draft.gguf").touch()
+        (self.root / "mtp.gguf").touch()
+        self.write("invalid", id="Invalid", type="llm", model="weights.gguf",
+                   draft="draft.gguf", mtp="mtp.gguf", group="text")
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            models = compile_config(self.root, "/bin/gufo")["models"]
+        self.assertEqual(models, {})
+        self.assertIn("draft and mtp are mutually exclusive", log.getvalue())
+
     def test_mmproj_declares_image_input(self):
         (self.root / "weights.gguf").touch()
         (self.root / "mmproj.gguf").touch()

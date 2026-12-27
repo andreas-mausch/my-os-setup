@@ -463,9 +463,11 @@ context: 8192
 
 Paths are absolute or relative to the descriptor and must not contain spaces. The `gufo` service user needs read
 access to the files and traversal access to their parent directories. For split GGUFs, point to the first shard and
-keep all shards together. Optional `draft` (DFlash2) and `mmproj` fields point to matching sidecars. For image models,
-use `type: image` and point `model` at the model directory. For Crucible packs use `type: crucible` as shown in
-[Crucible](#crucible-qwen38-flash-next). Backend forwarding is configured in NixOS, not in model descriptors.
+keep all shards together. Optional `draft` (DFlash2), `mtp` (NemoChonk MTP) and `mmproj` fields point to matching
+sidecars; `draft` and `mtp` are mutually exclusive. For a combined GGUF that carries MTP layers, `mtp` can point to
+the same file as `model`. For image models, use `type: image` and point `model` at the model directory. For Crucible
+packs use `type: crucible` as shown in [Crucible](#crucible-qwen38-flash-next). Backend forwarding is configured in
+NixOS, not in model descriptors.
 
 Run `sudo systemctl restart inference-api.service` and check `api_curl "$base/models"`.
 Invalid descriptors are skipped and logged (`journalctl -u inference-api.service`),

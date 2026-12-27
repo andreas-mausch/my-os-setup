@@ -280,13 +280,15 @@ def compile_model(data, directory, gufo):
         raise ValueError("invalid model ID")
     kind = data["type"]
     fields = {
-        "llm": {"model", "draft", "mmproj", "sessions", "context", "think", "preserveThinking", "reasoningEffort"},
+        "llm": {"model", "draft", "mtp", "mmproj", "sessions", "context", "think", "preserveThinking", "reasoningEffort"},
         "image": {"model"},
     }
     if kind not in fields:
         raise ValueError(f"unsupported model type: {kind!r}")
     if set(data) - ({"id", "type", "requiredFiles", "group", "preload", "ttl"} | fields[kind]):
         raise ValueError("unknown descriptor field")
+    if "draft" in data and "mtp" in data:
+        raise ValueError("draft and mtp are mutually exclusive")
     validate_policy_fields(data, model_id)
 
     def weight(value, is_dir=False):
@@ -312,6 +314,8 @@ def compile_model(data, directory, gufo):
     args += ["--served-model-name", f'"{model_id}"']
     if "draft" in data:
         args += ["--speculative", "dflash2", "--dflash-model", str(weight(data["draft"]))]
+    if "mtp" in data:
+        args += ["--speculative", "mtp", "--mtp-model", str(weight(data["mtp"]))]
     if "mmproj" in data:
         args += ["--mmproj", str(weight(data["mmproj"]))]
     for field in ("sessions", "context"):
