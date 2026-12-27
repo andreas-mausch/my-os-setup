@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Probe the nixpkgs revision locked in /etc/nixos/flake.lock for the transient
-# breakages worked around by /etc/nixos/upgrade-workarounds.nix (entry 6,
-# calibre: no scripted probe; remove it when calibre > 9.17.0).
+# breakages worked around by /etc/nixos/upgrade-workarounds.nix. Numbering
+# below follows the probes; mapping to file entries: probe 1=entry 1 (pnpm),
+# probe 2=entry 2 (sphinx eval), probe 3=entry 4 (handbrake), probe 4=entry 3
+# (python315 docs), probe 5=entry 7 (pyopenssl sphinx build), probe 6=entry 8
+# (sequoia-sq rust-1.100 tests). Entries 5 (gifski) and 6 (calibre) have no
+# scripted probe; remove entry 5 once
+# gifski builds on the current rustc, entry 6 when calibre > 9.17.0.
 # Run after `sudo nix flake update --flake path:/etc/nixos`. Exit code 0 and
-# no BLOCKED line => entries 1-4 can be removed. Use --fast to skip the slow
-# build check (4: CPython docs).
+# no BLOCKED line => probed entries can be removed (entry 2 and 7 together).
+# Use --fast to skip the slow build checks (4: CPython docs, 5: sphinx).
 set -u
 PKGS='(builtins.getFlake "path:/etc/nixos").inputs.nixpkgs.legacyPackages.x86_64-linux'
 overall=0
@@ -46,6 +51,35 @@ else
     echo "FIXED   4 python315-doc"
   else
     echo "BLOCKED 4 python315-doc -- see /tmp/wa-doc.log"
+    overall=1
+  fi
+fi
+
+# 5) python3.12 sphinx must actually build (entry 7: pyopenssl renders docs
+#    with sphinx at build time, so an eval-only probe is not enough) (needs build)
+if [ "${1:-}" = "--fast" ]; then
+  echo "SKIPPED 5 sphinx-python312-build (build check) -- rerun without --fast"
+else
+  echo "checking 5 python312 sphinx build (may take minutes)..."
+  if nix build --no-link --impure --expr "$PKGS.python312Packages.sphinx.out" >/tmp/wa-sphinx.log 2>&1; then
+    echo "FIXED   5 sphinx-python312-build (entries 2+7 removable)"
+  else
+    echo "BLOCKED 5 sphinx-python312-build (entry 7 still needed) -- see /tmp/wa-sphinx.log"
+    overall=1
+  fi
+fi
+
+# 6) sequoia-sq must pass its recipe's own test configuration (entry 8). Once
+#    the lock includes nixpkgs commit 37876ef7 (recipe sets doCheck=false) or
+#    rustc/sequoia-sq#677 is fixed, this builds and entry 8 is removable.
+if [ "${1:-}" = "--fast" ]; then
+  echo "SKIPPED 6 sequoia-sq-tests (build check) -- rerun without --fast"
+else
+  echo "checking 6 sequoia-sq (builds sq with its test suite; may take minutes)..."
+  if nix build --no-link --impure --expr "$PKGS.sequoia-sq.out" >/tmp/wa-sq.log 2>&1; then
+    echo "FIXED   6 sequoia-sq-rust1100 (entry 8 removable)"
+  else
+    echo "BLOCKED 6 sequoia-sq-rust1100 (entry 8 still needed) -- see /tmp/wa-sq.log"
     overall=1
   fi
 fi

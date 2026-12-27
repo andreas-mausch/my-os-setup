@@ -37,7 +37,11 @@ man-paths → apostrophe-3.4 → python312 levenshtein → scikit-build-core
   the python312 variant as `unsupportedPython`. Via `sphinx-hook`, it propagates
   into the *test-phase* inputs of unrelated python312 packages, and evaluating
   any derivation forces its `nativeBuildInputs`, so the throw happens during
-  system evaluation even though sphinx is never built or run for these packages.
+  system evaluation even though sphinx is never built or run for most of these
+  packages. (Follow-up: for one package — `pyopenssl` — sphinx *is* genuinely
+  built; see
+  [2026-12-27_bosgamem5-upgrade-fails-pyopenssl-sphinx-build.md](2026-12-27_bosgamem5-upgrade-fails-pyopenssl-sphinx-build.md).
+  Upstream: [NixOS/nixpkgs#607240](https://github.com/NixOS/nixpkgs/issues/607240).)
 - No Nixpkgs commit touched the sphinx recipe after 2026-12-23, so waiting for
   the next `nixos-unstable` bump did not help at the time.
 

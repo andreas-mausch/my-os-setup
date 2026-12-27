@@ -49,23 +49,35 @@ The appended patch list is computed inside the handbrake recipe and is not
 reachable from an overlay (`overrideAttrs` on `ffmpeg_8-full` runs *before*
 handbrake appends its list). Instead, entry 4 of
 `hosts/bosgamem5/upgrade-workarounds.nix` replaces `ffmpeg_8-full`'s patch
-phase with a copy of the stdenv loop that first tests each patch with
-`patch -R --dry-run`: a patch that **provably reverses cleanly** (i.e. is
-already applied upstream) is skipped — replicating upstream's "drop the
-already-upstream patch" decision generically — while everything else keeps
-stdenv's fail-hard behavior. (Plain `--forward` was rejected: it still exits
-1 on already-applied patches.)
+phase with the stdenv loop, except it skips exactly the
+`*A26-avformat-movenc-fix*` patch file and uses the **stock** patch
+invocation (including stock fuzz) for everything else — a literal,
+one-line replication of upstream commit `f8e8ab27`.
 
-- Skip logic empirically verified on the host with GNU patch on three
-  synthetic cases: already-applied → skipped, exit 0; fresh → applied, exit
-  0; genuinely conflicting → exit 1 (loud).
-- Full system configuration evaluation with entry 4 succeeds
-  (`...-nixos-system-bosgamem5-27.05.20261224.cdaea04.drv`).
+Three intermediate iterations were tried and rejected (documented so nobody
+retries them):
+
+1. A generic "reverse-detect" gate (`patch -R --dry-run` per patch, skip if
+   it reverses cleanly) is **unreliable**: it also wanted to skip
+   `nvccflags-cpp14.patch`, which upstream genuinely applies — partially
+   fuzzed patches can reverse-apply cleanly too.
+2. Strict `--fuzz=0` broke other packages' patch sets (e.g. chromium's
+   `first_dts` patch legitimately needs fuzz); stdenv's default fuzz must be
+   preserved.
+3. Structured-attrs trap: ffmpeg builds use structured attrs, so in the
+   builder environment `patches` is a bash array and scalar `$patches`
+   expands to only the **first** element. Iterating `"$patches"` instead of
+   `"''${patches[@]}"` silently built an *unpatched* ffmpeg, which only
+   surfaced later as a HandBrake compile error
+   (`AV_FRAME_DATA_DOVI_RPU_BUFFER_T35` missing). Always iterate the array.
+
+Verification: with entry 4 in the config, `ffmpeg-hb` and `handbrake` build
+cleanly as part of the full system closure pre-build (multiple successful
+build rounds since), and the only skipped patch is A26.
 
 ## Removal
 
-Automatic-safe: the entry only changes behavior for patches that are already
-applied, and check 3 of `~/check-upgrade-workarounds.sh` (greps the locked
-nixpkgs recipe for `A26-avformat-movenc`) reports when the real fix is in the
-lock; then delete entries 3 and 4's ffmpeg part together with the rest of the
-file.
+Automatic-safe: the entry only skips one provably-upstream patch, and probe 3
+of `check-upgrade-workarounds.sh` (greps the locked nixpkgs handbrake recipe
+for `A26-avformat-movenc`) reports `FIXED` once the real fix is in the lock;
+then the entry can be deleted.
