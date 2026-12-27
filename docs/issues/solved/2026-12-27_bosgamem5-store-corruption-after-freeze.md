@@ -58,4 +58,5 @@ store against the Nix DB and re-downloads mismatches from the substituters.
 Nothing to remove; if a future hard freeze during a nix download produces
 similar "impossible" build failures (empty-looking dependency files), run
 `sudo nix-store --verify --check-contents --repair` first. The recurring
-DMCUB freezes themselves remain open as a separate hardware/firmware topic.
+freezes themselves are tracked in
+[the no-swap OOM incident](../2026-12-27_bosgamem5-oom-no-swap-with-resident-llms.md).

@@ -151,6 +151,7 @@ and a [pycurl test-suite flake under load](solved/2026-12-27_bosgamem5-upgrade-f
 
 Current state: the pre-built system closure
 (`nixos-system-bosgamem5-27.05.20261224.cdaea04`) is being finished off
-locally so the switch itself cannot fail; `/run/current-system` is still on
+locally (throttled to 3x4 after [two load-related crashes](2026-12-27_bosgamem5-oom-no-swap-with-resident-llms.md))
+so the switch itself cannot fail; `/run/current-system` is still on
 the 2026-12-16 system (`...23bf328`). The dbus quota issue above remains open
 and unfixed - restarting plasmashell before the switch mitigates it.
