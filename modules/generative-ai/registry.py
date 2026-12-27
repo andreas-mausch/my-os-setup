@@ -303,8 +303,13 @@ def compile_model(data, directory, gufo):
 
     args = [gufo, "serve", "--host", "127.0.0.1", "--port", "${PORT}", kind,
             "--model", str(weight(data["model"], is_dir=kind == "image"))]
-    if kind == "image":
-        args += ["--served-model-name", f'"{model_id}"']
+    # Serve the descriptor's id verbatim. Without this the backend exposes the
+    # name baked into the GGUF metadata (general.name), which drifts from the
+    # id llama-swap forwards (e.g. NemoChonk's GGUF says
+    # "nemochonk-nano-95b-a7b-q4"); gufo then rejects requests with
+    # "model '<id>' is not served by this process". Quoted like the crucible
+    # entry because ids may contain spaces (llama-swap's cmd is shell-split).
+    args += ["--served-model-name", f'"{model_id}"']
     if "draft" in data:
         args += ["--speculative", "dflash2", "--dflash-model", str(weight(data["draft"]))]
     if "mmproj" in data:
