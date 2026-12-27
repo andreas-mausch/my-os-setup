@@ -129,29 +129,15 @@ applied yet.
 ## Follow-up upgrade attempts (2026-12-26/27)
 
 Later `nixos-rebuild switch` attempts on the re-locked rev `cdaea047`
-(2026-12-24) hit a series of transient upstream build breakages instead of
-the dbus problem. Each got its own host-local, revertible entry in
-`/etc/nixos/upgrade-workarounds.nix` (canonical repo copy:
-`hosts/bosgamem5/upgrade-workarounds.nix`; removal probes:
-`hosts/bosgamem5/check-upgrade-workarounds.sh`) and its own solved-issue doc:
-
-1. [pnpm insecure pin](solved/2026-12-26_bosgamem5-upgrade-fails-pnpm-insecure.md)
-2. [sphinx dropped python3.12](solved/2026-12-26_bosgamem5-upgrade-fails-sphinx-python312.md)
-3. [CPython 3.15 docs vs sphinx 9.2](solved/2026-12-26_bosgamem5-upgrade-fails-cpython315-doc.md)
-4. [HandBrake's A26 ffmpeg patch](solved/2026-12-26_bosgamem5-upgrade-fails-handbrake-ffmpeg.md)
-5. [gifski vs rustc 1.100](solved/2026-12-26_bosgamem5-upgrade-fails-gifski-rust1100.md)
-6. [calibre 9.17 FTS tests](solved/2026-12-26_bosgamem5-upgrade-fails-calibre-fts-tests.md)
-7. [pyopenssl rendering docs with sphinx at build time](solved/2026-12-27_bosgamem5-upgrade-fails-pyopenssl-sphinx-build.md)
-8. [sequoia-sq tests vs rustc 1.100](solved/2026-12-27_bosgamem5-upgrade-fails-sequoia-sq-rust1100.md)
-
-Plus two build-environment incidents:
-[a hard freeze zero-filling 40 store paths](solved/2026-12-27_bosgamem5-store-corruption-after-freeze.md)
-and a [pycurl test-suite flake under load](solved/2026-12-27_bosgamem5-upgrade-fails-pycurl-flaky-timeout.md)
-(neither needed a workaround entry).
+(2026-12-24) hit a two-day series of transient upstream build breakages
+instead of the dbus problem - all fixed with host-local entries in
+`/etc/nixos/upgrade-workarounds.nix`. The complete series (8 failures + 2
+host incidents, with overview table) is consolidated in
+[the upgrade marathon doc](2026-12-26_bosgamem5-upgrade-marathon.md).
 
 Current state: the pre-built system closure
 (`nixos-system-bosgamem5-27.05.20261224.cdaea04`) is being finished off
-locally (throttled to 3x4 after [two load-related crashes](2026-12-27_bosgamem5-oom-no-swap-with-resident-llms.md))
-so the switch itself cannot fail; `/run/current-system` is still on
-the 2026-12-16 system (`...23bf328`). The dbus quota issue above remains open
-and unfixed - restarting plasmashell before the switch mitigates it.
+locally (throttled to 3x4 after two load-related crashes) so the switch
+itself cannot fail; `/run/current-system` is still on the 2026-12-16 system
+(`...23bf328`). The dbus quota issue above remains open and unfixed -
+restarting plasmashell before the switch mitigates it.

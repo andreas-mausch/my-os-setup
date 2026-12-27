@@ -12,7 +12,7 @@
 # rebuild, then delete this file and the import. Exception: entry 6
 # (calibre) has no scripted check -- remove it once the calibre version is
 # newer than 9.17.0.
-# Background: docs/issues/solved/2026-12-26_*.md in this repository.
+# Background: docs/issues/2026-12-26_bosgamem5-upgrade-marathon.md.
 {
   # 1) Nixpkgs pins vue-language-server to pnpm_11_27_0 while flagging that
   #    pnpm as insecure (CVE-2026-151531/151532), which blocks evaluation.
@@ -38,10 +38,17 @@
   #    patch phase aborts the build. Upstream dropped the offending line
   #    (NixOS/nixpkgs@f8e8ab27, 2026-12-26, one commit after the locked
   #    rev); the appended list is not reachable from outside the handbrake
-  #    recipe, so replicate the effect in ffmpeg_8-full's patch phase:
-  #    skip patches that provably reverse cleanly (i.e. are already applied
-  #    upstream) and still fail hard on anything else. Harmless once the
-  #    nixpkgs lock includes the fix (the check script probes this).
+  #    recipe, so replicate the effect in ffmpeg_8-full's patch phase: skip
+  #    exactly that patch file and use the stock patch invocation for
+  #    everything else (including stock fuzz, which e.g. the chromium
+  #    first_dts patch legitimately needs -- strict --fuzz=0 broke it, and a
+  #    generic reverse-detect gate proved unreliable: it wanted to skip
+  #    nvccflags-cpp14, which upstream really applies). NOTE: must expand
+  #    "''${patches[@]}" -- ffmpeg builds use structured attrs, where a
+  #    scalar $patches expands to only the FIRST element; that bug silently
+  #    yielded an unpatched ffmpeg and broke HandBrake's compile (missing
+  #    AV_FRAME_DATA_DOVI_RPU_BUFFER_T35). Harmless once the nixpkgs lock
+  #    includes the fix (the check script probes this).
   nixpkgs.overlays = [
     (final: prev: {
       python315 = prev.python315.overrideAttrs (_final: prevAttrs: {
@@ -54,7 +61,13 @@
       ffmpeg_8-full = prev.ffmpeg_8-full.overrideAttrs (_final: prevAttrs: {
         patchPhase = ''
           runHook prePatch
-          for i in $patches; do
+          for i in "''${patches[@]}"; do
+            case "$i" in
+              *A26-avformat-movenc-fix*)
+                echo "skipping $i (already upstream in ffmpeg 8.1.4; dropped by NixOS/nixpkgs@f8e8ab27)"
+                continue
+                ;;
+            esac
             echo "applying patch $i"
             uncompress=cat
             case "$i" in
@@ -63,11 +76,6 @@
               *.xz) uncompress="xz -d" ;;
               *.lzma) uncompress="lzma -d" ;;
             esac
-            if $uncompress < "$i" 2>/dev/null \
-               | patch ''${patchFlags:--p1} -R --dry-run -s --batch >/dev/null 2>&1; then
-              echo "already applied upstream; skipping"
-              continue
-            fi
             $uncompress < "$i" 2>&1 | patch ''${patchFlags:--p1}
           done
           runHook postPatch
@@ -81,12 +89,12 @@
       #    rustc_1_99 alias exists to pin against. Replace it with an
       #    explicit stub so peek builds; the stub fails loudly if ever
       #    called. Remove this once gifski builds again on a newer nixpkgs
-      #    (no scripted probe; see docs/issues/solved/*gifski*.md); loses
+      #    (no scripted probe; see the marathon doc, failure 5); loses
       #    peek's GIF export until then.
       gifski = prev.runCommand "gifski-stub" { } ''
         mkdir -p "$out/bin"
         printf '%s\n' '#!/bin/sh' \
-          'echo "gifski is temporarily disabled: Nixpkgs build breakage with rustc 1.100 (see my-os-setup docs/issues/solved/2026-12-26_bosgamem5-upgrade-fails-gifski-rust1100.md)" >&2' \
+          'echo "gifski is temporarily disabled: Nixpkgs build breakage with rustc 1.100 (see my-os-setup docs/issues/2026-12-26_bosgamem5-upgrade-marathon.md, failure 5)" >&2' \
           'exit 1' > "$out/bin/gifski"
         chmod +x "$out/bin/gifski"
       '';
@@ -99,6 +107,46 @@
       #    the calibre version, delete this entry and let tests run again.
       calibre = prev.calibre.overrideAttrs (_final: _prevAttrs: {
         doInstallCheck = false;
+      });
+      # 7) pyopenssl sphinx docs toolchain (python3.12): pyopenssl builds its
+      #    docs at build time, so sphinx-hook and sphinx-rtd-theme sit in its
+      #    *nativeBuildInputs* (not check inputs). sphinx-rtd-theme depends on
+      #    sphinx 9.2, which no longer builds on python3.12 (exit 3), dragging
+      #    the unbuildable docs stack into every python312-pyopenssl dependent
+      #    (trio -> anyio -> apostrophe's closure). Entry 2's problem handler
+      #    only unblocks evaluation, not this build-time edge. Drop the
+      #    sphinx packages from pyopenssl's build inputs (doCheck = false is
+      #    defensive only: its tests pass without sphinx anyway). Mechanism
+      #    notes: (a) overriding
+      #    `python312` or `python312Packages` in an overlay is invisible to
+      #    packages that take the python312 scope as a callPackage argument
+      #    (both bind to internal interpreter values in all-packages.nix),
+      #    so use the supported `pythonPackagesExtensions` hook; (b) filter
+      #    `nativeBuildInputs` in overrideAttrs - python.mkDerivation merges
+      #    the recipe's build-system inputs before overrideAttrs runs, so
+      #    touching nativeCheckInputs is inert.
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (self: super: {
+          pyopenssl = super.pyopenssl.overrideAttrs (_finalAttrs: previousAttrs: {
+            nativeBuildInputs = builtins.filter
+              (p: builtins.match "python3\\.12-sphinx.*" (p.name or "") == null)
+              previousAttrs.nativeBuildInputs;
+            outputs = [ "out" "dev" "dist" ]; # drop doc (only sphinxHook filled it); keep dist (pythonOutputDistPhase needs it)
+            doCheck = false;
+          });
+        })
+      ];
+      # 8) sequoia-sq 1.5.1 test suite always fails under rustc 1.100:
+      #    assert_cmd-based CLI doc-tests panic with "`CARGO_BIN_EXE_sq` is
+      #    unset" (cargo changed when CARGO_BIN_EXE_* is exported; sequoia
+      #    tracks it as sequoia-sq#677). Nixpkgs applied the identical
+      #    doCheck = false hours after this host's nixpkgs lock
+      #    (commit 37876ef7438c27340c9b05c1707e905b52e0db52), so the next
+      #    flake update past that commit inactivates this entry. Test-only
+      #    failure; the sq binary itself is fine (versionCheck install check
+      #    still runs).
+      sequoia-sq = prev.sequoia-sq.overrideAttrs (_final: _prevAttrs: {
+        doCheck = false;
       });
     })
   ];
