@@ -70,7 +70,11 @@
   services.desktopManager.plasma6.enable = true;
   programs.kdeconnect.enable = true;
   # Remmina is a remote desktop client for VNC and RDP connections.
-  environment.systemPackages = [ pkgs.remmina ];
+  # GIMP provides layered image editing on desktop-derived systems.
+  environment.systemPackages = [
+    pkgs.remmina
+    pkgs.gimp
+  ];
   # Omit KDE's mail/calendar/contact suite and its Akonadi/MariaDB backend.
   programs.kde-pim.enable = false;
   environment.plasma6.excludePackages = [ pkgs.kdePackages.plasma-workspace-wallpapers ];
