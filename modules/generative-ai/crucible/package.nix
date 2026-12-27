@@ -8,12 +8,13 @@
   python3,
 }:
 let
-  version = "0.51.2";
+  version = "0.59.1";
   release = fetchurl {
     url = "https://github.com/jaedync/crucible-strix-halo/releases/download/v${version}/crucible-v${version}-linux-x86_64-gfx1151.tar.gz";
-    hash = "sha256-74eoPuCxEDMQ1ApNCFlwpnFqC6ZfCPSJrqPXW7Hs6d0=";
+    hash = "sha256-832QauWqBMC/ivVshUbfPV3bnp7mQgTXsEj3rsAU8YI=";
   };
-  # Snapshot of tools/crucible_cli/runtime-pin.json from Crucible v0.51.2.
+  # Snapshot of tools/crucible_cli/runtime-pin.json from Crucible v0.59.1
+  # (byte-identical to the v0.51.2 snapshot; same ROCm core wheel).
   rocmWheel = fetchurl {
     url = "https://stable.repo.amd.com/rocm/core/whl-next/rocm-sdk-core/rocm_sdk_core-10.2.0-py3-none-linux_x86_64.whl";
     hash = "sha256-AkWmlMdVGjF6eGZvL8UYyHtA2ftk4tdvHw76Fl5XlCg=";
