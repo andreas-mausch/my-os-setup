@@ -146,7 +146,8 @@ the dbus problem. Each got its own host-local, revertible entry in
 
 Plus two build-environment incidents:
 [a hard freeze zero-filling 40 store paths](solved/2026-12-27_bosgamem5-store-corruption-after-freeze.md)
-and a flaky pycurl test timeout under parallel load.
+and a [pycurl test-suite flake under load](solved/2026-12-27_bosgamem5-upgrade-fails-pycurl-flaky-timeout.md)
+(neither needed a workaround entry).
 
 Current state: the pre-built system closure
 (`nixos-system-bosgamem5-27.05.20261224.cdaea04`) is being finished off
