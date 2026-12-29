@@ -2,14 +2,8 @@
 let
   naps2-with-profiles = pkgs.naps2.overrideAttrs (old: {
     postInstall = old.postInstall + ''
-      # Use system profiles and force scanner selection on every scan.
-      sed -i \
-        -e 's#<LockSystemProfiles>false</LockSystemProfiles>#<LockSystemProfiles>true</LockSystemProfiles>#' \
-        -e 's#<LockUnspecifiedDevices>false</LockUnspecifiedDevices>#<LockUnspecifiedDevices>true</LockUnspecifiedDevices>#' \
-        -e 's#<AlwaysRememberDevice>true</AlwaysRememberDevice>#<AlwaysRememberDevice>false</AlwaysRememberDevice>#' \
-        $out/lib/naps2/appsettings.xml
-      grep -q '<LockSystemProfiles>true</LockSystemProfiles>' $out/lib/naps2/appsettings.xml
-      grep -q '<LockUnspecifiedDevices>true</LockUnspecifiedDevices>' $out/lib/naps2/appsettings.xml
+      # Install system-wide profiles and global save defaults.
+      install -D ${./naps2-appsettings.xml} $out/lib/naps2/appsettings.xml
       install -D ${./naps2-profiles.xml} $out/lib/naps2/profiles.xml
     '';
   });
