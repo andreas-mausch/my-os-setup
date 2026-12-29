@@ -20,7 +20,7 @@
     <BitDepth>C24Bit</BitDepth>
     <PageAlign>Right</PageAlign>
     <PageSize>A4</PageSize>
-    <Resolution>Dpi600</Resolution>
+    <Resolution>Dpi300</Resolution>
     <PaperSource>Glass</PaperSource>
     <EnableAutoSave>false</EnableAutoSave>
     <Quality>80</Quality>
