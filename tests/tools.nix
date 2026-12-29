@@ -4,10 +4,12 @@ let
   cli = (import ../modules/tools/default.nix { inherit pkgs; }).environment.systemPackages;
   desktop = import ../modules/tools/desktop.nix { inherit pkgs; };
   naps2 = import ../modules/tools/naps2 { inherit pkgs; };
+  ocrComponents = import ../modules/tools/naps2/ocr.nix { inherit pkgs; };
   desktopPackages = desktop.environment.systemPackages ++ naps2.environment.systemPackages;
+  naps2Package = lib.findFirst (package: package.pname == "naps2") null desktopPackages;
   hasAll = expected: actual: lib.all (package: builtins.elem package actual) expected;
 in
-assert lib.any (package: package.pname == "naps2") desktopPackages;
+assert naps2Package != null;
 assert !builtins.elem pkgs.kdePackages.skanlite desktopPackages;
 assert lib.all (
   name:
@@ -33,6 +35,22 @@ pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
       path = Path(package)
       # Python helper libraries need not expose a command of their own.
       assert (path / 'bin').is_dir() or (path / 'lib').is_dir(), package
+  PY
+  python3 - ${naps2Package}/lib/naps2/appsettings.xml ${ocrComponents} <<'PY'
+  import sys
+  import xml.etree.ElementTree as ET
+  from pathlib import Path
+
+  config = ET.parse(sys.argv[1]).getroot()
+  components = config.find('ComponentsPath')
+  assert components is not None
+  assert components.attrib['mode'] == 'override'
+  assert components.text == sys.argv[2]
+  for language in ('deu', 'eng'):
+      for mode in ('fast', 'best'):
+          data = Path(components.text) / 'tesseract4' / mode / (language + '.traineddata')
+          assert data.is_file(), data
+          assert data.stat().st_size > 0, data
   PY
   printf 'Grüße' | ${pkgs.glibc.bin}/bin/iconv -f UTF-8 -t ISO-8859-1 | ${pkgs.glibc.bin}/bin/iconv -f ISO-8859-1 -t UTF-8 > converted.txt
   test "$(cat converted.txt)" = 'Grüße'

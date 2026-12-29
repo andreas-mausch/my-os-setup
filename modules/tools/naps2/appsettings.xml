@@ -8,6 +8,9 @@
   <LockUnspecifiedDevices mode="override">true</LockUnspecifiedDevices>
   <AlwaysRememberDevice mode="override">false</AlwaysRememberDevice>
 
+  <!-- Use the German and English Tesseract data bundled by the Nix module. -->
+  <ComponentsPath mode="override">@ocrComponentsPath@</ComponentsPath>
+
   <!-- Global save defaults. Users can override these in the settings dialog. -->
   <ImageSettings mode="default">
     <DefaultFileName>/home/neonew/Documents/Scans/$(YYYY)-$(MM)-$(DD) Scan$(nn).jpg</DefaultFileName>

@@ -12,8 +12,10 @@ let
   ) dependencies;
   home = desktop.target.config.home-manager.users.desktopuser;
   fontconfig = home.xdg.configFile."fontconfig/conf.d/10-hm-fonts.conf".source;
+  ocrComponents = import ../modules/tools/naps2/ocr.nix { inherit pkgs; };
 in
 assert builtins.length support == 1;
+assert builtins.elem (toString ocrComponents) (map toString desktop.target.config.system.extraDependencies);
 assert lib.all (part: builtins.elem part dependencies) staticParts;
 assert lib.all (tool: builtins.elem tool dependencies) fontconfig.drvAttrs.nativeBuildInputs;
 pkgs.runCommand "offline-assembly-tests" { } ''
