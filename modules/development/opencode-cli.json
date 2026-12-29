@@ -6,5 +6,8 @@
   },
   "session": {
     "image_preview": true
+  },
+  "experimental": {
+    "rich_media": true
   }
 }
