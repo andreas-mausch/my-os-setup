@@ -1,15 +1,7 @@
 { pkgs, ... }:
-let
-  naps2-with-profiles = pkgs.naps2.overrideAttrs (old: {
-    postInstall = old.postInstall + ''
-      # Install system-wide profiles and global save defaults.
-      install -D ${./naps2/appsettings.xml} $out/lib/naps2/appsettings.xml
-      install -D ${./naps2/profiles.xml} $out/lib/naps2/profiles.xml
-    '';
-  });
-in
 {
-  imports = [ ../home-manager ];
+  # NAPS2 and its system configuration are provided by ./naps2.
+  imports = [ ../home-manager ./naps2 ];
 
   home-manager.sharedModules = [ ./audacity-home.nix ];
 
@@ -28,7 +20,6 @@ in
     gnome-clocks
     handbrake
     kdePackages.k3b
-    naps2-with-profiles
     # Graphical hex editor in place of the unavailable Bless package.
     okteta
     kid3

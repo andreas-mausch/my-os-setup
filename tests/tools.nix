@@ -3,10 +3,12 @@ let
   lib = pkgs.lib;
   cli = (import ../modules/tools/default.nix { inherit pkgs; }).environment.systemPackages;
   desktop = import ../modules/tools/desktop.nix { inherit pkgs; };
+  naps2 = import ../modules/tools/naps2 { inherit pkgs; };
+  desktopPackages = desktop.environment.systemPackages ++ naps2.environment.systemPackages;
   hasAll = expected: actual: lib.all (package: builtins.elem package actual) expected;
 in
-assert lib.any (package: package.pname == "naps2") desktop.environment.systemPackages;
-assert !builtins.elem pkgs.kdePackages.skanlite desktop.environment.systemPackages;
+assert lib.any (package: package.pname == "naps2") desktopPackages;
+assert !builtins.elem pkgs.kdePackages.skanlite desktopPackages;
 assert lib.all (
   name:
   let
@@ -17,7 +19,7 @@ assert lib.all (
     if name == "base" then
       !(builtins.elem pkgs.zeal config.environment.systemPackages)
     else
-      hasAll desktop.environment.systemPackages config.environment.systemPackages
+      hasAll desktopPackages config.environment.systemPackages
       && hasAll desktop.fonts.packages config.fonts.packages
   )
 ) (builtins.attrNames builds);
@@ -26,7 +28,7 @@ pkgs.runCommand "tools-tests" { nativeBuildInputs = [ pkgs.python3 ]; } ''
   import json
   from pathlib import Path
   for package in json.loads(r'${
-    builtins.toJSON (map toString (cli ++ desktop.environment.systemPackages))
+    builtins.toJSON (map toString (cli ++ desktopPackages))
   }'):
       path = Path(package)
       # Python helper libraries need not expose a command of their own.

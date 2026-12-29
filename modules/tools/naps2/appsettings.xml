@@ -1,156 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Documented at http://www.naps2.com/doc/org-use -->
+<!-- NAPS2 application defaults; user settings remain in ~/.config/naps2/config.xml. -->
 <AppConfig>
   <Version>3</Version>
-  <Culture mode="default"/>
-  <StartupMessageTitle mode="default"/>
-  <StartupMessageText mode="default"/>
-  <StartupMessageIcon mode="default">Information</StartupMessageIcon>
-  <Theme mode="default">Default</Theme>
-  <ShowPageNumbers mode="default">false</ShowPageNumbers>
-  <ShowProfilesToolbar mode="default">false</ShowProfilesToolbar>
-  <ScanChangesDefaultProfile mode="default">true</ScanChangesDefaultProfile>
-  <ScanButtonDefaultAction mode="default">ScanWithDefaultProfile</ScanButtonDefaultAction>
-  <SaveButtonDefaultAction mode="default">SaveAll</SaveButtonDefaultAction>
-  <DeleteAfterSaving mode="default">false</DeleteAfterSaving>
-  <KeepSession mode="default">false</KeepSession>
-  <SingleInstance mode="default">false</SingleInstance>
-  <DisableAutoSave mode="default">false</DisableAutoSave>
-  <LockSystemProfiles mode="default">true</LockSystemProfiles>
-  <LockUnspecifiedDevices mode="default">true</LockUnspecifiedDevices>
-  <NoUserProfiles mode="default">false</NoUserProfiles>
-  <AlwaysRememberDevice mode="default">false</AlwaysRememberDevice>
-  <NoUpdatePrompt mode="default">false</NoUpdatePrompt>
-  <DisableSaveNotifications mode="default">false</DisableSaveNotifications>
-  <ComponentsPath mode="default"/>
-  <OcrTimeoutInSeconds mode="default">600</OcrTimeoutInSeconds>
-  <OcrLanguageCode mode="default"/>
-  <OcrMode mode="default">Fast</OcrMode>
-  <OcrAfterScanning mode="default">true</OcrAfterScanning>
-  <EsclSecurityPolicy mode="default">None</EsclSecurityPolicy>
-  <EsclServerCertificatePath mode="default"/>
-  <EventLogging mode="default">None</EventLogging>
-  <!-- Global save defaults; Auto Save remains disabled in the scan profiles. -->
+
+  <!-- Keep system profiles locked and require scanner selection for every scan. -->
+  <LockSystemProfiles mode="override">true</LockSystemProfiles>
+  <LockUnspecifiedDevices mode="override">true</LockUnspecifiedDevices>
+  <AlwaysRememberDevice mode="override">false</AlwaysRememberDevice>
+
+  <!-- Global save defaults. Users can override these in the settings dialog. -->
   <ImageSettings mode="default">
     <DefaultFileName>/home/neonew/Documents/Scans/$(YYYY)-$(MM)-$(DD) Scan$(nn).jpg</DefaultFileName>
     <SkipSavePrompt>true</SkipSavePrompt>
     <JpegQuality>80</JpegQuality>
-    <TiffCompression>Auto</TiffCompression>
-    <SinglePageTiff>false</SinglePageTiff>
   </ImageSettings>
   <PdfSettings mode="default">
     <DefaultFileName>/home/neonew/Documents/Scans/$(YYYY)-$(MM)-$(DD) Scan$(nn).pdf</DefaultFileName>
     <SkipSavePrompt>true</SkipSavePrompt>
-    <SinglePagePdfs>false</SinglePagePdfs>
-    <Compat>Default</Compat>
   </PdfSettings>
-  <DefaultProfileSettings mode="default">
-    <DriverName/>
-    <!--
-    <Device>
-      <ID></ID>
-      <Name></Name>
-    </Device>
-    -->
-    <UseNativeUI>false</UseNativeUI>
-    <PaperSource>Glass</PaperSource>
-    <BitDepth>C24Bit</BitDepth>
-    <PageSize>SystemDefault</PageSize>
-    <!--
-    <CustomPageSizeName></CustomPageSizeName>
-    <CustomPageSize>
-      <Width></Width>
-      <Height></Height>
-      <Unit>Inch</Unit>
-    </CustomPageSize>
-    -->
-    <PageAlign>Right</PageAlign>
-    <Resolution>Dpi100</Resolution>
-    <AfterScanScale>OneToOne</AfterScanScale>
-    <Brightness>0</Brightness>
-    <Contrast>0</Contrast>
-    <EnableAutoSave>false</EnableAutoSave>
-    <!--
-    <AutoSaveSettings>
-      <FilePath></FilePath>
-      <ClearImagesAfterSaving>false</ClearImagesAfterSaving>
-      <Separator>FilePerPage</Separator>
-    </AutoSaveSettings>
-    -->
-    <MaxQuality>false</MaxQuality>
-    <Quality>75</Quality>
-    <ExcludeBlankPages>false</ExcludeBlankPages>
-    <BlankPageWhiteThreshold>70</BlankPageWhiteThreshold>
-    <BlankPageCoverageThreshold>25</BlankPageCoverageThreshold>
-    <BrightnessContrastAfterScan>false</BrightnessContrastAfterScan>
-    <WiaOffsetWidth>false</WiaOffsetWidth>
-    <ForcePageSize>false</ForcePageSize>
-    <FlipDuplexedPages>false</FlipDuplexedPages>
-    <TwainImpl>Default</TwainImpl>
-  </DefaultProfileSettings>
-  <KeyboardShortcuts mode="default">
-    <ScanDefault>Ctrl+Enter</ScanDefault>
-    <ScanProfile1>F2</ScanProfile1>
-    <ScanProfile2>F3</ScanProfile2>
-    <ScanProfile3>F4</ScanProfile3>
-    <ScanProfile4>F5</ScanProfile4>
-    <ScanProfile5>F6</ScanProfile5>
-    <ScanProfile6>F7</ScanProfile6>
-    <ScanProfile7>F8</ScanProfile7>
-    <ScanProfile8>F9</ScanProfile8>
-    <ScanProfile9>F10</ScanProfile9>
-    <ScanProfile10>F11</ScanProfile10>
-    <ScanProfile11>F12</ScanProfile11>
-    <ScanProfile12/>
-    <NewProfile>Ctrl+N</NewProfile>
-    <BatchScan>Ctrl+B</BatchScan>
-    <Profiles>Ctrl+L</Profiles>
-    <ScannerSharing>Ctrl+G</ScannerSharing>
-    <Ocr>Ctrl+Alt+O</Ocr>
-    <Import>Ctrl+O</Import>
-    <SavePDFAll>Ctrl+S</SavePDFAll>
-    <SavePDFSelected>Ctrl+Shift+S</SavePDFSelected>
-    <PDFSettings>Ctrl+Alt+P</PDFSettings>
-    <SaveImagesAll>Ctrl+I</SaveImagesAll>
-    <SaveImagesSelected>Ctrl+Shift+I</SaveImagesSelected>
-    <ImageSettings>Ctrl+Alt+I</ImageSettings>
-    <EmailPDFAll>Ctrl+E</EmailPDFAll>
-    <EmailPDFSelected>Ctrl+Shift+E</EmailPDFSelected>
-    <EmailSettings>Ctrl+Alt+E</EmailSettings>
-    <Print>Ctrl+P</Print>
-    <ImageView/>
-    <ImageBlackWhite/>
-    <ImageBrightness/>
-    <ImageContrast/>
-    <ImageCrop/>
-    <ImageHue/>
-    <ImageSaturation/>
-    <ImageSharpen/>
-    <ImageDocumentCorrection/>
-    <ImageSplit/>
-    <ImageCombine/>
-    <ImageEditWith/>
-    <ImageReset/>
-    <RotateLeft>Ctrl+Shift+Left</RotateLeft>
-    <RotateRight>Ctrl+Shift+Right</RotateRight>
-    <RotateFlip>Ctrl+Shift+Down</RotateFlip>
-    <RotateDeskew/>
-    <RotateCustom/>
-    <MoveUp>Ctrl+Up</MoveUp>
-    <MoveDown>Ctrl+Down</MoveDown>
-    <ReorderManualDuplex/>
-    <ReorderManualDuplexPreview/>
-    <ReorderInterleave/>
-    <ReorderDeinterleave/>
-    <ReorderAltInterleave/>
-    <ReorderAltDeinterleave/>
-    <ReorderReverseAll/>
-    <ReorderReverseSelected/>
-    <Delete/>
-    <Clear>Ctrl+Shift+Del</Clear>
-    <Settings/>
-    <About>F1</About>
-    <ZoomIn>Ctrl+Oemplus</ZoomIn>
-    <ZoomOut>Ctrl+OemMinus</ZoomOut>
-  </KeyboardShortcuts>
 </AppConfig>
