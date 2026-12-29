@@ -11,6 +11,7 @@ in
 {
   fast = [
     "fish-tests"
+    "scanning-tests"
     "git-bundle-tests"
     "firefox-addons-tests"
     "pass-tests"

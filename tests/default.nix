@@ -91,6 +91,7 @@ in
   zoxide-tests = import ./zoxide.nix { inherit pkgs; };
   helix-tests = import ./helix.nix { inherit pkgs home-manager; };
   tools-tests = import ./tools.nix { inherit pkgs builds; };
+  scanning-tests = import ./scanning.nix { inherit pkgs; };
   vscodium-tests = import ./vscodium.nix { inherit pkgs home-manager vscodeExtensions; };
   gpx-tests = import ./gpx.nix { inherit pkgs home-manager; };
   application-home-tests = import ./application-home.nix { inherit pkgs home-manager; };

@@ -3,13 +3,17 @@ let
   lib = pkgs.lib;
   cli = (import ../modules/tools/default.nix { inherit pkgs; }).environment.systemPackages;
   desktop = import ../modules/tools/desktop.nix { inherit pkgs; };
-  naps2 = import ../modules/tools/naps2 { inherit pkgs; };
-  ocrComponents = import ../modules/tools/naps2/ocr.nix { inherit pkgs; };
-  desktopPackages = desktop.environment.systemPackages ++ naps2.environment.systemPackages;
+  scanningCli = import ../modules/scanning/cli { inherit pkgs; };
+  naps2 = import ../modules/scanning/naps2 { inherit pkgs; };
+  ocrComponents = import ../modules/scanning/naps2/ocr.nix { inherit pkgs; };
+  desktopPackages = desktop.environment.systemPackages
+    ++ scanningCli.environment.systemPackages
+    ++ naps2.environment.systemPackages;
   naps2Package = lib.findFirst (package: package.pname == "naps2") null desktopPackages;
   hasAll = expected: actual: lib.all (package: builtins.elem package actual) expected;
 in
 assert naps2Package != null;
+assert lib.any (package: package.pname == "scana4") desktopPackages;
 assert !builtins.elem pkgs.kdePackages.skanlite desktopPackages;
 assert lib.all (
   name:

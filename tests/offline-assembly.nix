@@ -12,7 +12,7 @@ let
   ) dependencies;
   home = desktop.target.config.home-manager.users.desktopuser;
   fontconfig = home.xdg.configFile."fontconfig/conf.d/10-hm-fonts.conf".source;
-  ocrComponents = import ../modules/tools/naps2/ocr.nix { inherit pkgs; };
+  ocrComponents = import ../modules/scanning/naps2/ocr.nix { inherit pkgs; };
 in
 assert builtins.length support == 1;
 assert builtins.elem (toString ocrComponents) (map toString desktop.target.config.system.extraDependencies);

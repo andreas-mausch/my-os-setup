@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
-  # NAPS2 and its system configuration are provided by ./naps2.
-  imports = [ ../home-manager ./naps2 ];
+  # Scanning CLI and NAPS2 are provided by ../scanning.
+  imports = [ ../home-manager ../scanning ];
 
   home-manager.sharedModules = [ ./audacity-home.nix ];
 
