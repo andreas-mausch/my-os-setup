@@ -19,6 +19,7 @@
     gnome-clocks
     handbrake
     kdePackages.k3b
+    kdePackages.skanlite
     # Graphical hex editor in place of the unavailable Bless package.
     okteta
     kid3
