@@ -3,8 +3,8 @@ let
   naps2-with-profiles = pkgs.naps2.overrideAttrs (old: {
     postInstall = old.postInstall + ''
       # Install system-wide profiles and global save defaults.
-      install -D ${./naps2-appsettings.xml} $out/lib/naps2/appsettings.xml
-      install -D ${./naps2-profiles.xml} $out/lib/naps2/profiles.xml
+      install -D ${./naps2/appsettings.xml} $out/lib/naps2/appsettings.xml
+      install -D ${./naps2/profiles.xml} $out/lib/naps2/profiles.xml
     '';
   });
 in
