@@ -17,7 +17,7 @@ function fish_prompt
 
     # 1. Current Time (HH:MM:SS)
     set_color 888888
-    echo -n (date "+%H:%M:%S ") 
+    printf '%s ' (command date '+%H:%M:%S')
 
     # Show the remote identity only in SSH sessions.
     if set -q SSH_CONNECTION; or set -q SSH_TTY
