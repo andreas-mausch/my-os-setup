@@ -46,5 +46,7 @@ pkgs.testers.runNixOSTest {
       (pkgs.python3.withPackages (ps: [ ps.pexpect ]))
     }/bin/python ${./test_lazygit.py} /tmp/repo")
     machine.succeed("cmp ${../modules/git/lazygit.config.yml} /home/test/.config/lazygit/config.yml")
+    machine.succeed("grep -qx '  method: never' /home/test/.config/lazygit/config.yml")
+    machine.succeed("grep -qx '  days: 0' /home/test/.config/lazygit/config.yml")
   '';
 }

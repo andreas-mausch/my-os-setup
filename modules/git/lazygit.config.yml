@@ -11,3 +11,9 @@ git:
       # TODO(next flake update, delta >= 0.23): simplify to
       # `delta --dark --paging=never --side-by-side=false`.
       command: delta --dark --paging=never --no-gitconfig --hunk-header-style=omit --line-numbers
+update:
+  # Disable automatic update checks and notifications.
+  method: never
+  # Newer releases use zero to disable network checks completely; older
+  # releases also honor method=never.
+  days: 0
