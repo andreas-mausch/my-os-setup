@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfScanProfile>
+  <ScanProfile>
+    <Version>2</Version>
+    <!-- Optional: to pin a scanner, run `scanimage -L` to find its ID,
+         then uncomment this block and replace the example values locally.
+    <Device>
+      <ID>pixma:04A91912_1234EF</ID>
+      <Name>CanoScan LiDE 400 (pixma)</Name>
+    </Device>
+    -->
+    <DriverName>sane</DriverName>
+    <DisplayName>Documents A4</DisplayName>
+    <MaxQuality>true</MaxQuality>
+    <IsDefault>true</IsDefault>
+    <UseNativeUI>false</UseNativeUI>
+    <AfterScanScale>OneToOne</AfterScanScale>
+    <Brightness>0</Brightness>
+    <Contrast>0</Contrast>
+    <BitDepth>C24Bit</BitDepth>
+    <PageAlign>Right</PageAlign>
+    <PageSize>A4</PageSize>
+    <Resolution>Dpi600</Resolution>
+    <PaperSource>Glass</PaperSource>
+    <EnableAutoSave>false</EnableAutoSave>
+    <Quality>80</Quality>
+    <AutoDeskew>false</AutoDeskew>
+    <AutoCrop>false</AutoCrop>
+    <DocumentCorrection>false</DocumentCorrection>
+    <RotateDegrees>0</RotateDegrees>
+    <BrightnessContrastAfterScan>false</BrightnessContrastAfterScan>
+    <ForcePageSize>false</ForcePageSize>
+    <ForcePageSizeCrop>false</ForcePageSizeCrop>
+    <ExcludeBlankPages>false</ExcludeBlankPages>
+    <BlankPageWhiteThreshold>70</BlankPageWhiteThreshold>
+    <BlankPageCoverageThreshold>25</BlankPageCoverageThreshold>
+  </ScanProfile>
+  <ScanProfile>
+    <Version>2</Version>
+    <!-- Optional: to pin a scanner, run `scanimage -L` to find its ID,
+         then uncomment this block and replace the example values locally.
+    <Device>
+      <ID>pixma:04A91912_1234EF</ID>
+      <Name>CanoScan LiDE 400 (pixma)</Name>
+    </Device>
+    -->
+    <DriverName>sane</DriverName>
+    <DisplayName>Photos Auto-Crop</DisplayName>
+    <MaxQuality>true</MaxQuality>
+    <IsDefault>false</IsDefault>
+    <UseNativeUI>false</UseNativeUI>
+    <AfterScanScale>OneToOne</AfterScanScale>
+    <Brightness>0</Brightness>
+    <Contrast>0</Contrast>
+    <BitDepth>C24Bit</BitDepth>
+    <PageAlign>Right</PageAlign>
+    <PageSize>A4</PageSize>
+    <Resolution>Dpi600</Resolution>
+    <PaperSource>Glass</PaperSource>
+    <EnableAutoSave>false</EnableAutoSave>
+    <Quality>80</Quality>
+    <AutoDeskew>false</AutoDeskew>
+    <AutoCrop>true</AutoCrop>
+    <DocumentCorrection>false</DocumentCorrection>
+    <RotateDegrees>0</RotateDegrees>
+    <BrightnessContrastAfterScan>false</BrightnessContrastAfterScan>
+    <ForcePageSize>false</ForcePageSize>
+    <ForcePageSizeCrop>false</ForcePageSizeCrop>
+    <ExcludeBlankPages>false</ExcludeBlankPages>
+    <BlankPageWhiteThreshold>70</BlankPageWhiteThreshold>
+    <BlankPageCoverageThreshold>25</BlankPageCoverageThreshold>
+  </ScanProfile>
+</ArrayOfScanProfile>

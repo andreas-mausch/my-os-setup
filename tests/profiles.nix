@@ -239,6 +239,8 @@ let
       || (
         lib.elem build.target.pkgs.kdePackages.plasma-vault target.environment.systemPackages
         && lib.elem build.target.pkgs.gocryptfs target.environment.systemPackages
+        && lib.any (package: package.pname == "naps2") target.environment.systemPackages
+        && !lib.elem build.target.pkgs.kdePackages.skanlite target.environment.systemPackages
         && target.programs.fuse.enable
       );
     assert !build.installer.pkgs.espeak.mbrolaSupport;

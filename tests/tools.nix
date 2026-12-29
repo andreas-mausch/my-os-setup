@@ -5,6 +5,8 @@ let
   desktop = import ../modules/tools/desktop.nix { inherit pkgs; };
   hasAll = expected: actual: lib.all (package: builtins.elem package actual) expected;
 in
+assert lib.any (package: package.pname == "naps2") desktop.environment.systemPackages;
+assert !builtins.elem pkgs.kdePackages.skanlite desktop.environment.systemPackages;
 assert lib.all (
   name:
   let
