@@ -21,7 +21,17 @@ the same passphrase as the account password. Run `gpg -K --with-keygrip`
 and put the keygrips to unlock, one per line, in `~/.config/pam-gnupg`.
 For `pass`, select the encryption subkey's keygrip, not its fingerprint.
 An existing `~/.pam-gnupg` takes precedence. This setup never deploys
-personal keygrips, keys, passwords or recipient configuration.
+personal keygrips, private keys, passwords or recipient configuration.
+
+Home Manager imports `andreas-mausch-public.asc` into each Home Manager user's
+GnuPG keyring after the home directory is written. The public key has fingerprint
+`6FB79D6D075A268571DE9E42C2C14B464D7B72E9`; no private key material is included.
+The bundled export is the complete public key from
+https://andreas-mausch.de/openpgp.asc. It includes both user IDs and the photo
+user attribute.
+This runs during Home Manager activation at boot and on rebuilds, including the
+first activation after installation. Importing is idempotent, but deleting this
+public key from a keyring is undone by the next activation.
 
 Autologin, fingerprint login and other passwordless authentication cannot
 preset the account password. A KDE lock watcher clears the existing agent

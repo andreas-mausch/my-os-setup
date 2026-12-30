@@ -28,6 +28,8 @@ pkgs.testers.runNixOSTest {
     start_all()
     machine.wait_for_unit("home-manager-test.service")
     machine.succeed("grep -F 'personal-digest-preferences SHA256' /home/test/.gnupg/gpg.conf")
+    machine.succeed("runuser -u test -- gpg --batch --with-colons --list-keys 6FB79D6D075A268571DE9E42C2C14B464D7B72E9 | grep -F 'fpr:::::::::6FB79D6D075A268571DE9E42C2C14B464D7B72E9'")
+    machine.fail("runuser -u test -- gpg --batch --with-colons --list-secret-keys 6FB79D6D075A268571DE9E42C2C14B464D7B72E9")
     machine.succeed("grep -E '^allow-preset-passphrase *$' /etc/gnupg/gpg-agent.conf")
     machine.succeed("grep -E 'auth.*optional.*pam_gnupg.so.*store-only' /etc/pam.d/sddm")
     machine.succeed("grep -E 'session.*optional.*pam_gnupg.so' /etc/pam.d/sddm")

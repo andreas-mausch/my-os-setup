@@ -68,8 +68,8 @@ Desktop-derived profiles include Gajim with integrated OMEMO and modern
 OpenPGP (XEP-0373/0374). No external encryption plugins are installed:
 [modern OpenPGP is built in since Gajim 2.4.7](https://gajim.org/posts/2026-06-18-gajim-2.4.7-released).
 Legacy PGP (XEP-0027) is omitted because of its known security weaknesses;
-contacts must support the selected modern encryption protocol. Accounts,
-keys and chat history are not provisioned by this repository.
+contacts must support the selected modern encryption protocol. Gajim accounts
+and chat history are not provisioned by this repository.
 
 Desktop-derived profiles include Qalculate's GTK calculator and the `qalc`
 command-line calculator. Home Manager manages both configurations from
