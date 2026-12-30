@@ -80,6 +80,11 @@
   environment.plasma6.excludePackages = [ pkgs.kdePackages.plasma-workspace-wallpapers ];
   services.printing.enable = true;
   services.ipp-usb.enable = true;
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
   hardware.sane = {
     enable = true;
     # Driverless eSCL/AirScan and WSD scanning.

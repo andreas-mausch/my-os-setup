@@ -233,6 +233,7 @@ let
     );
     assert target.services.printing.enable == desktop;
     assert target.services.ipp-usb.enable == desktop;
+    assert target.services.avahi.enable == desktop;
     assert target.hardware.sane.enable == desktop;
     assert target.programs.kdeconnect.enable == desktop;
     assert
