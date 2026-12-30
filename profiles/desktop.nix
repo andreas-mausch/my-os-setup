@@ -79,5 +79,11 @@
   programs.kde-pim.enable = false;
   environment.plasma6.excludePackages = [ pkgs.kdePackages.plasma-workspace-wallpapers ];
   services.printing.enable = true;
-  hardware.sane.enable = true;
+  services.ipp-usb.enable = true;
+  hardware.sane = {
+    enable = true;
+    # Driverless eSCL/AirScan and WSD scanning.
+    extraBackends = [ pkgs.sane-airscan ];
+  };
+  services.udev.packages = [ pkgs.sane-airscan ];
 }
