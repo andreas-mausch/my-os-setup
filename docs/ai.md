@@ -78,6 +78,11 @@ reads it at runtime; neither Home Manager nor the Nix store gets the key.
 Run `/reload` in OpenCode after setting or rotating the key, then select a
 `local-ai` model. If you change endpoints, update the key file for the new server too.
 
+The managed configuration denies every provider except `local-ai` with
+`provider.use` policies. This removes external model providers from the catalog.
+It does not sandbox shell commands, `webfetch`, or `websearch`; those need separate
+network restrictions if they must also be blocked.
+
 ## Crucible (Qwen3.8 Flash Next)
 
 Crucible is the default engine for Qwen3.8 Flash Next on AMD Strix Halo

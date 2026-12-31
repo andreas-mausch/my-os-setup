@@ -42,6 +42,8 @@ pkgs.testers.runNixOSTest {
       user('grep -F -- "$(readlink -f "$(command -v docset-mcp)")" ~/.config/opencode/opencode.jsonc')
       user("grep -F '\"baseURL\": \"http://inference.test:4000/v1\"' ~/.config/opencode/opencode.jsonc")
       user("grep -F '\"apiKey\": \"{file:/home/test/.local/share/opencode/gufo-api-key}\"' ~/.config/opencode/opencode.jsonc")
+      user("grep -F '{ \"action\": \"provider.use\", \"resource\": \"*\",        \"effect\": \"deny\"  }' ~/.config/opencode/opencode.jsonc")
+      user("grep -F '{ \"action\": \"provider.use\", \"resource\": \"local-ai\", \"effect\": \"allow\" }' ~/.config/opencode/opencode.jsonc")
       user("grep -F '\"modelID\": \"Qwen3.8 Flash Next\"' ~/.config/opencode/opencode.jsonc")
       user("grep -F '\"name\": \"Qwen3.8 Flash Next\"' ~/.config/opencode/opencode.jsonc")
       user("grep -F '\"modelID\": \"Qwen-Image-2.1-Turbo\"' ~/.config/opencode/opencode.jsonc")
