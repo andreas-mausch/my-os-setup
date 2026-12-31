@@ -1,6 +1,9 @@
-{ lib, pkgs, ... }:
+{ lib, pkgs, bip39keyPackage, ... }:
 {
   imports = [ ../home-manager ];
+
+  environment.systemPackages = [ bip39keyPackage ];
+
   programs.gnupg.agent = {
     enable = true;
     enableSSHSupport = true;

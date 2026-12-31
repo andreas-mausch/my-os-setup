@@ -41,6 +41,26 @@
         "type": "github"
       }
     },
+    "bip39key": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797546449,
+        "narHash": "sha256-5R+Kca32rzYlmg9EavvX6s/2ER+K6l+hI+EkHXIyT1M=",
+        "owner": "jpdarago",
+        "repo": "bip39key",
+        "rev": "b77d70e7d0cb0262a0c0de8c099aef4d5a8122d8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jpdarago",
+        "repo": "bip39key",
+        "type": "github"
+      }
+    },
     "docset-mcp": {
       "flake": false,
       "locked": {
@@ -193,6 +213,22 @@
         "type": "github"
       }
     },
+    "offline-maps-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797794732,
+        "narHash": "sha256-5BHgRLAWKVHxby8yLuuATkDvZ3Wg/mM7kgqivE7y5l4=",
+        "owner": "andreas-mausch",
+        "repo": "offline-maps-mcp",
+        "rev": "b9699c15ccbaabd45b5815b374250f673a16b4eb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "andreas-mausch",
+        "repo": "offline-maps-mcp",
+        "type": "github"
+      }
+    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -243,6 +279,7 @@
     "root": {
       "inputs": {
         "audio-cpp": "audio-cpp",
+        "bip39key": "bip39key",
         "docset-mcp": "docset-mcp",
         "docsets": "docsets",
         "firefox-addons": "firefox-addons",
@@ -250,6 +287,7 @@
         "gufo": "gufo",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_2",
+        "offline-maps-mcp": "offline-maps-mcp",
         "plasma-manager": "plasma-manager",
         "repository": "repository",
         "ssh-keys": "ssh-keys",

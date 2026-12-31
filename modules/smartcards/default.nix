@@ -9,5 +9,11 @@
     pkgs.global-platform-pro
     pkgs.lpac
     pkgs.easylpac
+    pkgs.pynitrokey
+    pkgs.nitrocli
+    # The CLI executable is in the separate bin output.
+    pkgs.p11-kit.bin
+    # Provides p11tool; the main output contains only the GnuTLS library.
+    pkgs.gnutls.bin
   ];
 }

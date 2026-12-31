@@ -3,6 +3,15 @@
 Base-derived profiles use the native NixOS GnuPG agent. Manjaro's cache
 settings are retained: two-hour default and four-hour maximum TTLs, also
 for SSH cache entries. GnuPG SSH-agent emulation is enabled.
+
+## BIP39 key derivation
+
+`bip39key` generates OpenPGP, OpenSSH and age keys from BIP39/Electrum
+mnemonics. It is built from the upstream `jpdarago/bip39key` flake, which
+follows this repository's `nixpkgs` input. Run `nix flake update bip39key` to
+pick up new upstream commits; no separate package version is pinned locally.
+Review the upstream security disclaimer before generating keys.
+
 Home Manager manages `gpg.conf` with `personal-digest-preferences SHA256`,
 preserving the Manjaro workaround for TPMs unable to sign SHA512 digests.
 

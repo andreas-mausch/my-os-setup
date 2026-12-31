@@ -1,4 +1,4 @@
-{ pkgs, home-manager }:
+{ pkgs, home-manager, bip39keyPackage }:
 let
   pamTest = pkgs.runCommand "pam-openpgp-test" { nativeBuildInputs = [ pkgs.stdenv.cc ]; } ''
     mkdir -p "$out/bin"
@@ -9,6 +9,7 @@ in
 pkgs.testers.runNixOSTest {
   name = "openpgp-pam-cache";
   node.specialArgs.homeManager = home-manager;
+  node.specialArgs.bip39keyPackage = bip39keyPackage;
   nodes.machine = {
     imports = [ ../modules/openpgp/desktop.nix ];
     services.xserver.enable = true;

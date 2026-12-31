@@ -2,6 +2,10 @@
   description = "Reproducible NixOS KDE desktop with Steam, Gufo and a graphical installer";
 
   inputs = {
+    bip39key = {
+      url = "github:jpdarago/bip39key";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     audio-cpp = {
       url = "github:0xShug0/audio.cpp";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,6 +55,7 @@
   outputs =
     {
       self,
+      bip39key,
       audio-cpp,
       nixpkgs,
       gufo,
@@ -72,6 +77,7 @@
         repo = "my-os-setup";
       };
       pkgs = nixpkgs.legacyPackages.${system};
+      bip39keyPackage = bip39key.packages.${system}.bip39key;
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
       vscodeExtensions =
         (vscode-extensions.extensions.${system}.forVSCodeVersion pkgs.vscodium.version).open-vsx-release;
@@ -107,6 +113,7 @@
           inherit system;
           specialArgs = {
             inherit
+              bip39keyPackage
               firefoxAddons
               git-activity
               vscodeExtensions
@@ -193,6 +200,7 @@
           name: build: nixpkgs.lib.nameValuePair "installer-cli-${name}" build.installerCli
         ) builds)
         // {
+          bip39key = bip39keyPackage;
           calamares-extensions = builds.full.calamaresExtensions;
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
@@ -210,6 +218,7 @@
       checks.${system} = import ./tests {
         audioCppPackage = audio-cpp.packages.${system}.vulkan;
         inherit
+          bip39keyPackage
           pkgs
           nixpkgs
           gufoPackage

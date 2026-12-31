@@ -9,9 +9,11 @@
     # 7-Zip ZS fork with Zstd, Brotli, LZ4, LZ5, Lizard and Fast-LZMA2 codecs;
     # provides 7z, 7za, 7zr and 7zz. Replaces the codec-restricted upstream _7zz.
     pkgs."_7zip-zstd"
+    acpi
     # Includes aconnect and aseqdump for ALSA MIDI.
     alsa-utils
     ansifilter
+    aha
     asciinema
     bandwhich
     barcode
@@ -29,8 +31,11 @@
     dry
     duf
     ent
+    enscript
+    exiv2
     fd
     fdupes
+    fatsort
     ffmpeg
     figlet
     # Provides gs for PostScript and PDF processing.

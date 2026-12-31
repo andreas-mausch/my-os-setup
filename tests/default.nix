@@ -1,5 +1,6 @@
 {
   pkgs,
+  bip39keyPackage,
   nixpkgs,
   gufoPackage,
   audioCppPackage,
@@ -96,7 +97,7 @@ in
   gpx-tests = import ./gpx.nix { inherit pkgs home-manager; };
   application-home-tests = import ./application-home.nix { inherit pkgs home-manager; };
   encryption-tests = import ./encryption.nix { inherit pkgs; };
-  openpgp-tests = import ./openpgp.nix { inherit pkgs home-manager; };
+  openpgp-tests = import ./openpgp.nix { inherit pkgs home-manager bip39keyPackage; };
   qemu-tests = import ./qemu.nix { inherit pkgs home-manager; };
   kde-tests = import ./kde.nix { inherit pkgs home-manager plasma-manager; };
   ebooks-tests = import ./ebooks.nix { inherit pkgs home-manager; };
