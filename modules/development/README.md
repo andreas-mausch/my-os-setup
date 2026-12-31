@@ -5,7 +5,10 @@ Node.js with npm, JDK 27, Python 3.15, and Maven using the same JDK.
 OpenCode is installed from Nixpkgs (V2); configuration and provider credentials
 remain user-managed. Its version follows the locked Nixpkgs input.
 Rust Analyzer is already provided by the Helix module; `RUST_SRC_PATH` supplies
-the matching Rust standard-library sources.
+the matching Rust standard-library sources. Additional utilities include `bc`
+for shell calculations, `dfu-util` for USB DFU firmware flashing, `plumber` for
+message-system CLIs, and `vagrant` for libvirt/QEMU-backed development
+environments.
 
 No rustup, nvm or other toolchain version manager is needed. Versions are
 locked through the flake. Node follows Nixpkgs' latest stable alias; Java and

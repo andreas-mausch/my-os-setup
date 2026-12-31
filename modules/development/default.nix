@@ -41,8 +41,12 @@ in
       docsetMcp
       pkgs.android-tools
       pkgs.ansible
+      pkgs.bc
+      pkgs.dfu-util
       pkgs.minikube
       pkgs.k3s
+      pkgs.plumber
+      pkgs.vagrant
       pkgs.zeal
       packages.node
       packages.python
