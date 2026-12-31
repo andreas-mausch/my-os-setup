@@ -46,7 +46,6 @@ in
       pkgs.minikube
       pkgs.k3s
       pkgs.plumber
-      pkgs.vagrant
       pkgs.zeal
       packages.node
       packages.python
