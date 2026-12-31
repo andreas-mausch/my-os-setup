@@ -257,7 +257,7 @@
       "locked": {
         "narHash": "sha256-J4++w5ELHBVK0tUugC3fea49K3uRwmbJ0FArr8R90bk=",
         "type": "file",
-        "url": "https://go.zealdocs.org/d/com.kapeli/Python_3/latest"
+        "url": "https://go.zealdocs.org/d/com.kapeli/Python_3/3.15.3"
       },
       "original": {
         "type": "file",
@@ -299,7 +299,7 @@
       "locked": {
         "narHash": "sha256-yPUxmeo7FVjthkdgdch0gV5/fVaNPw/FcWf5OMV26s4=",
         "type": "file",
-        "url": "https://go.zealdocs.org/d/com.kapeli/Rust/latest"
+        "url": "https://go.zealdocs.org/d/com.kapeli/Rust/1.100.1"
       },
       "original": {
         "type": "file",
