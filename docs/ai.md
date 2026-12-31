@@ -49,7 +49,7 @@ listener only on a trusted LAN; do not forward it to the internet.
 
 ### OpenCode
 
-The managed `gufo` provider defaults to `http://127.0.0.1:4000/v1`. To use
+The managed `local-ai` provider defaults to `http://127.0.0.1:4000/v1`. To use
 a remote server, set the endpoint in the client's local NixOS configuration
 and rebuild (replace `your-user` and `inference.example` with your client user
 and server):
@@ -76,7 +76,7 @@ reads it at runtime; neither Home Manager nor the Nix store gets the key.
 ```
 
 Run `/reload` in OpenCode after setting or rotating the key, then select a
-`gufo` model. If you change endpoints, update the key file for the new server too.
+`local-ai` model. If you change endpoints, update the key file for the new server too.
 
 ## Crucible (Qwen3.8 Flash Next)
 
@@ -157,7 +157,7 @@ sudo journalctl -u inference-api.service -f
 
 Use the existing llama-swap base URL `http://<host>:4000/v1` and API key
 from [API key setup](#api-key-setup). The model ID is `Qwen3.8 Flash Next`
-(once Gufo's descriptor is disabled above). The managed OpenCode `gufo`
+(once Gufo's descriptor is disabled above). The managed OpenCode `local-ai`
 provider exposes the single selectable entry `Qwen3.8 Flash Next`, which
 resolves to Crucible on this host and to Gufo elsewhere; no separate endpoint,
 provider or key file is needed.

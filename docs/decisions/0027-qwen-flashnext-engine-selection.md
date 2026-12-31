@@ -73,7 +73,7 @@ The NixOS integration:
   the host's name and fully qualified name to every Crucible command as
   `--allowed-host`, so LAN clients may use `http://<host>:4000/v1` (see
   `generative-ai.crucible.allowedHosts`);
-- serves Crucible through the existing `gufo` OpenCode provider, llama-swap
+- serves Crucible through the existing `local-ai` OpenCode provider, llama-swap
   endpoint and API key. Crucible is the default engine for Flash Next on Strix
   Halo and registers under the plain model ID `Qwen3.8 Flash Next`, so the
   single selectable alias `Qwen3.8 Flash Next` resolves to Crucible there and to

@@ -3,7 +3,7 @@
   "update": "disable",
   "experimental": {
     "image_generate": {
-      "model": "gufo/qwen-image-2.1-turbo"
+      "model": "local-ai/qwen-image-2.1-turbo"
     }
   },
   "mcp": {
@@ -143,8 +143,8 @@
     { "action": "external_directory", "resource": "~/.config/opencode/personal/*", "effect": "allow" }
   ],
   "providers": {
-    "gufo": {
-      "name": "gufo",
+    "local-ai": {
+      "name": "local-ai",
       "package": "@opencode-ai/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "@inferenceBaseURL@",
