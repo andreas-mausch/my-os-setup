@@ -10,6 +10,9 @@ Installed tools:
 - `opensc-tool` and `pkcs11-tool` (OpenSC): card and PKCS#11 operations.
 - `gp` (GlobalPlatformPro): inspect and manage Java Card applets and keys.
   The upstream tool is often called gppro, but its executable is `gp`.
+- `fido2-token` (libfido2): list and manage FIDO2 authenticators. The package
+  supplies the FIDO2 command-line tools, including `fido2-cred` and
+  `fido2-assert`; no graphical manager is installed.
 
 After rebuilding, use `pcsc_scan` to check reader detection, then `gp --list`
 to inspect a compatible card. No card keys, PINs or destructive operations
