@@ -1,6 +1,11 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "update": "disable",
+  "experimental": {
+    "image_generate": {
+      "model": "gufo/qwen-image-2.1-turbo"
+    }
+  },
   "mcp": {
     "servers": {
       "docsets": {
@@ -259,6 +264,24 @@
           "limit": {
             "context": 262144,
             "output": 16384
+          }
+        },
+        // Image generation needs the images provider entrypoint. Select the alias
+        // below and keep the raw discovery ID disabled to avoid a chat duplicate.
+        "qwen-image-2.1-turbo": {
+          "modelID": "Qwen-Image-2.1-Turbo",
+          "name": "Qwen Image 2.1 Turbo",
+          "type": "image",
+          "package": "@opencode/ai/providers/openai-compatible/images",
+          "capabilities": {
+            "tools": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "image"
+            ]
           }
         },
         // Discovery lists these IDs directly; the aliased entries above are the selectable ones,
