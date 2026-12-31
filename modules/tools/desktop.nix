@@ -1,5 +1,24 @@
 { pkgs, ... }:
+let
+  electrumPackage = pkgs.electrum.override { enablePythonEcdsa = true; };
+  hardwareWalletUdevRules = pkgs.runCommand "electrum-hardware-wallet-udev-rules" { } ''
+    mkdir -p $out/lib/udev/rules.d
+    tar -xf ${pkgs.electrum.src} -C "$TMPDIR"
+    install -Dm644 "$TMPDIR"/Electrum-*/contrib/udev/20-hw1.rules \
+      $out/lib/udev/rules.d/20-hw1.rules
+    install -Dm644 "$TMPDIR"/Electrum-*/contrib/udev/51-trezor.rules \
+      $out/lib/udev/rules.d/51-trezor.rules
+    install -Dm644 "$TMPDIR"/Electrum-*/contrib/udev/53-hid-bitbox02.rules \
+      $out/lib/udev/rules.d/53-hid-bitbox02.rules
+    install -Dm644 "$TMPDIR"/Electrum-*/contrib/udev/54-hid-bitbox02.rules \
+      $out/lib/udev/rules.d/54-hid-bitbox02.rules
+  '';
+in
 {
+  # Temporary exception required by BitBox02's python-ecdsa dependency.
+  # Remove it once Nixpkgs no longer marks python3.14-ecdsa-0.19.2 insecure.
+  nixpkgs.config.permittedInsecurePackages = [ "python3.14-ecdsa-0.19.2" ];
+
   # Scanning CLI and NAPS2 are provided by ../scanning.
   imports = [ ../home-manager ../scanning ];
 
@@ -15,7 +34,7 @@
     cpu-x
     doublecmd
     dvdplusrwtools
-    electrum
+    electrumPackage
     freetube
     glabels-qt
     gnome-clocks
@@ -46,4 +65,9 @@
     source-code-pro
     noto-fonts-color-emoji
   ];
+
+  # Use Electrum's own rules without installing the full BitBox wallet app.
+  # The uaccess/udev-acl tags grant access to the active desktop user.
+  services.udev.packages = [ hardwareWalletUdevRules ];
+  users.groups.plugdev = { };
 }

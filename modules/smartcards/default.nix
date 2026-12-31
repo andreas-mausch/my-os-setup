@@ -3,6 +3,11 @@
   # NixOS supplies the CCID driver, udev rules and socket activation.
   services.pcscd.enable = true;
 
+  # Dedicated udev rules for Nitrokey Pro/3 and YubiKey devices.
+  hardware.nitrokey.enable = true;
+  # Installs the ykman CLI and the YubiKey udev rules; also enables pcscd.
+  programs.yubikey-manager.enable = true;
+
   environment.systemPackages = [
     pkgs.pcsc-tools
     pkgs.opensc

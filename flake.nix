@@ -76,7 +76,12 @@
         owner = "andreas-mausch";
         repo = "my-os-setup";
       };
-      pkgs = nixpkgs.legacyPackages.${system};
+      # Temporary BitBox02 workaround; keep in sync with modules/tools/desktop.nix.
+      # Remove this exception once Nixpkgs no longer marks this version insecure.
+      pkgs = import nixpkgs {
+        inherit system;
+        config.permittedInsecurePackages = [ "python3.14-ecdsa-0.19.2" ];
+      };
       bip39keyPackage = bip39key.packages.${system}.bip39key;
       firefoxAddons = (import firefox-addons { inherit pkgs; }).firefox-addons;
       vscodeExtensions =
