@@ -15,6 +15,7 @@
     cpu-x
     doublecmd
     dvdplusrwtools
+    electrum
     freetube
     glabels-qt
     gnome-clocks
