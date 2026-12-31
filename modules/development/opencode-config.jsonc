@@ -267,9 +267,10 @@
               "text"
             ]
           },
+          // OpenAI discovery reads model IDs only; llama-swap's context is not imported.
           "limit": {
-            "context": 262144,
-            "output": 16384
+            "context": 524288,
+            "output": 32768
           }
         },
         // Image generation needs the images provider entrypoint. Select the alias
