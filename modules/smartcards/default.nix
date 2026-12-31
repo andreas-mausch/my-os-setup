@@ -11,7 +11,9 @@
   environment.systemPackages = [
     pkgs.pcsc-tools
     pkgs.opensc
+    pkgs.globalplatform
     pkgs.global-platform-pro
+    pkgs.yubico-piv-tool
     pkgs.lpac
     pkgs.easylpac
     pkgs.pynitrokey
