@@ -1,8 +1,30 @@
 {
   "regions": [
-    "Germany"
+    "Germany",
+    "Europe",
+    "World"
   ],
   "files": {
+    "Europe_contours_2.depth.obf": {
+      "url": "https://download.osmand.net/download.php?depth=yes&file=Europe_contours_2.depth.obf.zip",
+      "sha256": "58c3d0fb9d28ad7a5bed212d583928b807a20d833f04d10e63a0b114c46078c8",
+      "size": 535766910
+    },
+    "Europe_points_2.depth.obf": {
+      "url": "https://download.osmand.net/download.php?depth=yes&file=Europe_points_2.depth.obf.zip",
+      "sha256": "f39cf7ec1409d34659cbd1de9fafc8f8c01eabd37763dd886af9f0bf2fdc438a",
+      "size": 129516333
+    },
+    "Europe_wikivoyage_2.travel.obf": {
+      "url": "https://download.osmand.net/download.php?wikivoyage=yes&file=Europe_wikivoyage_2.travel.obf.zip",
+      "sha256": "dd9039107561d579a2e864f1381e911be0dd21f652e46f2ed3e1380688d71d8e",
+      "size": 806289291
+    },
+    "Germany_baden-wuerttemberg_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_baden-wuerttemberg_europe_2.srtm.obf.zip",
+      "sha256": "8c4e82d8cdcd7c0aa47ecde24ebe01772543aee7a8ed91e460f6d6bf2d14a8b5",
+      "size": 47756876
+    },
     "Germany_baden-wuerttemberg_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_baden-wuerttemberg_europe_2.wiki.obf.zip",
       "sha256": "0fb47d6d51d5a7fd102e5c7239822136d2e86e362cb583f1939c9c3be6390491",
@@ -47,6 +69,11 @@
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_baden-wuerttemberg_tubingen_europe_2.wiki.obf.zip",
       "sha256": "33f62043367d36c1f5e12ccb50c9bfcdf99dbbef949cfd52458b796404700554",
       "size": 55676035
+    },
+    "Germany_bayern_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_bayern_europe_2.srtm.obf.zip",
+      "sha256": "4625e7be4f162337c8ab10fbf13b69b1e9d80c3cf5de398b4448526f4afb506d",
+      "size": 88389388
     },
     "Germany_bayern_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_bayern_europe_2.wiki.obf.zip",
@@ -128,6 +155,11 @@
       "sha256": "dd0be8bb071cf81f44531a86f1c17639195bc62a169f16720b363421af43eb87",
       "size": 283442927
     },
+    "Germany_berlin_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_berlin_europe_2.srtm.obf.zip",
+      "sha256": "75dc0115eabb062df5a45a53ff790558c77eef0f7ee0bd5cd5d68c3028c38824",
+      "size": 225673
+    },
     "Germany_berlin_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_berlin_europe_2.wiki.obf.zip",
       "sha256": "13393b5a3c61e6e7682dcc5250d69425b9d12fccabd276f4f3d41829b18e1801",
@@ -137,6 +169,11 @@
       "url": "https://download.osmand.net/download.php?standard=yes&file=Germany_brandenburg_europe_2.obf.zip",
       "sha256": "4e0adc6231a8f91fa2ca00c0a1026728b91b3fd77381c5fb494be90670213b4f",
       "size": 785648459
+    },
+    "Germany_brandenburg_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_brandenburg_europe_2.srtm.obf.zip",
+      "sha256": "4f2ccdcf3f37008c030e46742b6725497c91041c5fa0a1b2b73d5f6326437bff",
+      "size": 8829995
     },
     "Germany_brandenburg_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_brandenburg_europe_2.wiki.obf.zip",
@@ -148,15 +185,30 @@
       "sha256": "adff1971c8fe4c3adcf357f218eaf88e474497f8a52086c5173b54ee69b3e970",
       "size": 60459167
     },
+    "Germany_bremen-city_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_bremen-city_europe_2.srtm.obf.zip",
+      "sha256": "5077f842c289e5e19ea108dbbdf1633a3b98724cb5a170413696b9233b56e565",
+      "size": 18430
+    },
     "Germany_bremen-city_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_bremen-city_europe_2.wiki.obf.zip",
       "sha256": "59824dd7f66b2a5bde70a456d2fd66cf31d70a62c9b32e652aa5bf11690cd4a7",
       "size": 19417835
     },
+    "Germany_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_europe_2.srtm.obf.zip",
+      "sha256": "9f8d005c797ee2948e96fc61e99c4d3bf624bac09d3495bbed259ad090973c66",
+      "size": 275606219
+    },
     "Germany_hamburg_europe_2.obf": {
       "url": "https://download.osmand.net/download.php?standard=yes&file=Germany_hamburg_europe_2.obf.zip",
       "sha256": "d31d3428be0d32a70eb62ffa4d5f37a1ca04117405a8cecd5dc39c1cfe258a02",
       "size": 154669308
+    },
+    "Germany_hamburg_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_hamburg_europe_2.srtm.obf.zip",
+      "sha256": "896d43dc25b22d6aa01b9ea18c24738796f281367e72963d25aa84250d0a8a79",
+      "size": 199820
     },
     "Germany_hamburg_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_hamburg_europe_2.wiki.obf.zip",
@@ -172,6 +224,11 @@
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_hessen_darmstadt_europe_2.wiki.obf.zip",
       "sha256": "6aba54a9b1be5241e78a6661bee7525ea59033acec48f98f14a71572da6e1081",
       "size": 103219420
+    },
+    "Germany_hessen_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_hessen_europe_2.srtm.obf.zip",
+      "sha256": "ad4b5e624f8236afe732382afc0ec76fdb24e3be7b74f0059f938776ffac4eb9",
+      "size": 26757341
     },
     "Germany_hessen_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_hessen_europe_2.wiki.obf.zip",
@@ -203,6 +260,11 @@
       "sha256": "374e83a2c880dab91e593e467951ece9af3d397ce371c05080fc619fc0433fb3",
       "size": 324593215
     },
+    "Germany_mecklenburg-vorpommern_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_mecklenburg-vorpommern_europe_2.srtm.obf.zip",
+      "sha256": "7cd13a1c9ebc876ef2ee3f65d76a43ab1494fb8020db2c908af20b95c76f5844",
+      "size": 6086465
+    },
     "Germany_mecklenburg-vorpommern_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_mecklenburg-vorpommern_europe_2.wiki.obf.zip",
       "sha256": "0124ef51a6923c5b9744281cb1702896e3aadb571b124498aa148c7045574bf6",
@@ -223,6 +285,11 @@
       "sha256": "dde5ddd2ef667d53329c7e899fa032ebe03074d6be1d188c2c44fa9d3b48a18f",
       "size": 204980746
     },
+    "Germany_niedersachsen_bremen_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_niedersachsen_bremen_europe_2.srtm.obf.zip",
+      "sha256": "b8a1b4da8ae5d6c9737035a22ce75481db352acfa453da7bd26845b419a0fee0",
+      "size": 597603
+    },
     "Germany_niedersachsen_bremen_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_niedersachsen_bremen_europe_2.wiki.obf.zip",
       "sha256": "c11dc4312d6337dae5d070f6e4a86447d178ba2492929d75a917bf29f7fa77b3",
@@ -237,6 +304,11 @@
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_niedersachsen_buchholz-in-der-nordheide_europe_2.wiki.obf.zip",
       "sha256": "6cb9b0057d2a466b24ef03005a768c2d8f9c089235a9b27986469005b1e8d01e",
       "size": 43879201
+    },
+    "Germany_niedersachsen_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_niedersachsen_europe_2.srtm.obf.zip",
+      "sha256": "9ff90f6cd9a324362f32a9ee6a5d57154bb9eddf214ea461c2e33db9243da334",
+      "size": 14209799
     },
     "Germany_niedersachsen_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_niedersachsen_europe_2.wiki.obf.zip",
@@ -303,6 +375,11 @@
       "sha256": "d14611ab3accd9fee3641e9c0a3fc59067cc16c8ee9ee87d761409ffab590263",
       "size": 85871499
     },
+    "Germany_nordrhein-westfalen_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_nordrhein-westfalen_europe_2.srtm.obf.zip",
+      "sha256": "614bd0f3d9fddcd00ef77f4a8b061e4b9dfc9ce84f0bcc08f37fa75331aa8b96",
+      "size": 26156757
+    },
     "Germany_nordrhein-westfalen_munster_europe_2.obf": {
       "url": "https://download.osmand.net/download.php?standard=yes&file=Germany_nordrhein-westfalen_munster_europe_2.obf.zip",
       "sha256": "7253bfaa9ea657e8c36986d1bf2181ffacba6126d57e7789ecc5371de2e6ca10",
@@ -318,6 +395,11 @@
       "sha256": "bcf3c31b0a28b7ea2612cffb28a071a55d7f4facb6f8b7ce97b63662fd6df98e",
       "size": 724346695
     },
+    "Germany_rheinland-pfalz_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_rheinland-pfalz_europe_2.srtm.obf.zip",
+      "sha256": "b024c24cbcba2dc05e1dd45ab9d90415b126345035594aa239e82b5a27e24099",
+      "size": 34055905
+    },
     "Germany_rheinland-pfalz_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_rheinland-pfalz_europe_2.wiki.obf.zip",
       "sha256": "2671145ebeffeac4e174b0333cd98558e7902609d566f768edf0e8ca0955d24c",
@@ -327,6 +409,11 @@
       "url": "https://download.osmand.net/download.php?standard=yes&file=Germany_saarland_europe_2.obf.zip",
       "sha256": "4a1dcbc7837559c95b15178732d4512773626b80fbf6c8e20840362d81ac4a22",
       "size": 132205090
+    },
+    "Germany_saarland_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_saarland_europe_2.srtm.obf.zip",
+      "sha256": "b029310322ec8dd610b1c36363d699424f86b259349ae0b8f6d0c3888dd5b0da",
+      "size": 4334629
     },
     "Germany_saarland_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_saarland_europe_2.wiki.obf.zip",
@@ -338,6 +425,11 @@
       "sha256": "4c2b0f1a16c255a5a5237c245854473c2c268dbbb29fe82a11282a518cc08483",
       "size": 413311497
     },
+    "Germany_sachsen-anhalt_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_sachsen-anhalt_europe_2.srtm.obf.zip",
+      "sha256": "f0e7ae45db5849433260aea401a136f5a96a9eb4ef5af93eec95dbc53f5faccf",
+      "size": 7835660
+    },
     "Germany_sachsen-anhalt_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_sachsen-anhalt_europe_2.wiki.obf.zip",
       "sha256": "b33319c2446dcb3766b0481faece01033bfa5233d231091d389fb3c2292546dc",
@@ -347,6 +439,11 @@
       "url": "https://download.osmand.net/download.php?standard=yes&file=Germany_sachsen_europe_2.obf.zip",
       "sha256": "9102c1e68882a0da576a43b552e0f40a8241ed31a0701200fff539d35141c7b1",
       "size": 698206149
+    },
+    "Germany_sachsen_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_sachsen_europe_2.srtm.obf.zip",
+      "sha256": "df639a6945c991d37c884a5a6e2bcaf0d46850d6ebb302d736589373fec29b36",
+      "size": 13861756
     },
     "Germany_sachsen_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_sachsen_europe_2.wiki.obf.zip",
@@ -358,6 +455,11 @@
       "sha256": "02c48cf00aa4e0fd2d9fc3bbb321b7f492052f7a0801075a41905053a41f15b3",
       "size": 403933148
     },
+    "Germany_schleswig-holstein_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_schleswig-holstein_europe_2.srtm.obf.zip",
+      "sha256": "d979791fe19d92d1d617bd295440fe4d438b1672e3bf7e7dd94a09ee41170fad",
+      "size": 3152467
+    },
     "Germany_schleswig-holstein_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_schleswig-holstein_europe_2.wiki.obf.zip",
       "sha256": "fb5f31541f628ae9a072942c92e8b25965865ce25eb9b1d272eb6100d39f13b9",
@@ -368,10 +470,40 @@
       "sha256": "2ec630df03d5e2efc19f43ef8bb44156aecb967d00fce5a9eee8182b3227f72f",
       "size": 403961782
     },
+    "Germany_thueringen_europe_2.srtm.obf": {
+      "url": "https://download.osmand.net/download.php?srtmcountry=yes&file=Germany_thueringen_europe_2.srtm.obf.zip",
+      "sha256": "faaa8b9846bf0b1f626af7f9e1c1325885f70f03fbedf47bcdce03f07a73d264",
+      "size": 19329513
+    },
     "Germany_thueringen_europe_2.wiki.obf": {
       "url": "https://download.osmand.net/download.php?wiki=yes&file=Germany_thueringen_europe_2.wiki.obf.zip",
       "sha256": "c16a3193ee5cbcb196d17ac8983c23c0344e654fac5ccc737f7395f8f7f27772",
       "size": 118132702
+    },
+    "Heightmap_Germany_europe.tif": {
+      "url": "https://download.osmand.net/download.php?heightmap=yes&file=Heightmap_Germany_europe.tif",
+      "sha256": "70fea8815939300b203cb78643d122ac5458b6ecc8c6aba28a92e54d2a76c013",
+      "size": 354218090
+    },
+    "Hillshade_Germany_europe.sqlitedb": {
+      "url": "https://download.osmand.net/download.php?hillshade=yes&file=Hillshade_Germany_europe.sqlitedb",
+      "sha256": "c4317e0602c266f7ce5994be951c0f4b88cb016db9ae5c09c6d7d8c2a3a35fd5",
+      "size": 370240512
+    },
+    "Slope_Germany_europe.sqlitedb": {
+      "url": "https://download.osmand.net/download.php?slope=yes&file=Slope_Germany_europe.sqlitedb",
+      "sha256": "9f45319ada63666dbfd95b59086254d61102864ebde55bd1e5ac353e3abf7af3",
+      "size": 626445312
+    },
+    "World_altitude_correction_WW15MGH.extra": {
+      "url": "https://download.osmand.net/download.php?standard=yes&file=World_altitude_correction_WW15MGH.extra.zip",
+      "sha256": "9c0a9b31a4d52ca95f2e17cc5aa8129c37fef6c92524500c72ea2402405d6acd",
+      "size": 2076480
+    },
+    "World_basemap_2.obf": {
+      "url": "https://download.osmand.net/download.php?standard=yes&file=World_basemap_2.obf.zip",
+      "sha256": "e2da2799afb88cce86e8223921cc3b18d0b32fb32c9564135a08b45f06f389cc",
+      "size": 490731257
     }
   }
 }

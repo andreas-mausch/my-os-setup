@@ -115,14 +115,21 @@ Calamares shows the additional space required for maps. The installer checks
 free space on the mounted target before installing and again before copying
 maps, because installation and model weights may consume that space.
 
-To refresh maps for future ISOs, select the archive-name prefixes from the
+To refresh maps for future ISOs, select archive-name prefixes from the
 [OsmAnd catalog](https://osmand.net/get_indexes) with `--region` (repeatable).
-The following command downloads standard and available Wikipedia archives,
-seeds the local store, and writes a new manifest for review:
+By default this downloads standard and available Wikipedia archives, seeds the
+local store, and writes a new manifest for review:
 
 ```bash
 python3 scripts/pin-offline-maps.py local/maps-next.json --region Germany
 ```
+
+Use repeatable `--type` options for additional regional types and
+`--srtm-unit meters` or `--srtm-unit feet` to select a contour variant. Exact
+world, terrain, depth and travel packages can instead be selected with
+repeatable `--file ARCHIVE` options (catalog archive names, including `.zip`
+where present), without `--region`. The checked-in manifest uses this explicit
+selection for its world, terrain, nautical and Wikivoyage additions.
 
 Replace `build/offline-maps/maps.lock.json` with the reviewed manifest when
 you want to switch the ISO to that snapshot. `nix flake update` does not

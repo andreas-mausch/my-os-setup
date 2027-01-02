@@ -183,7 +183,7 @@ fails instead of prompting. The ISO determines the installed profile.
   Set to `"spice"` to enable it when a SPICE channel is present.
 - `copyAiModelWeights`: Set to `true` only on an ISO that includes the weights.
 - `copyOfflineMaps`: Set to `true` on a [map-enabled ISO](docs/building.md#iso-with-offline-maps)
-  to copy all bundled `.obf` files, including any Wikipedia maps, to `/var/lib/offline-maps`.
+  to copy all bundled map and resource files, including Wikipedia, terrain, depth and travel data, to `/var/lib/offline-maps`.
 
 ### Prepare an encrypted test disk over SSH
 

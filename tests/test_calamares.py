@@ -191,7 +191,16 @@ class AdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             bundle = Path(directory) / "bundle"
             bundle.mkdir()
-            content = {"my-region.obf": b"map", "another-region.wiki.obf": b"wiki"}
+            content = {
+                "my-region.obf": b"map",
+                "another-region.wiki.obf": b"wiki",
+                "Germany_hamburg_europe_2.srtm.obf": b"contours",
+                "Heightmap_Germany_europe.tif": b"terrain",
+                "Hillshade_Germany_europe.sqlitedb": b"hillshade",
+                "Europe_contours_2.depth.obf": b"depth",
+                "Europe_wikivoyage_2.travel.obf": b"travel",
+                "World_altitude_correction_WW15MGH.extra": b"altitude",
+            }
             for name, data in content.items():
                 (bundle / name).write_bytes(data)
             manifest = bundle / "manifest.json"

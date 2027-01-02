@@ -465,7 +465,7 @@ def offline_map_files(plan, config):
             raise ValueError
         files = []
         for name, size in sorted(manifest.items()):
-            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.obf", name):
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.(?:obf|tif|sqlitedb|extra)", name):
                 raise ValueError
             path = directory / name
             if type(size) is not int or size <= 0 or not path.is_file() or path.stat().st_size != size:

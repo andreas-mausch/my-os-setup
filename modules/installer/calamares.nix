@@ -187,9 +187,9 @@ let
         id = "copy";
         name = "Copy bundled maps";
         "name[de]" = "Mitgelieferte Karten kopieren";
-        description = "Copy all bundled OBF files, including any Wikipedia maps. Requires about ${mapSizeGiB "."} GiB of additional storage.";
+        description = "Copy all bundled map and resource files, including Wikipedia and terrain data. Requires about ${mapSizeGiB "."} GiB of additional storage.";
         "description[de]" =
-          "Alle mitgelieferten OBF-Dateien einschließlich vorhandener Wikipedia-Karten kopieren. Benötigt etwa ${mapSizeGiB ","} GiB zusätzlichen Speicherplatz.";
+          "Alle mitgelieferten Karten- und Ressourcendateien einschließlich Wikipedia- und Geländedaten kopieren. Benötigt etwa ${mapSizeGiB ","} GiB zusätzlichen Speicherplatz.";
         screenshot = "";
       }
     ];
