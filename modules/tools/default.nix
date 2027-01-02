@@ -59,6 +59,7 @@
     # CLI barcode generator; Nixpkgs names the non-GUI Zint package libzint.
     libzint
     lm_sensors
+    mediainfo
     macchina
     miller
     msmtp

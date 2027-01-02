@@ -35,6 +35,15 @@ permissions:
   - { action: shell, resource: "rg *", effect: allow }
   - { action: shell, resource: "wc *", effect: allow }
   - { action: shell, resource: "javap *", effect: allow }
+  # Local image, video, and metadata tools.
+  - { action: shell, resource: "ffmpeg *", effect: allow }
+  - { action: shell, resource: "ffprobe *", effect: allow }
+  - { action: shell, resource: "magick *", effect: allow }
+  - { action: shell, resource: "exiftool *", effect: allow }
+  - { action: shell, resource: "exiv2 *", effect: allow }
+  - { action: shell, resource: "mediainfo *", effect: allow }
+  - { action: shell, resource: "mpv *", effect: allow }
+  - { action: shell, resource: "ffplay *", effect: allow }
   - { action: shell, resource: "sort *", effect: allow }
   - { action: shell, resource: "uniq *", effect: allow }
   - { action: shell, resource: "cut *", effect: allow }
@@ -158,8 +167,8 @@ permissions:
     resource: "*"
     effect: deny
   - action: generate_image
-    resource: "*"
-    effect: deny
+    resource: "local-ai/qwen-image-2.1-turbo"
+    effect: allow
   - action: external_directory
     resource: "*"
     effect: deny
