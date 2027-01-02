@@ -1,7 +1,8 @@
 # Maps
 
 Desktop-derived profiles install GPXSee and ExifTool from this module. The
-`offline/` submodule provides the Full profile's offline-maps integration.
+`offline/` submodule provides the Full profile's offline-maps integration and
+installs OsmAndMapCreator independently of the optional MCP server.
 Home Manager deploys the unchanged Manjaro GPX export template to
 `~/.local/share/exiftool/gpx.fmt`. Existing conflicting files receive Home
 Manager backups.

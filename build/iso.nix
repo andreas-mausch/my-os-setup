@@ -18,6 +18,7 @@
   docsets,
   docset-mcp,
   offline-maps-mcp,
+  osmand-map-creator,
   projectSource,
   mkTarget,
 }:
@@ -49,7 +50,7 @@ let
       inherit docsets docset-mcp;
     }
     // lib.optionalAttrs (profileSpec.offlineMaps or false) {
-      inherit offline-maps-mcp;
+      inherit offline-maps-mcp osmand-map-creator;
     };
     targetProfile = profileSpec.profile;
     withAI = profileSpec.ai;

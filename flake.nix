@@ -19,6 +19,10 @@
       url = "github:andreas-mausch/offline-maps-mcp";
       flake = false;
     };
+    osmand-map-creator = {
+      url = "file+https://download.osmand.net/latest-night-build/OsmAndMapCreator-main.zip";
+      flake = false;
+    };
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     gufo.url = "github:gufo-org/gufo";
     git-activity = {
@@ -69,6 +73,7 @@
       docsets,
       docset-mcp,
       offline-maps-mcp,
+      osmand-map-creator,
     }:
     let
       system = "x86_64-linux";
@@ -125,6 +130,7 @@
               docsets
               docset-mcp
               offline-maps-mcp
+              osmand-map-creator
               ;
             homeManager = home-manager;
             plasmaManager = plasma-manager;
@@ -162,6 +168,7 @@
             docsets
             docset-mcp
             offline-maps-mcp
+            osmand-map-creator
             projectSource
             ;
           mkTarget = mkTarget name profileSpec;
@@ -210,6 +217,10 @@
           calamares-welcome = builds.full.welcomeModule;
           models = builds.full.modelFiles;
           offline-maps = offlineMapsPackage;
+          osmand-map-creator = import ./modules/maps/offline/osmand-map-creator.nix {
+            inherit pkgs;
+            src = osmand-map-creator;
+          };
           docset-mcp = import ./modules/development/docset-mcp/package.nix {
             inherit pkgs;
             src = docset-mcp;

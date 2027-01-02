@@ -229,6 +229,18 @@
         "type": "github"
       }
     },
+    "osmand-map-creator": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-iXuRggJaXnlz7KwNVHRGsxLAMlJYQULsW7CJrdpDDfA=",
+        "type": "file",
+        "url": "https://download.osmand.net/latest-night-build/OsmAndMapCreator-main.zip"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://download.osmand.net/latest-night-build/OsmAndMapCreator-main.zip"
+      }
+    },
     "plasma-manager": {
       "inputs": {
         "home-manager": [
@@ -288,6 +300,7 @@
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs_2",
         "offline-maps-mcp": "offline-maps-mcp",
+        "osmand-map-creator": "osmand-map-creator",
         "plasma-manager": "plasma-manager",
         "repository": "repository",
         "ssh-keys": "ssh-keys",
