@@ -16,7 +16,7 @@
     ../modules/calculator
     ../modules/tools/desktop.nix
     ../modules/vscodium
-    ../modules/gpx
+    ../modules/maps
     ../modules/gnucash
     ../modules/openpgp/desktop.nix
     ../modules/smartcards

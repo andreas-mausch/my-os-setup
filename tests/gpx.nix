@@ -3,7 +3,7 @@ pkgs.testers.runNixOSTest {
   name = "gpx-user-config";
   node.specialArgs.homeManager = home-manager;
   nodes.machine = {
-    imports = [ ../modules/gpx ];
+    imports = [ ../modules/maps ];
     users.users.test.isNormalUser = true;
     home-manager.users.test = { };
     environment.systemPackages = [ pkgs.imagemagick ];
@@ -11,7 +11,7 @@ pkgs.testers.runNixOSTest {
   testScript = ''
     start_all()
     machine.wait_for_unit("home-manager-test.service")
-    machine.succeed("runuser -u test -- cmp /home/test/.local/share/exiftool/gpx.fmt ${../modules/gpx/gpx.fmt}")
+    machine.succeed("runuser -u test -- cmp /home/test/.local/share/exiftool/gpx.fmt ${../modules/maps/gpx.fmt}")
     machine.succeed("runuser -u test -- test ! -w /home/test/.local/share/exiftool/gpx.fmt")
     machine.succeed("exiftool -ver && test -x /run/current-system/sw/bin/gpxsee")
     machine.succeed("magick -size 1x1 xc:white /tmp/gps.jpg")
