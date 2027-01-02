@@ -29,6 +29,7 @@ in
     apostrophe
     audacity
     avidemux
+    blender
     cdrdao
     cdrtools
     cpu-x

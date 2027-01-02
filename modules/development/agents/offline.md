@@ -36,6 +36,7 @@ permissions:
   - { action: shell, resource: "wc *", effect: allow }
   - { action: shell, resource: "javap *", effect: allow }
   # Local image, video, and metadata tools.
+  - { action: shell, resource: "blender *", effect: allow }
   - { action: shell, resource: "ffmpeg *", effect: allow }
   - { action: shell, resource: "ffprobe *", effect: allow }
   - { action: shell, resource: "magick *", effect: allow }
