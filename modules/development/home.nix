@@ -8,6 +8,7 @@
   };
 
   config.xdg.configFile."opencode/cli.json".source = ./opencode-cli.json;
+  config.xdg.configFile."opencode/agents/offline.md".source = ./agents/offline.md;
   config.xdg.configFile."opencode/opencode.jsonc".text =
     builtins.replaceStrings
       [

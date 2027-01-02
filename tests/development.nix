@@ -34,6 +34,7 @@ pkgs.testers.runNixOSTest {
           index = "/home/test/.local/share/" + path + "/Contents/Resources/docSet.dsidx"
           machine.succeed("test -s " + shlex.quote(index))
       machine.succeed("cmp ${../modules/development/opencode-cli.json} /home/test/.config/opencode/cli.json")
+      machine.succeed("cmp ${../modules/development/agents/offline.md} /home/test/.config/opencode/agents/offline.md")
       machine.succeed("install -d -o test -g users /home/test/work")
       def user(command):
           return machine.succeed("runuser -l test -c " + shlex.quote("cd ~/work && " + command))
